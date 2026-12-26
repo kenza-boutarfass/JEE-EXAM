@@ -1,5 +1,6 @@
 package ma.ensam.bankcore.core.api.rest;
 
+import jakarta.annotation.security.RolesAllowed;
 import jakarta.ejb.EJB;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
@@ -24,6 +25,7 @@ import java.net.URI;
 @Path("/clients")
 @Consumes(MediaType.APPLICATION_JSON)
 @Produces(MediaType.APPLICATION_JSON)
+@RolesAllowed("BANKCORE_API_USER")
 public class ClientResource {
     @EJB
     private ClientServiceBean clientService;

@@ -52,6 +52,9 @@ disabled. The initial schema is described by
 `backend/bankcore-core/src/main/resources/db/migration/V1__client_account_model.sql`;
 apply it only to a fresh or isolated demonstration database, never to the
 already-running shared infrastructure without an explicit backup and review.
+The REST API declares the `BANKCORE_API_USER` role on its resources, but its
+Keycloak authentication and role mapping are not configured yet; do not expose
+it on a public or shared network before those controls are verified.
 
 ## Variante métier & hypothèses d'ingénieur
 
@@ -261,7 +264,8 @@ ces opérations, y compris pour ADMIN.
   opérations; rendre les retries et publications idempotents.
 - **REST versionné `/api/v1`** : `GET/POST /clients`,
   `GET/PUT /clients/{clientId}`, `POST /clients/{clientId}/close`,
-  `GET /clients/{clientId}/accounts`,
+  `POST/GET /clients/{clientId}/accounts`,
+  `GET /clients/{clientId}/accounts/{accountId}`,
   `GET /accounts/{accountId}/operations`, `POST /beneficiaries`,
   `POST /transfers/drafts`, `PUT /transfers/drafts/{id}/beneficiary`,
   `PUT /transfers/drafts/{id}/amount`,

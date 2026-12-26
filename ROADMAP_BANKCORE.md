@@ -259,7 +259,7 @@ Les étapes et le contenu du planning ci-dessous sont conservés intégralement 
 - **Prompt Copilot :**
   > Inspecte le modèle existant et les exigences F-01/F-02 ainsi que les exigences JPA du sujet. Implémente les entités, validations, relations, héritage, `@Embeddable`, callbacks et versionnement qui ont un vrai sens métier. Garde les entités dans leur module, expose seulement des DTO, utilise les migrations du projet et ajoute des tests de persistance ciblés. N’invente pas de tables partagées entre services et ne compte pas une classe technique comme entité métier sans justification.
 
-#### Étape 6 — F-01 à F-05 : clients, comptes, documents et recherche | **Statut : En cours — API REST/CRUD F-01 ajoutés et écritures de solde inscrites au journal; API comptes, relevés, documents, recherche et recette runtime restent à faire**
+#### Étape 6 — F-01 à F-05 : clients, comptes, documents et recherche | **Statut : En cours — API clients/comptes et historique paginé; sécurité Keycloak, recette runtime, relevés, documents et recherche restent à faire**
 
 - **À faire :** créer/modifier/clôturer un client (identité, CIN, revenus, situation familiale, segment); comptes courant/épargne en MAD/EUR, RIB simulé, découvert et statut; historique chronologique et relevé mensuel; justificatifs PDF/JPG/PNG jusqu’à 10 Mo stockés hors base avec contrôle du MIME réel, nom aléatoire et stockage hors racine Web; recherche multicritère paginée (nom, CIN, compte, conseiller, segment) via Criteria API.
 - **Commit proposé :** `feat(F-01-F-05): gérer clients comptes documents et recherche paginée (#<issue>)`
@@ -486,8 +486,8 @@ Les étapes et le contenu du planning ci-dessous sont conservés intégralement 
 Pour la variante solo, F-01..F-14 et F-33..F-35 sont dans le périmètre; F-25 est limité au consommateur JMS du `notification-service` nécessaire aux événements virement/crédit. F-15..F-24 et F-28..F-32, ainsi que les canaux complets F-26/F-27, sont conservés comme référence mais hors périmètre sauf le sous-ensemble notification explicitement décrit. Le statut « hors périmètre solo » signifie qu’il ne faut pas implémenter cette exigence pour cette remise.
 
 - [ ] **Statut : En cours — endpoints ajoutés; configuration du datasource, sécurité et vérification navigateur restent à faire** — **F-01** Créer, modifier et clôturer les clients : identité, CIN, revenus, situation familiale, segment.
-- [ ] **Statut : En cours — modèles de compte et invariant de découvert; persistance/API restent à faire** — **F-02** Comptes courant/épargne; MAD/EUR; RIB simulé; découvert autorisé; statut.
-- [ ] **Statut : En cours — crédits/débits enregistrent atomiquement une opération; API d’historique et relevé mensuel restent à faire** — **F-03** Historique chronologique des opérations et relevé mensuel.
+- [ ] **Statut : En cours — ouverture/liste REST, MAD/EUR, RIB simulé et découvert; sécurité et recette runtime restent à faire** — **F-02** Comptes courant/épargne; MAD/EUR; RIB simulé; découvert autorisé; statut.
+- [ ] **Statut : En cours — journal lié aux mouvements et API d’historique paginée; relevé mensuel et recette runtime restent à faire** — **F-03** Historique chronologique des opérations et relevé mensuel.
 - [ ] **Statut : À faire** — **F-04** Justificatifs PDF/JPG/PNG, 10 Mo maximum, stockés hors base, type MIME contrôlé.
 - [ ] **Statut : À faire** — **F-05** Recherche multicritère paginée : nom, CIN, compte, conseiller, segment.
 - [ ] **Statut : À faire** — **F-06** Bénéficiaires activés 24 h après ajout.
@@ -540,7 +540,7 @@ Pour la variante solo, F-01..F-14 et F-33..F-35 sont dans le périmètre; F-25 e
 - [ ] **Statut : En cours — mappings et migration initiaux vérifiés sous Hibernate/H2; datasource PostgreSQL, autres relations et critères restent à faire** — **JPA** : 15+ entités dans le périmètre complet; relations 1–1, 1–N, N–N; héritage; `@Embeddable`; requêtes nommées; Criteria API F-05; pagination; `@Version`; `@PrePersist`.
 - [ ] **Statut : À faire** — **EJB** : `@Stateless`; `@Stateful` F-07; `@Singleton @Startup` pour cache/référentiels métier; `@Schedule` RM-01/rappels; `@Asynchronous`; `@AroundInvoke` audit; transactions `REQUIRED` et `REQUIRES_NEW`. La partie tableau de bord est hors périmètre solo.
 - [ ] **Statut : À faire** — **JMS** : flux cœur → `notification-service` pour RM-01/RM-02; MDB/consommateur, messages persistants, idempotence et DLQ. Les événements fraude/cartes sont hors périmètre solo.
-- [ ] **Statut : En cours — endpoints clients, DTO et erreurs ciblées; OpenAPI et recette runtime restent à faire** — **JAX-RS** : OpenAPI pour les API réellement livrées; codes HTTP justes; DTO uniquement; `ExceptionMapper`; `/api/v1`.
+- [ ] **Statut : En cours — endpoints clients/comptes avec rôle `BANKCORE_API_USER`, DTO et erreurs ciblées; mapping Keycloak, OpenAPI et recette runtime restent à faire** — **JAX-RS** : OpenAPI pour les API réellement livrées; codes HTTP justes; DTO uniquement; `ExceptionMapper`; `/api/v1`.
 - [ ] **Statut : À faire — hors périmètre solo** — **JAX-WS** : simulateur SOAP conteneur séparé; client compliance; WSDL livré (RM-03 exclue).
 - [ ] **Statut : À faire — hors périmètre solo** — **WebSocket** : notifications et conseil à distance; connexions authentifiées.
 - [ ] **Statut : À faire — variante solo limitée** — **Microservices** : un seul `notification-service` requis pour JMS; pas d’exigence solo de 4 services, Gateway, découverte ou configuration centralisée.
@@ -549,7 +549,7 @@ Pour la variante solo, F-01..F-14 et F-33..F-35 sont dans le périmètre; F-25 e
 ### Sécurité S-01 à S-18
 
 - [ ] **Statut : À faire** — **S-01** Keycloak, realm `bankcore`, OpenID Connect.
-- [ ] **Statut : À faire** — **S-02** Jakarta Security dans le cœur; `@DeclareRoles`/`@RolesAllowed`.
+- [ ] **Statut : En cours — rôle API déclaré et exigé sur les ressources; intégration au conteneur/Keycloak et test anonyme 401/403 restent à faire** — **S-02** Jakarta Security dans le cœur; `@DeclareRoles`/`@RolesAllowed`.
 - [ ] **Statut : À faire** — **S-03** Validation JWT (signature, expiration, audience) dans le notification-service s’il est exposé comme resource server; aucune autre ressource microservice n’est dans le périmètre solo.
 - [ ] **Statut : À faire** — **S-04** Client credentials et rôle technique dédié pour l’appel cœur → notification-service.
 - [ ] **Statut : À faire** — **S-05** Mot de passe ≥12 caractères; verrouillage après 5 échecs; BCrypt/PBKDF2 seulement si comptes locaux hors Keycloak.
