@@ -262,7 +262,8 @@ ces opérations, y compris pour ADMIN.
   `AdministrationServiceBean`, `AuditInterceptor` (`@AroundInvoke`) et un
   publisher JMS. Utiliser JTA pour la mise à jour atomique des comptes et
   opérations; rendre les retries et publications idempotents.
-- **REST versionné `/api/v1`** : `GET/POST /clients`,
+- **REST versionné `/api/v1`** : `GET /clients` avec `name`, `cin`,
+  `accountNumber`, `segment`, `page` et `size`; `POST /clients`,
   `GET/PUT /clients/{clientId}`, `POST /clients/{clientId}/close`,
   `POST/GET /clients/{clientId}/accounts`,
   `GET /clients/{clientId}/accounts/{accountId}`,

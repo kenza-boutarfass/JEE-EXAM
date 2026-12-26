@@ -4,6 +4,7 @@ import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.Persistence;
 import ma.ensam.bankcore.core.application.exception.ClientNotActiveException;
+import ma.ensam.bankcore.core.application.exception.InvalidClientSearchException;
 import ma.ensam.bankcore.core.application.exception.InvalidAccountRequestException;
 import ma.ensam.bankcore.core.domain.entity.BankAccount;
 import ma.ensam.bankcore.core.domain.entity.Client;
@@ -15,6 +16,7 @@ import ma.ensam.bankcore.core.dto.account.AccountOpeningRequestDto;
 import ma.ensam.bankcore.core.dto.account.AccountOperationsPageDto;
 import ma.ensam.bankcore.core.dto.account.BankAccountResponseDto;
 import ma.ensam.bankcore.core.dto.account.BankAccountType;
+import ma.ensam.bankcore.core.dto.client.ClientSearchPageDto;
 import org.h2.tools.RunScript;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
@@ -98,6 +100,36 @@ class AccountServiceBeanTest {
             assertEquals(
                     account.id(),
                     service.findByClientIdAndAccountId(client.getId(), account.id()).id()
+            );
+
+            service.openAccount(
+                    client.getId(),
+                    new AccountOpeningRequestDto(
+                            BankAccountType.SAVINGS,
+                            MonetaryCurrency.MAD,
+                            new BigDecimal("300.00"),
+                            null
+                    )
+            );
+            ClientServiceBean clientService = new ClientServiceBean(entityManager);
+            ClientSearchPageDto searchResult = clientService.search(
+                    "grace hopper",
+                    "gh765432",
+                    "BC",
+                    "standard",
+                    0,
+                    10
+            );
+            assertEquals(1, searchResult.totalElements());
+            assertEquals(1, searchResult.items().size());
+            assertEquals(client.getId(), searchResult.items().get(0).id());
+            assertEquals(
+                    0,
+                    clientService.search(null, null, "%", null, 0, 10).totalElements()
+            );
+            assertThrows(
+                    InvalidClientSearchException.class,
+                    () -> clientService.search(null, null, null, null, 0, 101)
             );
 
             BankAccount persistedAccount = entityManager.find(BankAccount.class, account.id());

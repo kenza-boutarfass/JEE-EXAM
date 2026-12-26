@@ -9,6 +9,7 @@ import ma.ensam.bankcore.core.application.exception.BankAccountNotFoundException
 import ma.ensam.bankcore.core.application.exception.ClientNotActiveException;
 import ma.ensam.bankcore.core.application.exception.ClientNotFoundException;
 import ma.ensam.bankcore.core.application.exception.DuplicateClientCinException;
+import ma.ensam.bankcore.core.application.exception.InvalidClientSearchException;
 import ma.ensam.bankcore.core.application.exception.InvalidAccountRequestException;
 import ma.ensam.bankcore.core.dto.ApiErrorDto;
 
@@ -45,6 +46,14 @@ public final class ApiExceptionMappers {
         @Override
         public Response toResponse(InvalidAccountRequestException exception) {
             return error(Response.Status.BAD_REQUEST, "INVALID_ACCOUNT_REQUEST", exception.getMessage());
+        }
+    }
+
+    @Provider
+    public static class InvalidClientSearchMapper implements ExceptionMapper<InvalidClientSearchException> {
+        @Override
+        public Response toResponse(InvalidClientSearchException exception) {
+            return error(Response.Status.BAD_REQUEST, "INVALID_CLIENT_SEARCH", exception.getMessage());
         }
     }
 
