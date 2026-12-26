@@ -2,6 +2,7 @@ package ma.ensam.bankcore.core.domain.entity;
 
 import ma.ensam.bankcore.core.domain.value.Money;
 import ma.ensam.bankcore.core.domain.value.MonetaryCurrency;
+import ma.ensam.bankcore.core.domain.exception.InsufficientFundsException;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
@@ -29,7 +30,14 @@ class BankAccountTest {
         assertEquals("Cash withdrawal", debit.getDescription());
         assertEquals(1, account.getOperations().size());
 
-        assertThrows(IllegalStateException.class, () -> account.debit(money("0.01")));
+        InsufficientFundsException exception = assertThrows(
+                InsufficientFundsException.class,
+                () -> account.debit(money("0.01"))
+        );
+        assertEquals(
+                "Debit refused: it would exceed the authorized overdraft",
+                exception.getMessage()
+        );
         assertEquals(money("-50.00"), account.getBalance());
         assertEquals(1, account.getOperations().size());
     }

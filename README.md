@@ -251,8 +251,9 @@ Les 18 entités métier listées satisfont la cible JPA de 15 entités du sujet;
 `CurrentAccount` et `SavingsAccount` spécialisent `BankAccount`. Elles restent
 internes au cœur : les ressources REST ne renvoient que des DTO. L'identité et
 les rôles sont fournis par Keycloak; le modèle métier ne stocke pas de mots de
-passe. `@Version` sur les comptes (ou un verrou pessimiste validé) protège les
-débits concurrents. Les écritures de solde et d'opération sont transactionnelles.
+passe. `AccountDebitServiceBean` verrouille le compte avec `PESSIMISTIC_WRITE`
+avant débit; `@Version` apporte une protection complémentaire. Les écritures de
+solde et d'opération sont transactionnelles.
 Prévoir aussi `@Embeddable` pour les valeurs répétées, des relations 1–1, 1–N et
 N–N, des callbacks `@PrePersist`, des requêtes nommées et Criteria API paginée
 pour F-05. Les opérations de crédit et de débit modifient le solde et créent

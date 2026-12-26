@@ -18,6 +18,7 @@ import ma.ensam.bankcore.core.application.exception.InvalidDocumentException;
 import ma.ensam.bankcore.core.application.exception.InvalidClientSearchException;
 import ma.ensam.bankcore.core.application.exception.InvalidAccountRequestException;
 import ma.ensam.bankcore.core.application.exception.UnsupportedDocumentTypeException;
+import ma.ensam.bankcore.core.domain.exception.InsufficientFundsException;
 import ma.ensam.bankcore.core.dto.ApiErrorDto;
 
 public final class ApiExceptionMappers {
@@ -45,6 +46,14 @@ public final class ApiExceptionMappers {
         @Override
         public Response toResponse(BankAccountNotFoundException exception) {
             return error(Response.Status.NOT_FOUND, "ACCOUNT_NOT_FOUND", exception.getMessage());
+        }
+    }
+
+    @Provider
+    public static class InsufficientFundsMapper implements ExceptionMapper<InsufficientFundsException> {
+        @Override
+        public Response toResponse(InsufficientFundsException exception) {
+            return error(Response.Status.CONFLICT, "INSUFFICIENT_FUNDS", exception.getMessage());
         }
     }
 

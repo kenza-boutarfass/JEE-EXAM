@@ -10,8 +10,10 @@ import ma.ensam.bankcore.core.application.exception.DuplicateBeneficiaryExceptio
 import ma.ensam.bankcore.core.domain.entity.BankAccount;
 import ma.ensam.bankcore.core.domain.entity.Beneficiary;
 import ma.ensam.bankcore.core.domain.entity.Client;
+import ma.ensam.bankcore.core.domain.entity.CurrentAccount;
 import ma.ensam.bankcore.core.domain.entity.FamilyStatus;
 import ma.ensam.bankcore.core.domain.entity.OperationDirection;
+import ma.ensam.bankcore.core.domain.exception.InsufficientFundsException;
 import ma.ensam.bankcore.core.domain.value.Money;
 import ma.ensam.bankcore.core.domain.value.MonetaryCurrency;
 import ma.ensam.bankcore.core.dto.account.AccountOpeningRequestDto;
@@ -34,6 +36,11 @@ import java.sql.Connection;
 import java.sql.DriverManager;
 import java.util.Map;
 import java.util.Objects;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -309,6 +316,109 @@ class AccountServiceBeanTest {
             );
 
             entityManager.getTransaction().rollback();
+        } finally {
+            if (entityManager.getTransaction().isActive()) {
+                entityManager.getTransaction().rollback();
+            }
+            entityManager.close();
+        }
+    }
+
+    @Test
+    void concurrentDebitsCannotSpendTheSameBalanceTwice() throws Exception {
+        EntityManager setupEntityManager = entityManagerFactory.createEntityManager();
+        long accountId;
+        try {
+            setupEntityManager.getTransaction().begin();
+            Client client = new Client(
+                    "Dorothy",
+                    "Vaughan",
+                    "DV654321",
+                    money("9000.00", MonetaryCurrency.MAD),
+                    FamilyStatus.OTHER,
+                    "STANDARD"
+            );
+            setupEntityManager.persist(client);
+            CurrentAccount account = new CurrentAccount(
+                    client,
+                    "concurrent-account",
+                    "concurrent-rib",
+                    money("100.00", MonetaryCurrency.MAD),
+                    money("0.00", MonetaryCurrency.MAD)
+            );
+            setupEntityManager.persist(account);
+            setupEntityManager.getTransaction().commit();
+            accountId = account.getId();
+        } finally {
+            if (setupEntityManager.getTransaction().isActive()) {
+                setupEntityManager.getTransaction().rollback();
+            }
+            setupEntityManager.close();
+        }
+
+        ExecutorService executor = Executors.newFixedThreadPool(2);
+        CountDownLatch ready = new CountDownLatch(2);
+        CountDownLatch start = new CountDownLatch(1);
+        try {
+            Future<Boolean> first = executor.submit(
+                    () -> attemptConcurrentDebit(accountId, ready, start)
+            );
+            Future<Boolean> second = executor.submit(
+                    () -> attemptConcurrentDebit(accountId, ready, start)
+            );
+
+            assertTrue(ready.await(5, TimeUnit.SECONDS));
+            start.countDown();
+            int successfulDebits = (first.get(10, TimeUnit.SECONDS) ? 1 : 0)
+                    + (second.get(10, TimeUnit.SECONDS) ? 1 : 0);
+            assertEquals(1, successfulDebits);
+        } finally {
+            start.countDown();
+            executor.shutdownNow();
+        }
+
+        EntityManager verificationEntityManager = entityManagerFactory.createEntityManager();
+        try {
+            BankAccount persistedAccount = verificationEntityManager.find(BankAccount.class, accountId);
+            assertEquals(money("25.00", MonetaryCurrency.MAD), persistedAccount.getBalance());
+            assertEquals(
+                    1L,
+                    verificationEntityManager.createQuery(
+                                    "SELECT COUNT(o) FROM AccountOperation o WHERE o.account.id = :accountId",
+                                    Long.class
+                            )
+                            .setParameter("accountId", accountId)
+                            .getSingleResult()
+            );
+        } finally {
+            verificationEntityManager.close();
+        }
+    }
+
+    private boolean attemptConcurrentDebit(
+            long accountId,
+            CountDownLatch ready,
+            CountDownLatch start
+    ) throws Exception {
+        EntityManager entityManager = entityManagerFactory.createEntityManager();
+        try {
+            entityManager.getTransaction().begin();
+            ready.countDown();
+            if (!start.await(5, TimeUnit.SECONDS)) {
+                throw new IllegalStateException("Concurrent debit test did not start");
+            }
+            new AccountDebitServiceBean(entityManager).debit(
+                    accountId,
+                    money("75.00", MonetaryCurrency.MAD),
+                    "Concurrent debit test"
+            );
+            entityManager.getTransaction().commit();
+            return true;
+        } catch (InsufficientFundsException exception) {
+            if (entityManager.getTransaction().isActive()) {
+                entityManager.getTransaction().rollback();
+            }
+            return false;
         } finally {
             if (entityManager.getTransaction().isActive()) {
                 entityManager.getTransaction().rollback();

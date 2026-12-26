@@ -28,6 +28,7 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
+import ma.ensam.bankcore.core.domain.exception.InsufficientFundsException;
 import ma.ensam.bankcore.core.domain.value.Money;
 import ma.ensam.bankcore.core.domain.value.MonetaryCurrency;
 
@@ -187,7 +188,7 @@ public abstract class BankAccount {
         requirePositiveAmount(amount);
         Money updatedBalance = balance.subtract(amount);
         if (updatedBalance.compareTo(overdraftLimit.negate()) < 0) {
-            throw new IllegalStateException("Debit would exceed the authorized overdraft");
+            throw new InsufficientFundsException();
         }
         balance = updatedBalance;
         return new AccountOperation(this, OperationDirection.DEBIT, amount, description);

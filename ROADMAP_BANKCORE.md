@@ -277,12 +277,13 @@ Les étapes et le contenu du planning ci-dessous sont conservés intégralement 
 
 ### Semaine 3 — virements sûrs, planifiés et testés
 
-#### Étape 8 — F-06 à F-08 : bénéficiaires et parcours de virement | **Statut : En cours — F-06 API/délai d’activation implémentés et schéma V3 vérifié sur bankcore_demo; runtime et autorisation par propriété restent à vérifier; workflow, RM-06/RM-07 et recette concurrence restent à faire**
+#### Étape 8 — F-06 à F-08 : bénéficiaires et parcours de virement | **Statut : En cours — F-06 et son schéma vérifiés; verrouillage atomique du débit F-08/RM-07 en cours; workflow F-07, RM-06 et recette runtime restent à faire**
 
 - **Réalisé F-06 :** entité bénéficiaire, déduplication du compte par client, API de création/liste/détail, activation calculée 24 h après création et migration V3 appliquée puis vérifiée (colonnes, index, clé étrangère et contrainte) sur la base de démonstration isolée `bankcore_demo`.
-- **À faire :** parcours multi-étapes compte source → bénéficiaire → montant → récapitulatif → code simulé avec EJB `@Stateful`; contrôle atomique du solde, découvert et plafond; transaction JTA explicite; règles RM-06 (plafond externe de 20 000 MAD/jour, double validation au-delà de 50 000 MAD, blocage 24 h après plus de 3 codes erronés) et RM-07 (deux débits simultanés).
-- **Commit proposé pour le travail réalisé :** `feat(F-06): gérer les bénéficiaires et leur activation différée`
-- **Manuel :** sur une base de démonstration isolée ayant V1 et V2, appliquer V3; après déploiement et configuration Keycloak, tester `POST/GET /api/v1/clients/{clientId}/beneficiaries` puis le détail. Vérifier que l’API annonce le bénéficiaire inactif avant `activeAt` et actif à partir de cette date. Vérifier l’accès par propriétaire dès que l’autorisation Keycloak est configurée. La recette concurrence, le découvert, les erreurs de code et le blocage restent à faire avec deux sessions.
+- **En cours F-08/RM-07 :** service EJB de débit sous verrou de ligne et refus explicite si le découvert serait dépassé; le test H2 de deux transactions indépendantes passe.
+- **À faire :** parcours multi-étapes compte source → bénéficiaire → montant → récapitulatif → code simulé avec EJB `@Stateful`; contrôle atomique du plafond; règles RM-06 (plafond externe de 20 000 MAD/jour, double validation au-delà de 50 000 MAD, blocage 24 h après plus de 3 codes erronés); recette runtime et concurrence avec deux sessions.
+- **Commit proposé pour le travail réalisé :** `feat(RM-07): sécuriser les débits concurrents par verrou pessimiste`
+- **Manuel :** le schéma V3 de `bankcore_demo` est déjà appliqué et vérifié. Après déploiement et configuration Keycloak, tester `POST/GET /api/v1/clients/{clientId}/beneficiaries` puis le détail; vérifier l’activation avant/après `activeAt` et l’accès par propriétaire. Pour RM-07, le test H2 passe mais la démonstration runtime avec deux sessions reste à faire; vérifier le découvert, les erreurs de code et le blocage après implémentation de F-07/RM-06.
 - **Prompt Copilot :**
   > Le socle F-06 ajoute déjà l’API bénéficiaire et le délai serveur de 24 h. Continue avec F-07/F-08 et RM-06/RM-07 dans le cœur Jakarta EE existant. Utilise le parcours EJB Stateful demandé, les transactions JTA et le mécanisme de verrouillage JPA déjà choisi (`@Version` ou verrou pessimiste). Préviens les doubles soumissions et applique atomiquement solde, découvert, plafonds, double validation et blocage après erreurs de code. Ajoute des tests concurrents/intégration nommés et des messages d’erreur compréhensibles; ne simule pas la concurrence uniquement par un test séquentiel.
 
@@ -493,7 +494,7 @@ Pour la variante solo, F-01..F-14 et F-33..F-35 sont dans le périmètre; F-25 e
 - [ ] **Statut : En cours — Criteria paginée et tests nom/CIN/compte/segment; filtre conseiller dépend du modèle d’affectation à créer et la recette runtime reste à faire** — **F-05** Recherche multicritère paginée : nom, CIN, compte, conseiller, segment.
 - [ ] **Statut : En cours — entité, API, déduplication et délai serveur de 24 h testés; schéma V3 vérifié sur `bankcore_demo`; recette runtime et autorisation par propriété restent à faire** — **F-06** Bénéficiaires activés 24 h après ajout.
 - [ ] **Statut : À faire** — **F-07** Virement par étapes avec récapitulatif et code simulé.
-- [ ] **Statut : À faire** — **F-08** Contrôle atomique du solde, découvert et plafonds.
+- [ ] **Statut : En cours — service EJB acquiert un verrou pessimiste avant le débit; test concurrent H2 réussi et refus de découvert explicite; plafonds, intégration virement et recette runtime restent à faire** — **F-08** Contrôle atomique du solde, découvert et plafonds.
 - [ ] **Statut : À faire** — **F-09** Virements programmés et permanents avec file différée.
 - [ ] **Statut : À faire** — **F-10** Rappels d’échéance et alertes de solde bas.
 - [ ] **Statut : À faire** — **F-11** Simulation de crédit montant/durée/taux/mensualité.
@@ -530,7 +531,7 @@ Pour la variante solo, F-01..F-14 et F-33..F-35 sont dans le périmètre; F-25 e
 - [ ] **Statut : À faire — hors périmètre solo** — **RM-04** Carte au-dessus du plafond hebdomadaire refusée avec proposition temporaire; carte expirée/opposition jamais autorisée.
 - [ ] **Statut : À faire — hors périmètre solo** — **RM-05** Suspicion selon critères fournis; alerte temps réel et email en moins d’une minute; carte bloquée préventivement.
 - [ ] **Statut : À faire** — **RM-06** Maximum 20 000 MAD/jour vers bénéficiaires externes; >50 000 MAD double validation; après plus de 3 codes erronés, blocage des virements en ligne pendant 24 h.
-- [ ] **Statut : À faire** — **RM-07** Deux débits concurrents : au plus un réussi si le solde ne couvre pas les deux; message clair; découvert jamais dépassé; démo deux navigateurs.
+- [ ] **Statut : En cours — verrou pessimiste et test H2 de deux transactions indépendantes réussis; démo runtime avec deux navigateurs reste à faire** — **RM-07** Deux débits concurrents : au plus un réussi si le solde ne couvre pas les deux; message clair; découvert jamais dépassé.
 - [ ] **Statut : À faire** — **RM-08** Toute lecture/modification de compte/opération auditée; journal insert-only, non modifiable même par ADMIN.
 - [ ] **Statut : À faire** — Tests nommés `RM01Test`, `RM02Test`, `RM06Test`, `RM07Test`, `RM08Test` pour chaque règle applicable à la variante solo. RM-03 à RM-05 sont hors périmètre.
 
