@@ -39,7 +39,7 @@ Pour chaque tâche demandée à Copilot dans VS Code :
 
 | Jour | Étapes du présent document à réaliser | Résultat vérifiable avant de passer au jour suivant | Statut |
 |---|---|---|---|
-| **Jour 1 — cadrage et démarrage** | Étapes 1–4 : périmètre et backlog, architecture/ADR, dépôt et squelette Maven, premier Compose. Lire aussi le périmètre du groupe et configurer Copilot dans VS Code. | Le dépôt démarre ou échoue avec une erreur diagnostiquée; stack/périmètre confirmés; README, `.env.example`, `.gitignore`, branche unique `main` et backlog présents; première compilation lancée. | À faire |
+| **Jour 1 — cadrage et démarrage** | Étapes 1–4 : périmètre et backlog, architecture/ADR, dépôt et squelette Maven, premier Compose. Lire aussi le périmètre du groupe et configurer Copilot dans VS Code. | Le dépôt démarre ou échoue avec une erreur diagnostiquée; stack/périmètre confirmés; README, `.env.example`, `.gitignore`, branche unique `main` et backlog présents; première compilation lancée. | En cours |
 | **Jour 2 — cœur et interface** | Étapes 5–7 : modèle JPA, F-01 à F-05, Servlet/JSP/JSTL/i18n/CSRF. Commencer les données de démonstration et écrire les tests métier au fil de l’eau. | Compilation du cœur, migrations applicables, parcours client/compte démontrable, recherche paginée et upload contrôlé; aucune entité JPA exposée. | À faire |
 | **Jour 3 — virements et événements** | Étapes 8–10 : F-06 à F-10, RM-01/RM-06/RM-07, JMS, tests de concurrence/idempotence. | Tests nommés des règles concernées; cas de double débit reproductible; gestion de retry testée par horloge contrôlable; événements et DLQ vérifiés. | À faire |
 | **Jour 4 — crédits et conformité** | Étapes 11–13 : F-11 à F-14, RM-02/RM-03, SOAP/WSDL, tests RM applicables, qualité et tag intermédiaire si réellement prêt. | Parcours crédit et refus/attente SOAP démontrés; `RM01Test`–`RM08Test` créés pour les règles applicables; résultats de tests et couverture réellement mesurés. | À faire |
@@ -188,7 +188,7 @@ Les étapes et le contenu du planning ci-dessous sont conservés intégralement 
 
 ### Semaine 1 — cadrage, dépôt, architecture et lancement reproductible
 
-#### Étape 1 — Cadrer le sujet, le groupe et le backlog | **Statut : À faire**
+#### Étape 1 — Cadrer le sujet, le groupe et le backlog | **Statut : Bloqué — variante métier non confirmée**
 
 - **À faire :** obtenir la variante métier; confirmer le nombre de membres et les fonctionnalités exigées; établir la matrice des rôles et les responsables; créer les issues F-01 à F-35 applicables, RM-01 à RM-08, S-01 à S-18 et D-01 à D-14. Les IDs hors périmètre peuvent être marqués « hors périmètre selon le sujet ».
 - **Commit proposé :** `docs: cadrer le périmètre BankCore et le backlog (#<issue>)`
@@ -196,7 +196,7 @@ Les étapes et le contenu du planning ci-dessous sont conservés intégralement 
 - **Prompt Copilot :**
   > Lis le cahier des charges BankCore et le README existant. Prépare une checklist traçable des exigences F-01 à F-35, RM-01 à RM-08, S-01 à S-18, D-01 à D-14 et livrables, sans inventer de règles. Signale les éléments qui varient selon une équipe de 1, 2, 3 ou 4 étudiants et les informations que seul l’enseignant peut fournir. Mets à jour uniquement la documentation de cadrage demandée; n’implémente pas encore les fonctions.
 
-#### Étape 2 — Choisir et documenter l’architecture | **Statut : À faire**
+#### Étape 2 — Choisir et documenter l’architecture | **Statut : En cours**
 
 - **À faire :** schéma de composants et de déploiement; adopter l’arborescence `frontend/`, `backend/`, `infra/`, `docs/`, `scripts/` décrite à la section 4; responsabilités de chaque service; frontières de données; contrats DTO; flux synchrones et JMS; ADR de stack; séquences préliminaires RM-01 et RM-03.
 - **Commit proposé :** `docs: documenter architecture hybride et décisions techniques (#<issue>)`
@@ -204,7 +204,7 @@ Les étapes et le contenu du planning ci-dessous sont conservés intégralement 
 - **Prompt Copilot :**
   > À partir du périmètre confirmé, propose une architecture hybride conforme au cahier des charges BankCore et organise le monorepo avec `frontend/`, `backend/`, puis `infra/`, `docs/`, `scripts/` et `.github/`. Le frontend contient le portail Jakarta EE Servlet/JSP/JSTL; le backend contient le cœur EJB/JPA/JAX-RS/JMS et les microservices applicables; toutes les requêtes externes passent par le Gateway. Produis une arborescence, un schéma et des ADR sur les conteneurs/frontières de données. Le sujet place Servlet/JSP dans le cœur : signale que le choix WAR autonome ou assemblé doit être validé par l’enseignant. N’invente pas la variante métier et ne retire aucune technologie obligatoire.
 
-#### Étape 3 — Créer le squelette compilable et le socle Git | **Statut : À faire**
+#### Étape 3 — Créer le squelette compilable et le socle Git | **Statut : Bloqué — JDK 21 absent, JDK 17 détecté**
 
 - **À faire :** monorepo Maven structuré selon la section 4 : `frontend/portal-web`, modules applicatifs sous `backend/`, répertoires transverses `infra/`, `docs/`, `scripts/` et `.github/` avec `.github/copilot-instructions.md` et `.github/workflows/`; agrégateur Maven à la racine; modules vides qui compilent; `.gitignore`, `.env.example` sans secrets, README de démarrage; conventions de commits sur l’unique branche `main`; premier pipeline CI de compilation/tests si retenu.
 - **Commit proposé :** `build: initialiser le monorepo Maven et le socle CI (#<issue>)`
@@ -212,7 +212,7 @@ Les étapes et le contenu du planning ci-dessous sont conservés intégralement 
 - **Prompt Copilot :**
   > Examine d’abord le dépôt et ses outils déjà présents. Mets en place le squelette Maven multi-module avec les deux dossiers applicatifs `frontend/` et `backend/`, puis les dossiers transverses `infra/`, `docs/`, `scripts/` et `.github/` comme décrit dans `ROADMAP_BANKCORE.md`. Crée `.github/copilot-instructions.md` avec les consignes persistantes de mise à jour automatique des statuts, sans y recopier ni modifier les exigences métier. Le `pom.xml` racine doit agréger frontend et backend. Place le portail Servlet/JSP dans `frontend/portal-web`; place EJB/JPA/JAX-RS/JMS et les microservices dans `backend/`. Ne supprime ni ne déplace de fichiers existants sans expliquer pourquoi et demander confirmation si le dépôt contient déjà du code. Ajoute `.gitignore`, `.env.example` sans secret, README minimal et CI de compilation/tests. Utilise Java 21/Jakarta EE 10 validés, vérifie la commande Maven racine et explique les actions manuelles.
 
-#### Étape 4 — Socle Docker Compose et configuration locale | **Statut : À faire**
+#### Étape 4 — Socle Docker Compose et configuration locale | **Statut : En cours**
 
 - **À faire :** conteneurs nécessaires au périmètre; réseaux séparés frontend/backend/data; volumes nommés; healthchecks; dépendances ordonnées selon la santé; configuration par variables d’environnement; démarrage reproductible.
 - **Commit proposé :** `build: ajouter le socle Docker Compose local (#<issue>)`
