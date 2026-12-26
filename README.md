@@ -50,9 +50,11 @@ The core uses a JTA persistence unit bound to the Jakarta EE server's
 BankCore PostgreSQL database before deployment. Automatic schema generation is
 disabled. The initial schema is described by
 `backend/bankcore-core/src/main/resources/db/migration/V1__client_account_model.sql`;
-the document metadata schema is in `V2__client_documents.sql`. Apply migrations
-in order only to a fresh or isolated demonstration database, never to the
-already-running shared infrastructure without an explicit backup and review.
+the document metadata schema is in `V2__client_documents.sql`, and beneficiary
+metadata is in `V3__beneficiaries.sql`. Apply migrations in order only to a
+fresh or isolated demonstration database; for a database that already has V1
+and V2, apply only V3. Never apply them to the already-running shared
+infrastructure without an explicit backup and review.
 Before accepting uploads, set `BANKCORE_DOCUMENT_STORAGE` to an absolute,
 write-restricted directory outside the deployed application and its public web
 root. The upload endpoint streams raw file bytes with an `X-File-Name` header;
@@ -81,10 +83,11 @@ Docker Compose. Aucun mouvement d'argent réel n'est effectué.
   un historique chronologique et rechercher avec pagination. Les pièces et
   données sont synthétiques; les ressources REST exposent des DTO, jamais des
   entités JPA.
-- **Bénéficiaires et virements (5.2)** : enregistrer un bénéficiaire, imposer
-  son délai d'activation de 24 h, conduire le virement par étapes avec
-  récapitulatif et code simulé, appliquer plafonds et approbations, et gérer les
-  virements programmés/permanents, leur file d'exécution et les rappels.
+- **Bénéficiaires et virements (5.2)** : enregistrer un bénéficiaire via
+  `GET/POST /clients/{clientId}/beneficiaries` et consulter son détail via
+  `GET /clients/{clientId}/beneficiaries/{beneficiaryId}`; son activation est
+  calculée côté serveur après 24 h. Le virement par étapes, les plafonds,
+  approbations, virements programmés/permanents et rappels restent à réaliser.
 - **Crédits (5.3)** : simuler mensualité et échéancier, instruire une demande
   selon l'endettement, faire suivre le circuit conseiller → directeur d'agence
   → analyste risque et produire le contrat simulé. Le scoring SOAP Banque
@@ -244,7 +247,7 @@ backend/
         └── test/java/ma/ensam/bankcore/notification/
 ```
 
-Les 17 entités métier listées satisfont la cible JPA de 15 entités du sujet;
+Les 18 entités métier listées satisfont la cible JPA de 15 entités du sujet;
 `CurrentAccount` et `SavingsAccount` spécialisent `BankAccount`. Elles restent
 internes au cœur : les ressources REST ne renvoient que des DTO. L'identité et
 les rôles sont fournis par Keycloak; le modèle métier ne stocke pas de mots de
@@ -273,9 +276,11 @@ ces opérations, y compris pour ADMIN.
   `GET/PUT /clients/{clientId}`, `POST /clients/{clientId}/close`,
   `POST/GET /clients/{clientId}/accounts`,
   `GET /clients/{clientId}/accounts/{accountId}`,
+  `GET/POST /clients/{clientId}/beneficiaries`,
+  `GET /clients/{clientId}/beneficiaries/{beneficiaryId}`,
   `POST /clients/{clientId}/documents` (binary body, `X-File-Name`),
   `GET /clients/{clientId}/documents/{documentId}`,
-  `GET /accounts/{accountId}/operations`, `POST /beneficiaries`,
+  `GET /accounts/{accountId}/operations`,
   `POST /transfers/drafts`, `PUT /transfers/drafts/{id}/beneficiary`,
   `PUT /transfers/drafts/{id}/amount`,
   `POST /transfers/drafts/{id}/confirm`,

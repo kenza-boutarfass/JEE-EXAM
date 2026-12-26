@@ -6,12 +6,14 @@ import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.ext.ExceptionMapper;
 import jakarta.ws.rs.ext.Provider;
 import ma.ensam.bankcore.core.application.exception.BankAccountNotFoundException;
+import ma.ensam.bankcore.core.application.exception.BeneficiaryNotFoundException;
 import ma.ensam.bankcore.core.application.exception.ClientDocumentNotFoundException;
 import ma.ensam.bankcore.core.application.exception.ClientNotActiveException;
 import ma.ensam.bankcore.core.application.exception.ClientNotFoundException;
 import ma.ensam.bankcore.core.application.exception.DuplicateClientCinException;
 import ma.ensam.bankcore.core.application.exception.DocumentStorageException;
 import ma.ensam.bankcore.core.application.exception.DocumentTooLargeException;
+import ma.ensam.bankcore.core.application.exception.DuplicateBeneficiaryException;
 import ma.ensam.bankcore.core.application.exception.InvalidDocumentException;
 import ma.ensam.bankcore.core.application.exception.InvalidClientSearchException;
 import ma.ensam.bankcore.core.application.exception.InvalidAccountRequestException;
@@ -67,6 +69,22 @@ public final class ApiExceptionMappers {
         @Override
         public Response toResponse(ClientDocumentNotFoundException exception) {
             return error(Response.Status.NOT_FOUND, "DOCUMENT_NOT_FOUND", exception.getMessage());
+        }
+    }
+
+    @Provider
+    public static class BeneficiaryNotFoundMapper implements ExceptionMapper<BeneficiaryNotFoundException> {
+        @Override
+        public Response toResponse(BeneficiaryNotFoundException exception) {
+            return error(Response.Status.NOT_FOUND, "BENEFICIARY_NOT_FOUND", exception.getMessage());
+        }
+    }
+
+    @Provider
+    public static class DuplicateBeneficiaryMapper implements ExceptionMapper<DuplicateBeneficiaryException> {
+        @Override
+        public Response toResponse(DuplicateBeneficiaryException exception) {
+            return error(Response.Status.CONFLICT, "DUPLICATE_BENEFICIARY", exception.getMessage());
         }
     }
 

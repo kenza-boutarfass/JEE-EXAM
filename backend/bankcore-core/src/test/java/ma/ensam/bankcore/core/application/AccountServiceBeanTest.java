@@ -6,7 +6,9 @@ import jakarta.persistence.Persistence;
 import ma.ensam.bankcore.core.application.exception.ClientNotActiveException;
 import ma.ensam.bankcore.core.application.exception.InvalidClientSearchException;
 import ma.ensam.bankcore.core.application.exception.InvalidAccountRequestException;
+import ma.ensam.bankcore.core.application.exception.DuplicateBeneficiaryException;
 import ma.ensam.bankcore.core.domain.entity.BankAccount;
+import ma.ensam.bankcore.core.domain.entity.Beneficiary;
 import ma.ensam.bankcore.core.domain.entity.Client;
 import ma.ensam.bankcore.core.domain.entity.FamilyStatus;
 import ma.ensam.bankcore.core.domain.entity.OperationDirection;
@@ -17,6 +19,8 @@ import ma.ensam.bankcore.core.dto.account.AccountOperationsPageDto;
 import ma.ensam.bankcore.core.dto.account.BankAccountResponseDto;
 import ma.ensam.bankcore.core.dto.account.BankAccountType;
 import ma.ensam.bankcore.core.dto.client.ClientSearchPageDto;
+import ma.ensam.bankcore.core.dto.beneficiary.BeneficiaryRequestDto;
+import ma.ensam.bankcore.core.dto.beneficiary.BeneficiaryResponseDto;
 import org.h2.tools.RunScript;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
@@ -24,6 +28,7 @@ import org.junit.jupiter.api.Test;
 
 import java.io.InputStreamReader;
 import java.math.BigDecimal;
+import java.time.Duration;
 import java.nio.charset.StandardCharsets;
 import java.sql.Connection;
 import java.sql.DriverManager;
@@ -31,7 +36,9 @@ import java.util.Map;
 import java.util.Objects;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class AccountServiceBeanTest {
     private static final String JDBC_URL =
@@ -57,9 +64,18 @@ class AccountServiceBeanTest {
                              )
                      ),
                      StandardCharsets.UTF_8
+             );
+             InputStreamReader beneficiaryMigration = new InputStreamReader(
+                     Objects.requireNonNull(
+                             AccountServiceBeanTest.class.getResourceAsStream(
+                                     "/db/migration/V3__beneficiaries.sql"
+                             )
+                     ),
+                     StandardCharsets.UTF_8
              )) {
             RunScript.execute(connection, migration);
             RunScript.execute(connection, documentMigration);
+            RunScript.execute(connection, beneficiaryMigration);
         }
         entityManagerFactory = Persistence.createEntityManagerFactory(
                 "bankcore-test",
@@ -233,6 +249,64 @@ class AccountServiceBeanTest {
                     )
             );
             assertEquals(0, service.findByClientId(client.getId()).size());
+
+            entityManager.getTransaction().rollback();
+        } finally {
+            if (entityManager.getTransaction().isActive()) {
+                entityManager.getTransaction().rollback();
+            }
+            entityManager.close();
+        }
+    }
+
+    @Test
+    void beneficiaryCannotBeUsedBeforeTwentyFourHoursAndDuplicateAccountIsRejected() {
+        EntityManager entityManager = entityManagerFactory.createEntityManager();
+        try {
+            entityManager.getTransaction().begin();
+            Client client = new Client(
+                    "Katherine",
+                    "Johnson",
+                    "KJ654321",
+                    money("12000.00", MonetaryCurrency.MAD),
+                    FamilyStatus.OTHER,
+                    "STANDARD"
+            );
+            entityManager.persist(client);
+            entityManager.flush();
+
+            BeneficiaryServiceBean service = new BeneficiaryServiceBean(entityManager);
+            BeneficiaryRequestDto request = new BeneficiaryRequestDto(
+                    "External recipient",
+                    "Demo Bank",
+                    "ma00-demo-123"
+            );
+            BeneficiaryResponseDto created = service.create(client.getId(), request);
+            Beneficiary beneficiary = entityManager.find(Beneficiary.class, created.id());
+
+            assertEquals(
+                    Duration.ofHours(24),
+                    Duration.between(created.createdAt(), created.activeAt())
+            );
+            assertFalse(created.active());
+            assertFalse(beneficiary.isActiveAt(created.activeAt().minusNanos(1)));
+            assertTrue(beneficiary.isActiveAt(created.activeAt()));
+            assertEquals(1, service.findByClientId(client.getId()).size());
+            assertEquals(
+                    created.id(),
+                    service.findByClientIdAndId(client.getId(), created.id()).id()
+            );
+            assertThrows(
+                    DuplicateBeneficiaryException.class,
+                    () -> service.create(
+                            client.getId(),
+                            new BeneficiaryRequestDto(
+                                    "Other display name",
+                                    "Demo Bank",
+                                    " MA00-DEMO-123 "
+                            )
+                    )
+            );
 
             entityManager.getTransaction().rollback();
         } finally {

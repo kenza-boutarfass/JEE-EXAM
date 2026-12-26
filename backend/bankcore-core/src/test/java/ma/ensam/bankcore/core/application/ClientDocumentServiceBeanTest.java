@@ -42,9 +42,11 @@ class ClientDocumentServiceBeanTest {
     static void createEntityManagerFactory() throws Exception {
         try (Connection connection = DriverManager.getConnection(JDBC_URL, "sa", "");
              InputStreamReader initialMigration = migrationReader("/db/migration/V1__client_account_model.sql");
-             InputStreamReader documentsMigration = migrationReader("/db/migration/V2__client_documents.sql")) {
+             InputStreamReader documentsMigration = migrationReader("/db/migration/V2__client_documents.sql");
+             InputStreamReader beneficiariesMigration = migrationReader("/db/migration/V3__beneficiaries.sql")) {
             RunScript.execute(connection, initialMigration);
             RunScript.execute(connection, documentsMigration);
+            RunScript.execute(connection, beneficiariesMigration);
         }
         entityManagerFactory = Persistence.createEntityManagerFactory(
                 "bankcore-test",

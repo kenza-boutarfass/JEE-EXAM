@@ -11,6 +11,7 @@
         <class>ma.ensam.bankcore.core.domain.entity.SavingsAccount</class>
         <class>ma.ensam.bankcore.core.domain.entity.AccountOperation</class>
         <class>ma.ensam.bankcore.core.domain.entity.ClientDocument</class>
+        <class>ma.ensam.bankcore.core.domain.entity.Beneficiary</class>
         <exclude-unlisted-classes>true</exclude-unlisted-classes>
         <properties>
             <property name="jakarta.persistence.schema-generation.database.action" value="none"/>

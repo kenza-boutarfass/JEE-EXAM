@@ -44,9 +44,18 @@ class BankAccountPersistenceTest {
                              )
                      ),
                      StandardCharsets.UTF_8
+             );
+             InputStreamReader beneficiaryMigration = new InputStreamReader(
+                     Objects.requireNonNull(
+                             BankAccountPersistenceTest.class.getResourceAsStream(
+                                     "/db/migration/V3__beneficiaries.sql"
+                             )
+                     ),
+                     StandardCharsets.UTF_8
              )) {
             RunScript.execute(connection, migration);
             RunScript.execute(connection, documentMigration);
+            RunScript.execute(connection, beneficiaryMigration);
         }
         entityManagerFactory = Persistence.createEntityManagerFactory("bankcore-test");
     }

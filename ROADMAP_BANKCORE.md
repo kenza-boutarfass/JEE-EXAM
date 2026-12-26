@@ -277,13 +277,14 @@ Les étapes et le contenu du planning ci-dessous sont conservés intégralement 
 
 ### Semaine 3 — virements sûrs, planifiés et testés
 
-#### Étape 8 — F-06 à F-08 : bénéficiaires et parcours de virement | **Statut : À faire**
+#### Étape 8 — F-06 à F-08 : bénéficiaires et parcours de virement | **Statut : En cours — F-06 API/délai d’activation implémentés et schéma V3 vérifié sur bankcore_demo; runtime et autorisation par propriété restent à vérifier; workflow, RM-06/RM-07 et recette concurrence restent à faire**
 
-- **À faire :** bénéficiaire activé après 24 h; parcours multi-étapes compte source → bénéficiaire → montant → récapitulatif → code simulé avec EJB `@Stateful`; contrôle atomique du solde, découvert et plafond; transaction JTA explicite; règles RM-06 (plafond externe de 20 000 MAD/jour, double validation au-delà de 50 000 MAD, blocage 24 h après plus de 3 codes erronés) et RM-07 (deux débits simultanés).
-- **Commit proposé :** `feat(F-06-F-08): sécuriser les bénéficiaires et virements atomiques (#<issue>)`
-- **Manuel :** tester avec deux navigateurs/deux sessions et deux débits concurrents sur le même compte; vérifier qu’un seul passe si le solde ne couvre pas les deux; vérifier le découvert, les erreurs de code et le blocage en temps réel.
+- **Réalisé F-06 :** entité bénéficiaire, déduplication du compte par client, API de création/liste/détail, activation calculée 24 h après création et migration V3 appliquée puis vérifiée (colonnes, index, clé étrangère et contrainte) sur la base de démonstration isolée `bankcore_demo`.
+- **À faire :** parcours multi-étapes compte source → bénéficiaire → montant → récapitulatif → code simulé avec EJB `@Stateful`; contrôle atomique du solde, découvert et plafond; transaction JTA explicite; règles RM-06 (plafond externe de 20 000 MAD/jour, double validation au-delà de 50 000 MAD, blocage 24 h après plus de 3 codes erronés) et RM-07 (deux débits simultanés).
+- **Commit proposé pour le travail réalisé :** `feat(F-06): gérer les bénéficiaires et leur activation différée`
+- **Manuel :** sur une base de démonstration isolée ayant V1 et V2, appliquer V3; après déploiement et configuration Keycloak, tester `POST/GET /api/v1/clients/{clientId}/beneficiaries` puis le détail. Vérifier que l’API annonce le bénéficiaire inactif avant `activeAt` et actif à partir de cette date. Vérifier l’accès par propriétaire dès que l’autorisation Keycloak est configurée. La recette concurrence, le découvert, les erreurs de code et le blocage restent à faire avec deux sessions.
 - **Prompt Copilot :**
-  > Implémente F-06 à F-08 et RM-06/RM-07 dans le cœur Jakarta EE existant. Utilise le parcours EJB Stateful demandé, les transactions JTA et le mécanisme de verrouillage JPA déjà choisi (`@Version` ou verrou pessimiste). L’activation d’un bénéficiaire doit respecter les 24 h côté serveur. Préviens les doubles soumissions et applique atomiquement solde, découvert, plafonds, double validation et blocage après erreurs de code. Ajoute des tests concurrents/intégration nommés et des messages d’erreur compréhensibles; ne simule pas la concurrence uniquement par un test séquentiel.
+  > Le socle F-06 ajoute déjà l’API bénéficiaire et le délai serveur de 24 h. Continue avec F-07/F-08 et RM-06/RM-07 dans le cœur Jakarta EE existant. Utilise le parcours EJB Stateful demandé, les transactions JTA et le mécanisme de verrouillage JPA déjà choisi (`@Version` ou verrou pessimiste). Préviens les doubles soumissions et applique atomiquement solde, découvert, plafonds, double validation et blocage après erreurs de code. Ajoute des tests concurrents/intégration nommés et des messages d’erreur compréhensibles; ne simule pas la concurrence uniquement par un test séquentiel.
 
 #### Étape 9 — F-09/F-10 et RM-01 : exécution différée et rappels | **Statut : À faire**
 
@@ -490,7 +491,7 @@ Pour la variante solo, F-01..F-14 et F-33..F-35 sont dans le périmètre; F-25 e
 - [ ] **Statut : En cours — journal lié aux mouvements et API d’historique paginée; relevé mensuel et recette runtime restent à faire** — **F-03** Historique chronologique des opérations et relevé mensuel.
 - [ ] **Statut : En cours — API/metadata, signature réelle, noms aléatoires et limite stricte 10 000 000 octets implémentés; configuration du dossier externe et recette runtime restent à faire** — **F-04** Justificatifs PDF/JPG/PNG, 10 Mo maximum, stockés hors base, type MIME contrôlé.
 - [ ] **Statut : En cours — Criteria paginée et tests nom/CIN/compte/segment; filtre conseiller dépend du modèle d’affectation à créer et la recette runtime reste à faire** — **F-05** Recherche multicritère paginée : nom, CIN, compte, conseiller, segment.
-- [ ] **Statut : À faire** — **F-06** Bénéficiaires activés 24 h après ajout.
+- [ ] **Statut : En cours — entité, API, déduplication et délai serveur de 24 h testés; schéma V3 vérifié sur `bankcore_demo`; recette runtime et autorisation par propriété restent à faire** — **F-06** Bénéficiaires activés 24 h après ajout.
 - [ ] **Statut : À faire** — **F-07** Virement par étapes avec récapitulatif et code simulé.
 - [ ] **Statut : À faire** — **F-08** Contrôle atomique du solde, découvert et plafonds.
 - [ ] **Statut : À faire** — **F-09** Virements programmés et permanents avec file différée.
@@ -537,10 +538,10 @@ Pour la variante solo, F-01..F-14 et F-33..F-35 sont dans le périmètre; F-25 e
 
 - [ ] **Statut : À faire** — **Servlet** : MVC; au moins 3 Filters; 1 Listener; upload multipart.
 - [ ] **Statut : À faire** — **JSP/JSTL** : aucun scriptlet; JSTL `c:` et `fmt:`/EL; tag `.tag`; layout commun et menu par rôle; FR/EN.
-- [ ] **Statut : En cours — mappings, migrations V1/V2 et Criteria de recherche testés sous Hibernate/H2; datasource PostgreSQL, autres relations et filtre conseiller restent à faire** — **JPA** : 15+ entités dans le périmètre complet; relations 1–1, 1–N, N–N; héritage; `@Embeddable`; requêtes nommées; Criteria API F-05; pagination; `@Version`; `@PrePersist`.
+- [ ] **Statut : En cours — mappings, migrations V1/V2/V3 et Criteria de recherche testés sous Hibernate/H2; datasource PostgreSQL, autres relations et filtre conseiller restent à faire** — **JPA** : 15+ entités dans le périmètre complet; relations 1–1, 1–N, N–N; héritage; `@Embeddable`; requêtes nommées; Criteria API F-05; pagination; `@Version`; `@PrePersist`.
 - [ ] **Statut : À faire** — **EJB** : `@Stateless`; `@Stateful` F-07; `@Singleton @Startup` pour cache/référentiels métier; `@Schedule` RM-01/rappels; `@Asynchronous`; `@AroundInvoke` audit; transactions `REQUIRED` et `REQUIRES_NEW`. La partie tableau de bord est hors périmètre solo.
 - [ ] **Statut : À faire** — **JMS** : flux cœur → `notification-service` pour RM-01/RM-02; MDB/consommateur, messages persistants, idempotence et DLQ. Les événements fraude/cartes sont hors périmètre solo.
-- [ ] **Statut : En cours — endpoints clients/comptes avec rôle `BANKCORE_API_USER`, DTO et erreurs ciblées; mapping Keycloak, OpenAPI et recette runtime restent à faire** — **JAX-RS** : OpenAPI pour les API réellement livrées; codes HTTP justes; DTO uniquement; `ExceptionMapper`; `/api/v1`.
+- [ ] **Statut : En cours — endpoints clients/comptes/bénéficiaires avec rôle `BANKCORE_API_USER`, DTO et erreurs ciblées; mapping Keycloak, contrôle d’accès par propriété, OpenAPI et recette runtime restent à faire** — **JAX-RS** : OpenAPI pour les API réellement livrées; codes HTTP justes; DTO uniquement; `ExceptionMapper`; `/api/v1`.
 - [ ] **Statut : À faire — hors périmètre solo** — **JAX-WS** : simulateur SOAP conteneur séparé; client compliance; WSDL livré (RM-03 exclue).
 - [ ] **Statut : À faire — hors périmètre solo** — **WebSocket** : notifications et conseil à distance; connexions authentifiées.
 - [ ] **Statut : À faire — variante solo limitée** — **Microservices** : un seul `notification-service` requis pour JMS; pas d’exigence solo de 4 services, Gateway, découverte ou configuration centralisée.
