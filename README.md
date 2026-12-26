@@ -43,6 +43,16 @@ mvn -version
 mvn verify
 ```
 
+## Core persistence setup
+
+The core uses a JTA persistence unit bound to the Jakarta EE server's
+`java:comp/DefaultDataSource`; configure that datasource to use a dedicated
+BankCore PostgreSQL database before deployment. Automatic schema generation is
+disabled. The initial schema is described by
+`backend/bankcore-core/src/main/resources/db/migration/V1__client_account_model.sql`;
+apply it only to a fresh or isolated demonstration database, never to the
+already-running shared infrastructure without an explicit backup and review.
+
 ## Variante métier & hypothèses d'ingénieur
 
 **Nom : Opérations critiques, concurrence et conformité/audit.**
@@ -248,6 +258,7 @@ ces opérations, y compris pour ADMIN.
   publisher JMS. Utiliser JTA pour la mise à jour atomique des comptes et
   opérations; rendre les retries et publications idempotents.
 - **REST versionné `/api/v1`** : `GET/POST /clients`,
+  `GET/PUT /clients/{clientId}`, `POST /clients/{clientId}/close`,
   `GET /clients/{clientId}/accounts`,
   `GET /accounts/{accountId}/operations`, `POST /beneficiaries`,
   `POST /transfers/drafts`, `PUT /transfers/drafts/{id}/beneficiary`,

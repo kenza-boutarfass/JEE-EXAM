@@ -1,0 +1,59 @@
+package ma.ensam.bankcore.core.api.rest;
+
+import jakarta.ejb.EJB;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
+import jakarta.ws.rs.Consumes;
+import jakarta.ws.rs.GET;
+import jakarta.ws.rs.POST;
+import jakarta.ws.rs.PUT;
+import jakarta.ws.rs.Path;
+import jakarta.ws.rs.PathParam;
+import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.core.Context;
+import jakarta.ws.rs.core.MediaType;
+import jakarta.ws.rs.core.Response;
+import jakarta.ws.rs.core.UriInfo;
+import ma.ensam.bankcore.core.application.ClientServiceBean;
+import ma.ensam.bankcore.core.dto.client.ClientRequestDto;
+import ma.ensam.bankcore.core.dto.client.ClientResponseDto;
+
+import java.net.URI;
+
+@Path("/clients")
+@Consumes(MediaType.APPLICATION_JSON)
+@Produces(MediaType.APPLICATION_JSON)
+public class ClientResource {
+    @EJB
+    private ClientServiceBean clientService;
+
+    @POST
+    public Response create(@NotNull @Valid ClientRequestDto request, @Context UriInfo uriInfo) {
+        ClientResponseDto created = ClientResponseDto.from(clientService.create(request));
+        URI location = uriInfo.getAbsolutePathBuilder().path(created.id().toString()).build();
+        return Response.created(location).entity(created).build();
+    }
+
+    @GET
+    @Path("/{id}")
+    public ClientResponseDto findById(@PathParam("id") @Positive long id) {
+        return ClientResponseDto.from(clientService.findById(id));
+    }
+
+    @PUT
+    @Path("/{id}")
+    public ClientResponseDto update(
+            @PathParam("id") @Positive long id,
+            @NotNull @Valid ClientRequestDto request
+    ) {
+        return ClientResponseDto.from(clientService.update(id, request));
+    }
+
+    @POST
+    @Path("/{id}/close")
+    public Response close(@PathParam("id") @Positive long id) {
+        clientService.close(id);
+        return Response.noContent().build();
+    }
+}

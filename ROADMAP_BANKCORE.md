@@ -233,7 +233,7 @@ Les étapes et le contenu du planning ci-dessous sont conservés intégralement 
 - **Prompt Copilot :**
   > À partir du périmètre solo déjà documenté dans le README, organise le monorepo avec `frontend/`, `backend/`, `infra/`, `docs/`, `scripts/` et `.github/`. Le frontend contient le portail Servlet/JSP/JSTL; le backend contient le cœur Jakarta EE et l’unique `notification-service` relié par JMS. N’ajoute pas de Gateway autonome ni les microservices hors périmètre de la variante. Produis le schéma et l’ADR qui expliquent clairement l’adaptation au schéma complet, les conteneurs et frontières de données. Ne modifie pas les ports ou la configuration de l’infrastructure déjà lancée.
 
-#### Étape 3 — Créer le squelette compilable et le socle Git | **Statut : Bloqué — JDK 21 absent, JDK 17 détecté**
+#### Étape 3 — Créer le squelette compilable et le socle Git | **Statut : En cours — Maven verify passe; contrôle Docker/Compose reste à faire**
 
 - **À faire :** monorepo Maven structuré selon la section 4 : `frontend/portal-web`, modules applicatifs sous `backend/`, répertoires transverses `infra/`, `docs/`, `scripts/` et `.github/` avec `.github/copilot-instructions.md` et `.github/workflows/`; agrégateur Maven à la racine; modules vides qui compilent; `.gitignore`, `.env.example` sans secrets, README de démarrage; conventions de commits sur l’unique branche `main`; premier pipeline CI de compilation/tests si retenu.
 - **Commit proposé :** `build: initialiser le monorepo Maven et le socle CI (#<issue>)`
@@ -251,7 +251,7 @@ Les étapes et le contenu du planning ci-dessous sont conservés intégralement 
 
 ### Semaine 2 — modèle métier, clients, comptes et interface de base
 
-#### Étape 5 — Modèle JPA et persistance du cœur | **Statut : À faire**
+#### Étape 5 — Modèle JPA et persistance du cœur | **Statut : En cours — mappings et migration vérifiés sous Hibernate/H2; application PostgreSQL, entités restantes et critères JPA complets restent à faire**
 
 - **À faire :** au moins 15 entités JPA pour le périmètre complet; relations 1–1, 1–N et N–N; héritage d’entité (ex. `Compte` → `CompteCourant`, `CompteEpargne`); `@Embeddable`; requêtes nommées; `@PrePersist`; `@Version`; DTO séparés; migrations et données de test.
 - **Commit proposé :** `feat(F-01,F-02): créer le modèle JPA clients et comptes (#<issue>)`
@@ -259,7 +259,7 @@ Les étapes et le contenu du planning ci-dessous sont conservés intégralement 
 - **Prompt Copilot :**
   > Inspecte le modèle existant et les exigences F-01/F-02 ainsi que les exigences JPA du sujet. Implémente les entités, validations, relations, héritage, `@Embeddable`, callbacks et versionnement qui ont un vrai sens métier. Garde les entités dans leur module, expose seulement des DTO, utilise les migrations du projet et ajoute des tests de persistance ciblés. N’invente pas de tables partagées entre services et ne compte pas une classe technique comme entité métier sans justification.
 
-#### Étape 6 — F-01 à F-05 : clients, comptes, documents et recherche | **Statut : À faire**
+#### Étape 6 — F-01 à F-05 : clients, comptes, documents et recherche | **Statut : En cours — API REST/CRUD F-01 ajoutés; déploiement et vérification manuelle restent à faire**
 
 - **À faire :** créer/modifier/clôturer un client (identité, CIN, revenus, situation familiale, segment); comptes courant/épargne en MAD/EUR, RIB simulé, découvert et statut; historique chronologique et relevé mensuel; justificatifs PDF/JPG/PNG jusqu’à 10 Mo stockés hors base avec contrôle du MIME réel, nom aléatoire et stockage hors racine Web; recherche multicritère paginée (nom, CIN, compte, conseiller, segment) via Criteria API.
 - **Commit proposé :** `feat(F-01-F-05): gérer clients comptes documents et recherche paginée (#<issue>)`
@@ -485,9 +485,9 @@ Les étapes et le contenu du planning ci-dessous sont conservés intégralement 
 
 Pour la variante solo, F-01..F-14 et F-33..F-35 sont dans le périmètre; F-25 est limité au consommateur JMS du `notification-service` nécessaire aux événements virement/crédit. F-15..F-24 et F-28..F-32, ainsi que les canaux complets F-26/F-27, sont conservés comme référence mais hors périmètre sauf le sous-ensemble notification explicitement décrit. Le statut « hors périmètre solo » signifie qu’il ne faut pas implémenter cette exigence pour cette remise.
 
-- [ ] **Statut : À faire** — **F-01** Créer, modifier et clôturer les clients : identité, CIN, revenus, situation familiale, segment.
-- [ ] **Statut : À faire** — **F-02** Comptes courant/épargne; MAD/EUR; RIB simulé; découvert autorisé; statut.
-- [ ] **Statut : À faire** — **F-03** Historique chronologique des opérations et relevé mensuel.
+- [ ] **Statut : En cours — endpoints ajoutés; configuration du datasource, sécurité et vérification navigateur restent à faire** — **F-01** Créer, modifier et clôturer les clients : identité, CIN, revenus, situation familiale, segment.
+- [ ] **Statut : En cours — modèles de compte et invariant de découvert; persistance/API restent à faire** — **F-02** Comptes courant/épargne; MAD/EUR; RIB simulé; découvert autorisé; statut.
+- [ ] **Statut : En cours — entité d’opération et requête chronologique; stockage/API de l’historique restent à faire** — **F-03** Historique chronologique des opérations et relevé mensuel.
 - [ ] **Statut : À faire** — **F-04** Justificatifs PDF/JPG/PNG, 10 Mo maximum, stockés hors base, type MIME contrôlé.
 - [ ] **Statut : À faire** — **F-05** Recherche multicritère paginée : nom, CIN, compte, conseiller, segment.
 - [ ] **Statut : À faire** — **F-06** Bénéficiaires activés 24 h après ajout.
@@ -537,10 +537,10 @@ Pour la variante solo, F-01..F-14 et F-33..F-35 sont dans le périmètre; F-25 e
 
 - [ ] **Statut : À faire** — **Servlet** : MVC; au moins 3 Filters; 1 Listener; upload multipart.
 - [ ] **Statut : À faire** — **JSP/JSTL** : aucun scriptlet; JSTL `c:` et `fmt:`/EL; tag `.tag`; layout commun et menu par rôle; FR/EN.
-- [ ] **Statut : À faire** — **JPA** : 15+ entités dans le périmètre complet; relations 1–1, 1–N, N–N; héritage; `@Embeddable`; requêtes nommées; Criteria API F-05; pagination; `@Version`; `@PrePersist`.
+- [ ] **Statut : En cours — mappings et migration initiaux vérifiés sous Hibernate/H2; datasource PostgreSQL, autres relations et critères restent à faire** — **JPA** : 15+ entités dans le périmètre complet; relations 1–1, 1–N, N–N; héritage; `@Embeddable`; requêtes nommées; Criteria API F-05; pagination; `@Version`; `@PrePersist`.
 - [ ] **Statut : À faire** — **EJB** : `@Stateless`; `@Stateful` F-07; `@Singleton @Startup` pour cache/référentiels métier; `@Schedule` RM-01/rappels; `@Asynchronous`; `@AroundInvoke` audit; transactions `REQUIRED` et `REQUIRES_NEW`. La partie tableau de bord est hors périmètre solo.
 - [ ] **Statut : À faire** — **JMS** : flux cœur → `notification-service` pour RM-01/RM-02; MDB/consommateur, messages persistants, idempotence et DLQ. Les événements fraude/cartes sont hors périmètre solo.
-- [ ] **Statut : À faire — solo** — **JAX-RS** : OpenAPI pour les API réellement livrées; codes HTTP justes; DTO uniquement; `ExceptionMapper`; `/api/v1`.
+- [ ] **Statut : En cours — endpoints clients, DTO et erreurs ciblées; OpenAPI et recette runtime restent à faire** — **JAX-RS** : OpenAPI pour les API réellement livrées; codes HTTP justes; DTO uniquement; `ExceptionMapper`; `/api/v1`.
 - [ ] **Statut : À faire — hors périmètre solo** — **JAX-WS** : simulateur SOAP conteneur séparé; client compliance; WSDL livré (RM-03 exclue).
 - [ ] **Statut : À faire — hors périmètre solo** — **WebSocket** : notifications et conseil à distance; connexions authentifiées.
 - [ ] **Statut : À faire — variante solo limitée** — **Microservices** : un seul `notification-service` requis pour JMS; pas d’exigence solo de 4 services, Gateway, découverte ou configuration centralisée.
