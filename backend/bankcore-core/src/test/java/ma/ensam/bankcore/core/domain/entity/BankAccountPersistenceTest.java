@@ -77,14 +77,12 @@ class BankAccountPersistenceTest {
                     money("250.00")
             );
             account.credit(money("25.00"));
-            new AccountOperation(account, OperationDirection.CREDIT, money("25.00"), "Cash deposit");
             account.debit(money("10.00"));
-            new AccountOperation(account, OperationDirection.DEBIT, money("10.00"), "Cash withdrawal");
 
             entityManager.persist(client);
             entityManager.flush();
             long firstVersion = account.getVersion();
-            account.credit(money("1.00"));
+            account.credit(money("1.00"), "Interest adjustment");
             entityManager.flush();
             assertTrue(account.getVersion() > firstVersion);
 
@@ -120,9 +118,11 @@ class BankAccountPersistenceTest {
             assertEquals(money("0.00"), loadedSavingsAccount.getOverdraftLimit());
             assertEquals("account-100", loadedAccount.getAccountNumber());
             assertEquals(money("116.00"), loadedAccount.getBalance());
-            assertEquals(2, operations.size());
-            assertEquals(OperationDirection.DEBIT, operations.get(0).getDirection());
-            assertEquals(OperationDirection.CREDIT, operations.get(1).getDirection());
+            assertEquals(3, operations.size());
+            assertEquals(OperationDirection.CREDIT, operations.get(0).getDirection());
+            assertEquals("Interest adjustment", operations.get(0).getDescription());
+            assertEquals(OperationDirection.DEBIT, operations.get(1).getDirection());
+            assertEquals(OperationDirection.CREDIT, operations.get(2).getDirection());
         } finally {
             if (entityManager.getTransaction().isActive()) {
                 entityManager.getTransaction().rollback();

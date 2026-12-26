@@ -243,7 +243,9 @@ passe. `@Version` sur les comptes (ou un verrou pessimiste validé) protège les
 débits concurrents. Les écritures de solde et d'opération sont transactionnelles.
 Prévoir aussi `@Embeddable` pour les valeurs répétées, des relations 1–1, 1–N et
 N–N, des callbacks `@PrePersist`, des requêtes nommées et Criteria API paginée
-pour F-05.
+pour F-05. Les opérations de crédit et de débit modifient le solde et créent
+leur entrée d'historique ensemble; toute opération refusée laisse les deux
+inchangés.
 L'audit est strictement insert-only : pas d'endpoint ni de méthode repository
 de modification/suppression; les permissions du stockage doivent aussi interdire
 ces opérations, y compris pour ADMIN.

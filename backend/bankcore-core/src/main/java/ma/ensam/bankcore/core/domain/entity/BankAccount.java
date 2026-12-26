@@ -178,7 +178,11 @@ public abstract class BankAccount {
         return balance.add(overdraftLimit);
     }
 
-    public void debit(Money amount) {
+    public AccountOperation debit(Money amount) {
+        return debit(amount, null);
+    }
+
+    public AccountOperation debit(Money amount, String description) {
         requireActive();
         requirePositiveAmount(amount);
         Money updatedBalance = balance.subtract(amount);
@@ -186,12 +190,18 @@ public abstract class BankAccount {
             throw new IllegalStateException("Debit would exceed the authorized overdraft");
         }
         balance = updatedBalance;
+        return new AccountOperation(this, OperationDirection.DEBIT, amount, description);
     }
 
-    public void credit(Money amount) {
+    public AccountOperation credit(Money amount) {
+        return credit(amount, null);
+    }
+
+    public AccountOperation credit(Money amount, String description) {
         requireActive();
         requirePositiveAmount(amount);
         balance = balance.add(amount);
+        return new AccountOperation(this, OperationDirection.CREDIT, amount, description);
     }
 
     public void block() {

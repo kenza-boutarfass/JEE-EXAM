@@ -259,7 +259,7 @@ Les étapes et le contenu du planning ci-dessous sont conservés intégralement 
 - **Prompt Copilot :**
   > Inspecte le modèle existant et les exigences F-01/F-02 ainsi que les exigences JPA du sujet. Implémente les entités, validations, relations, héritage, `@Embeddable`, callbacks et versionnement qui ont un vrai sens métier. Garde les entités dans leur module, expose seulement des DTO, utilise les migrations du projet et ajoute des tests de persistance ciblés. N’invente pas de tables partagées entre services et ne compte pas une classe technique comme entité métier sans justification.
 
-#### Étape 6 — F-01 à F-05 : clients, comptes, documents et recherche | **Statut : En cours — API REST/CRUD F-01 ajoutés; déploiement et vérification manuelle restent à faire**
+#### Étape 6 — F-01 à F-05 : clients, comptes, documents et recherche | **Statut : En cours — API REST/CRUD F-01 ajoutés et écritures de solde inscrites au journal; API comptes, relevés, documents, recherche et recette runtime restent à faire**
 
 - **À faire :** créer/modifier/clôturer un client (identité, CIN, revenus, situation familiale, segment); comptes courant/épargne en MAD/EUR, RIB simulé, découvert et statut; historique chronologique et relevé mensuel; justificatifs PDF/JPG/PNG jusqu’à 10 Mo stockés hors base avec contrôle du MIME réel, nom aléatoire et stockage hors racine Web; recherche multicritère paginée (nom, CIN, compte, conseiller, segment) via Criteria API.
 - **Commit proposé :** `feat(F-01-F-05): gérer clients comptes documents et recherche paginée (#<issue>)`
@@ -487,7 +487,7 @@ Pour la variante solo, F-01..F-14 et F-33..F-35 sont dans le périmètre; F-25 e
 
 - [ ] **Statut : En cours — endpoints ajoutés; configuration du datasource, sécurité et vérification navigateur restent à faire** — **F-01** Créer, modifier et clôturer les clients : identité, CIN, revenus, situation familiale, segment.
 - [ ] **Statut : En cours — modèles de compte et invariant de découvert; persistance/API restent à faire** — **F-02** Comptes courant/épargne; MAD/EUR; RIB simulé; découvert autorisé; statut.
-- [ ] **Statut : En cours — entité d’opération et requête chronologique; stockage/API de l’historique restent à faire** — **F-03** Historique chronologique des opérations et relevé mensuel.
+- [ ] **Statut : En cours — crédits/débits enregistrent atomiquement une opération; API d’historique et relevé mensuel restent à faire** — **F-03** Historique chronologique des opérations et relevé mensuel.
 - [ ] **Statut : À faire** — **F-04** Justificatifs PDF/JPG/PNG, 10 Mo maximum, stockés hors base, type MIME contrôlé.
 - [ ] **Statut : À faire** — **F-05** Recherche multicritère paginée : nom, CIN, compte, conseiller, segment.
 - [ ] **Statut : À faire** — **F-06** Bénéficiaires activés 24 h après ajout.

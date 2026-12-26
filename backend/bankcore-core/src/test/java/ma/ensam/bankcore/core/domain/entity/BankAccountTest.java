@@ -11,7 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class BankAccountTest {
     @Test
-    void debitCannotExceedTheAuthorizedOverdraft() {
+    void debitRecordsTheOperationAndCannotExceedTheAuthorizedOverdraft() {
         Client owner = client();
         CurrentAccount account = new CurrentAccount(
                 owner,
@@ -21,10 +21,34 @@ class BankAccountTest {
                 money("50.00")
         );
 
-        account.debit(money("150.00"));
+        AccountOperation debit = account.debit(money("150.00"), "Cash withdrawal");
 
         assertEquals(money("-50.00"), account.getBalance());
+        assertEquals(OperationDirection.DEBIT, debit.getDirection());
+        assertEquals(money("150.00"), debit.getAmount());
+        assertEquals("Cash withdrawal", debit.getDescription());
+        assertEquals(1, account.getOperations().size());
+
         assertThrows(IllegalStateException.class, () -> account.debit(money("0.01")));
+        assertEquals(money("-50.00"), account.getBalance());
+        assertEquals(1, account.getOperations().size());
+    }
+
+    @Test
+    void creditRecordsTheOperation() {
+        CurrentAccount account = new CurrentAccount(
+                client(),
+                "account-credit",
+                "rib-credit",
+                money("100.00"),
+                money("0.00")
+        );
+
+        AccountOperation credit = account.credit(money("25.00"), "Cash deposit");
+
+        assertEquals(money("125.00"), account.getBalance());
+        assertEquals(OperationDirection.CREDIT, credit.getDirection());
+        assertEquals(1, account.getOperations().size());
     }
 
     @Test
