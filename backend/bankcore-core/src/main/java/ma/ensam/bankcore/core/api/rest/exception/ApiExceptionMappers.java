@@ -6,11 +6,16 @@ import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.ext.ExceptionMapper;
 import jakarta.ws.rs.ext.Provider;
 import ma.ensam.bankcore.core.application.exception.BankAccountNotFoundException;
+import ma.ensam.bankcore.core.application.exception.ClientDocumentNotFoundException;
 import ma.ensam.bankcore.core.application.exception.ClientNotActiveException;
 import ma.ensam.bankcore.core.application.exception.ClientNotFoundException;
 import ma.ensam.bankcore.core.application.exception.DuplicateClientCinException;
+import ma.ensam.bankcore.core.application.exception.DocumentStorageException;
+import ma.ensam.bankcore.core.application.exception.DocumentTooLargeException;
+import ma.ensam.bankcore.core.application.exception.InvalidDocumentException;
 import ma.ensam.bankcore.core.application.exception.InvalidClientSearchException;
 import ma.ensam.bankcore.core.application.exception.InvalidAccountRequestException;
+import ma.ensam.bankcore.core.application.exception.UnsupportedDocumentTypeException;
 import ma.ensam.bankcore.core.dto.ApiErrorDto;
 
 public final class ApiExceptionMappers {
@@ -54,6 +59,50 @@ public final class ApiExceptionMappers {
         @Override
         public Response toResponse(InvalidClientSearchException exception) {
             return error(Response.Status.BAD_REQUEST, "INVALID_CLIENT_SEARCH", exception.getMessage());
+        }
+    }
+
+    @Provider
+    public static class ClientDocumentNotFoundMapper implements ExceptionMapper<ClientDocumentNotFoundException> {
+        @Override
+        public Response toResponse(ClientDocumentNotFoundException exception) {
+            return error(Response.Status.NOT_FOUND, "DOCUMENT_NOT_FOUND", exception.getMessage());
+        }
+    }
+
+    @Provider
+    public static class DocumentTooLargeMapper implements ExceptionMapper<DocumentTooLargeException> {
+        @Override
+        public Response toResponse(DocumentTooLargeException exception) {
+            return error(Response.Status.REQUEST_ENTITY_TOO_LARGE, "DOCUMENT_TOO_LARGE", exception.getMessage());
+        }
+    }
+
+    @Provider
+    public static class UnsupportedDocumentTypeMapper implements ExceptionMapper<UnsupportedDocumentTypeException> {
+        @Override
+        public Response toResponse(UnsupportedDocumentTypeException exception) {
+            return error(Response.Status.UNSUPPORTED_MEDIA_TYPE, "UNSUPPORTED_DOCUMENT_TYPE", exception.getMessage());
+        }
+    }
+
+    @Provider
+    public static class InvalidDocumentMapper implements ExceptionMapper<InvalidDocumentException> {
+        @Override
+        public Response toResponse(InvalidDocumentException exception) {
+            return error(Response.Status.BAD_REQUEST, "INVALID_DOCUMENT", exception.getMessage());
+        }
+    }
+
+    @Provider
+    public static class DocumentStorageMapper implements ExceptionMapper<DocumentStorageException> {
+        @Override
+        public Response toResponse(DocumentStorageException exception) {
+            return error(
+                    Response.Status.INTERNAL_SERVER_ERROR,
+                    "DOCUMENT_STORAGE_FAILED",
+                    "Document could not be stored"
+            );
         }
     }
 

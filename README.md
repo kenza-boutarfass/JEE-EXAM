@@ -50,8 +50,14 @@ The core uses a JTA persistence unit bound to the Jakarta EE server's
 BankCore PostgreSQL database before deployment. Automatic schema generation is
 disabled. The initial schema is described by
 `backend/bankcore-core/src/main/resources/db/migration/V1__client_account_model.sql`;
-apply it only to a fresh or isolated demonstration database, never to the
+the document metadata schema is in `V2__client_documents.sql`. Apply migrations
+in order only to a fresh or isolated demonstration database, never to the
 already-running shared infrastructure without an explicit backup and review.
+Before accepting uploads, set `BANKCORE_DOCUMENT_STORAGE` to an absolute,
+write-restricted directory outside the deployed application and its public web
+root. The upload endpoint streams raw file bytes with an `X-File-Name` header;
+it checks the file signature, extension and a strict 10,000,000-byte limit,
+then writes file bytes outside the database and keeps metadata in PostgreSQL.
 The REST API declares the `BANKCORE_API_USER` role on its resources, but its
 Keycloak authentication and role mapping are not configured yet; do not expose
 it on a public or shared network before those controls are verified.
@@ -267,6 +273,8 @@ ces opérations, y compris pour ADMIN.
   `GET/PUT /clients/{clientId}`, `POST /clients/{clientId}/close`,
   `POST/GET /clients/{clientId}/accounts`,
   `GET /clients/{clientId}/accounts/{accountId}`,
+  `POST /clients/{clientId}/documents` (binary body, `X-File-Name`),
+  `GET /clients/{clientId}/documents/{documentId}`,
   `GET /accounts/{accountId}/operations`, `POST /beneficiaries`,
   `POST /transfers/drafts`, `PUT /transfers/drafts/{id}/beneficiary`,
   `PUT /transfers/drafts/{id}/amount`,

@@ -259,7 +259,7 @@ Les étapes et le contenu du planning ci-dessous sont conservés intégralement 
 - **Prompt Copilot :**
   > Inspecte le modèle existant et les exigences F-01/F-02 ainsi que les exigences JPA du sujet. Implémente les entités, validations, relations, héritage, `@Embeddable`, callbacks et versionnement qui ont un vrai sens métier. Garde les entités dans leur module, expose seulement des DTO, utilise les migrations du projet et ajoute des tests de persistance ciblés. N’invente pas de tables partagées entre services et ne compte pas une classe technique comme entité métier sans justification.
 
-#### Étape 6 — F-01 à F-05 : clients, comptes, documents et recherche | **Statut : En cours — recherche Criteria paginée (nom/CIN/compte/segment) ajoutée; conseiller, sécurité Keycloak, recette runtime, relevés et documents restent à faire**
+#### Étape 6 — F-01 à F-05 : clients, comptes, documents et recherche | **Statut : En cours — upload sécurisé F-04 et recherche Criteria F-05 implémentés; dossier externe, filtre conseiller, sécurité Keycloak, recette runtime et relevé mensuel restent à faire**
 
 - **À faire :** créer/modifier/clôturer un client (identité, CIN, revenus, situation familiale, segment); comptes courant/épargne en MAD/EUR, RIB simulé, découvert et statut; historique chronologique et relevé mensuel; justificatifs PDF/JPG/PNG jusqu’à 10 Mo stockés hors base avec contrôle du MIME réel, nom aléatoire et stockage hors racine Web; recherche multicritère paginée (nom, CIN, compte, conseiller, segment) via Criteria API.
 - **Commit proposé :** `feat(F-01-F-05): gérer clients comptes documents et recherche paginée (#<issue>)`
@@ -488,7 +488,7 @@ Pour la variante solo, F-01..F-14 et F-33..F-35 sont dans le périmètre; F-25 e
 - [ ] **Statut : En cours — endpoints ajoutés; configuration du datasource, sécurité et vérification navigateur restent à faire** — **F-01** Créer, modifier et clôturer les clients : identité, CIN, revenus, situation familiale, segment.
 - [ ] **Statut : En cours — ouverture/liste REST, MAD/EUR, RIB simulé et découvert; sécurité et recette runtime restent à faire** — **F-02** Comptes courant/épargne; MAD/EUR; RIB simulé; découvert autorisé; statut.
 - [ ] **Statut : En cours — journal lié aux mouvements et API d’historique paginée; relevé mensuel et recette runtime restent à faire** — **F-03** Historique chronologique des opérations et relevé mensuel.
-- [ ] **Statut : À faire** — **F-04** Justificatifs PDF/JPG/PNG, 10 Mo maximum, stockés hors base, type MIME contrôlé.
+- [ ] **Statut : En cours — API/metadata, signature réelle, noms aléatoires et limite stricte 10 000 000 octets implémentés; configuration du dossier externe et recette runtime restent à faire** — **F-04** Justificatifs PDF/JPG/PNG, 10 Mo maximum, stockés hors base, type MIME contrôlé.
 - [ ] **Statut : En cours — Criteria paginée et tests nom/CIN/compte/segment; filtre conseiller dépend du modèle d’affectation à créer et la recette runtime reste à faire** — **F-05** Recherche multicritère paginée : nom, CIN, compte, conseiller, segment.
 - [ ] **Statut : À faire** — **F-06** Bénéficiaires activés 24 h après ajout.
 - [ ] **Statut : À faire** — **F-07** Virement par étapes avec récapitulatif et code simulé.
@@ -537,7 +537,7 @@ Pour la variante solo, F-01..F-14 et F-33..F-35 sont dans le périmètre; F-25 e
 
 - [ ] **Statut : À faire** — **Servlet** : MVC; au moins 3 Filters; 1 Listener; upload multipart.
 - [ ] **Statut : À faire** — **JSP/JSTL** : aucun scriptlet; JSTL `c:` et `fmt:`/EL; tag `.tag`; layout commun et menu par rôle; FR/EN.
-- [ ] **Statut : En cours — mappings, migration et Criteria de recherche initiaux testés sous Hibernate/H2; datasource PostgreSQL, autres relations et filtre conseiller restent à faire** — **JPA** : 15+ entités dans le périmètre complet; relations 1–1, 1–N, N–N; héritage; `@Embeddable`; requêtes nommées; Criteria API F-05; pagination; `@Version`; `@PrePersist`.
+- [ ] **Statut : En cours — mappings, migrations V1/V2 et Criteria de recherche testés sous Hibernate/H2; datasource PostgreSQL, autres relations et filtre conseiller restent à faire** — **JPA** : 15+ entités dans le périmètre complet; relations 1–1, 1–N, N–N; héritage; `@Embeddable`; requêtes nommées; Criteria API F-05; pagination; `@Version`; `@PrePersist`.
 - [ ] **Statut : À faire** — **EJB** : `@Stateless`; `@Stateful` F-07; `@Singleton @Startup` pour cache/référentiels métier; `@Schedule` RM-01/rappels; `@Asynchronous`; `@AroundInvoke` audit; transactions `REQUIRED` et `REQUIRES_NEW`. La partie tableau de bord est hors périmètre solo.
 - [ ] **Statut : À faire** — **JMS** : flux cœur → `notification-service` pour RM-01/RM-02; MDB/consommateur, messages persistants, idempotence et DLQ. Les événements fraude/cartes sont hors périmètre solo.
 - [ ] **Statut : En cours — endpoints clients/comptes avec rôle `BANKCORE_API_USER`, DTO et erreurs ciblées; mapping Keycloak, OpenAPI et recette runtime restent à faire** — **JAX-RS** : OpenAPI pour les API réellement livrées; codes HTTP justes; DTO uniquement; `ExceptionMapper`; `/api/v1`.
@@ -562,7 +562,7 @@ Pour la variante solo, F-01..F-14 et F-33..F-35 sont dans le périmètre; F-25 e
 - [ ] **Statut : À faire** — **S-12** CSP, X-Content-Type-Options, X-Frame-Options, HSTS.
 - [ ] **Statut : À faire — hors périmètre S-01..S-12 solo** — **S-13** HTTPS au point d’entrée; cookies HttpOnly, Secure, SameSite.
 - [ ] **Statut : À faire — hors périmètre solo (Gateway absent)** — **S-14** Gateway limité à 100 requêtes/minute/utilisateur sur API publiques.
-- [ ] **Statut : À faire — exigence de F-04 à conserver** — **S-15** Upload : type réel, taille, nom aléatoire, hors racine Web. Même si S-15 est hors de S-01..S-12, F-04 impose ces contrôles pour les justificatifs.
+- [ ] **Statut : En cours — signature, limite, clé aléatoire et stockage externe implémentés; configurer les permissions du dossier hors webroot et tester l’upload déployé** — **S-15** Upload : type réel, taille, nom aléatoire, hors racine Web. Même si S-15 est hors de S-01..S-12, F-04 impose ces contrôles pour les justificatifs.
 - [ ] **Statut : À faire — hors périmètre S-01..S-12 solo; bonnes pratiques de secrets conservées** — **S-16** Aucun secret Git; `.env` ignoré, `.env.example`, GitHub Secrets pour CI.
 - [ ] **Statut : À faire — requis via module 5.10/RM-08** — **S-17** Audit RM-08.
 - [ ] **Statut : À faire — hors périmètre S-01..S-12 solo** — **S-18** Scan dépendances CI sans vulnérabilité critique non justifiée.
