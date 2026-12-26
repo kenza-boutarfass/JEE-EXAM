@@ -45,53 +45,94 @@ mvn verify
 
 ## Variante métier & hypothèses d'ingénieur
 
-Le cahier des charges `Projet_04_BankCore.pdf` indique qu'une variante métier
-est attribuée à chaque groupe par l'enseignant, mais n'en décrit pas le contenu.
-La variante ci-dessous est donc un **choix d'ingénieur provisoire**, pas une
-attribution officielle : **« Opérations critiques, concurrence et
-conformité/audit »**. Il reste à faire confirmer ce choix par l'enseignant.
-Ce choix concentre les risques métier les plus démontrables (intégrité du solde,
-reprise fiable et traçabilité) et correspond directement aux modules du cœur
-prévus pour une personne seule, sans dépendre des domaines microservices exclus.
+**Nom : Opérations critiques, concurrence et conformité/audit.**
 
-### Périmètre retenu pour une personne seule
+Cette variante constitue le fil métier du projet individuel : garantir que les
+opérations bancaires simulées restent correctes malgré les reprises et les
+concurrences, que les crédits suivent une décision explicable, et que les
+actions sensibles laissent une trace append-only. Elle couvre exclusivement le
+périmètre solo de la section 10 du cahier des charges : modules 5.1, 5.2, 5.3
+et 5.10, JMS vers `notification-service`, exigences S-01 à S-12, Dockerfile et
+Docker Compose. Aucun mouvement d'argent réel n'est effectué.
 
-Conformément à la section 10 du sujet, le périmètre de base couvre le cœur
-Jakarta EE des modules 5.1 à 5.3 et 5.10, JMS vers un seul microservice de
-notifications, les exigences de sécurité S-01 à S-12, Dockerfile et Docker
-Compose. La variante met l'accent sur ces parcours et règles :
+### Périmètre métier
 
-- **Clients et comptes (5.1)** : gestion des clients et comptes, opérations et
-  recherche; les données et paiements restent simulés.
-- **Virements (5.2)** : bénéficiaires, parcours multi-étapes, contrôles
-  atomiques, virements programmés et rappels.
-- **Crédits (5.3)** : instruction de crédit et règle **RM-02**; >40 % du taux
-  d'endettement est bloqué, et un directeur peut forcer jusqu'à 45 % avec
-  justification obligatoire et alerte à l'analyste risque.
-- **Administration et audit (5.10)** : utilisateurs/rôles, agences, produits,
-  délégations et journal append-only conforme à **RM-08**.
-- **Règles prioritaires** : **RM-01** (retries planifiés et notification),
-  **RM-06** (plafond externe quotidien, double validation au-delà de 50 000 MAD,
-  blocage après plus de trois codes erronés), **RM-07** (concurrence et solde/
-  découvert) et **RM-08** (audit des lectures et modifications).
-- **Événements** : publier des événements JMS persistants, avec corrélation,
-  idempotence et DLQ, consommés par `notification-service`. Celui-ci est le seul
-  microservice métier ajouté au périmètre individuel.
-- **Sécurité** : appliquer S-01 à S-12 côté serveur et dans le portail, pas
-  seulement en masquant des boutons. RM-08 reste inclus comme règle métier et
-  exigence d'audit même si S-17 ne fait pas partie du sous-ensemble S-01 à S-12.
+- **Clients, comptes et opérations (5.1)** : créer et gérer les clients,
+  comptes courants/épargne, soldes, découverts autorisés et opérations; consulter
+  un historique chronologique et rechercher avec pagination. Les pièces et
+  données sont synthétiques; les ressources REST exposent des DTO, jamais des
+  entités JPA.
+- **Bénéficiaires et virements (5.2)** : enregistrer un bénéficiaire, imposer
+  son délai d'activation de 24 h, conduire le virement par étapes avec
+  récapitulatif et code simulé, appliquer plafonds et approbations, et gérer les
+  virements programmés/permanents, leur file d'exécution et les rappels.
+- **Crédits (5.3)** : simuler mensualité et échéancier, instruire une demande
+  selon l'endettement, faire suivre le circuit conseiller → directeur d'agence
+  → analyste risque et produire le contrat simulé. Le scoring SOAP Banque
+  centrale (RM-03) n'est pas ajouté à ce périmètre.
+- **Administration et audit (5.10)** : administrer utilisateurs/rôles, agences
+  et produits, gérer les délégations temporaires de portefeuille, consulter et
+  exporter le journal d'audit. Les contrôles d'accès s'appliquent côté serveur.
+- **Notifications** : publier les événements métier nécessaires sur JMS vers
+  l'unique microservice `notification-service`; consommer les messages
+  persistants, dédupliquer, corréler, reprendre les échecs et router les échecs
+  définitifs vers une DLQ.
+- **Sécurité** : appliquer S-01 à S-12, notamment OIDC avec Keycloak, sécurité
+  Jakarta côté cœur, RBAC, contrôle de propriété, CSRF, échappement, requêtes
+  paramétrées et en-têtes HTTP. RM-08 et l'audit du module 5.10 restent inclus
+  comme exigences métier, même si S-17 est numéroté hors de S-01 à S-12.
 
-Les cartes (5.4), l'anti-fraude (5.5), la conformité SOAP (5.6), le conseil à
-distance (5.8), le reporting (5.9), ainsi que RM-03 à RM-05 ne sont pas inclus
-dans ce périmètre individuel, sauf consigne contraire de l'enseignant. Le scoring
-SOAP de RM-03 n'est donc pas ajouté au parcours de crédit RM-02. La CI complète
-et les autres exigences DevOps de groupes de plusieurs personnes ne sont pas
-présentées comme obligatoires ici.
+### Règles métier prioritaires et arbitrages
 
-Le sujet impose par ailleurs un Gateway dans son architecture générale, alors
-que la ligne de périmètre pour une personne seule de la section 10 ne le cite
-pas. L'hypothèse est de ne pas ajouter un service Gateway à ce périmètre sans
-confirmation; faire valider par l'enseignant comment concilier ces deux passages.
+- **RM-01 — virements programmés** : en cas de provision insuffisante, garder
+  le virement en attente et retenter toutes les 2 h pendant au plus 24 h.
+  Après expiration, le rejeter, notifier le client et déclencher l'élément
+  suivant de la file. Les échéances sont persistées; les reprises après
+  redémarrage et les livraisons JMS répétées ne doivent pas produire de double
+  débit ni de double notification.
+- **RM-02 — endettement** : calculer le ratio comme (charges mensuelles de
+  crédit existantes + mensualité proposée) / revenus mensuels nets vérifiés.
+  Refuser au-dessus de 40 %. Une dérogation du directeur est permise jusqu'à
+  45 % inclusivement, avec justification obligatoire et alerte à l'analyste;
+  l'auteur de la demande ne peut pas approuver sa propre dérogation.
+- **RM-06 — plafonds et double validation** : limiter à 20 000 MAD par jour le
+  total des virements vers des bénéficiaires externes. Tout virement supérieur
+  à 50 000 MAD exige deux validations distinctes; le demandeur ne compte pas
+  comme l'un des validateurs. Après le quatrième code erroné (c'est-à-dire
+  plus de trois erreurs), bloquer les virements en ligne pendant 24 h.
+- **RM-07 — concurrence sur le solde** : verrouiller ou versionner le compte
+  dans la transaction de débit. Si deux débits simultanés ne sont pas tous
+  deux couverts, un seul au plus réussit; le solde ne descend jamais sous le
+  découvert autorisé et l'opération refusée reçoit un motif explicite.
+- **RM-08 — audit** : tracer chaque lecture ou modification d'un compte ou
+  d'une opération avec acteur, action, entité, horodatage et adresse IP. Les
+  entrées sont append-only; aucune fonction applicative, y compris ADMIN, ne
+  peut les modifier ou les supprimer.
+
+**Arbitrages d'ingénieur assumés :** le ratio RM-02 utilise les revenus mensuels
+nets vérifiés et toutes les mensualités connues; 40 % est refusé strictement
+au-dessus du seuil, tandis que 45 % est autorisé au seuil inclusif uniquement
+avec dérogation tracée. RM-06 traite 20 000 MAD comme un plafond journalier
+cumulé sur les virements externes et interprète « double validation » comme
+deux approbateurs distincts du demandeur. Le quatrième code erroné déclenche
+le blocage de 24 h. Les montants utilisent une représentation décimale exacte
+et les transactions de compte/audit sont persistées avant accusé de succès.
+Les événements sont au moins une fois livrés et idempotents, plutôt que de
+prétendre à une livraison exactement une fois.
+
+Le périmètre exclut cartes (5.4), anti-fraude (5.5), conformité SOAP (5.6),
+conseil à distance (5.8), reporting (5.9), RM-03 à RM-05, ainsi que S-13 à
+S-18 et les exigences DevOps réservées aux groupes plus nombreux. L'entrée
+utilisateur s'appuie sur le portail et les API du cœur sécurisés par Keycloak;
+aucun microservice métier supplémentaire ni Gateway autonome n'est ajouté au
+périmètre solo.
+
+Cette vision privilégie des garanties vérifiables plutôt que l'accumulation de
+fonctionnalités : transaction JTA et concurrence maîtrisée pour l'intégrité,
+état persistant et idempotence pour la résilience, approbation séparée pour les
+opérations à risque, et audit append-only pour rendre les décisions
+explicables. Les tests de règles et les scénarios de soutenance doivent
+démontrer ces propriétés sur des données synthétiques.
 
 ### Proposition d'arborescence applicative
 

@@ -188,7 +188,7 @@ Les étapes et le contenu du planning ci-dessous sont conservés intégralement 
 
 ### Semaine 1 — cadrage, dépôt, architecture et lancement reproductible
 
-#### Étape 1 — Cadrer le sujet, le groupe et le backlog | **Statut : En cours — variante d’ingénieur documentée; confirmation de l’enseignant restante**
+#### Étape 1 — Cadrer le sujet, le groupe et le backlog | **Statut : En cours — backlog et matrice des rôles à établir**
 
 - **À faire :** obtenir la variante métier; confirmer le nombre de membres et les fonctionnalités exigées; établir la matrice des rôles et les responsables; créer les issues F-01 à F-35 applicables, RM-01 à RM-08, S-01 à S-18 et D-01 à D-14. Les IDs hors périmètre peuvent être marqués « hors périmètre selon le sujet ».
 - **Commit proposé :** `docs: cadrer le périmètre BankCore et le backlog (#<issue>)`
@@ -196,7 +196,7 @@ Les étapes et le contenu du planning ci-dessous sont conservés intégralement 
 - **Prompt Copilot :**
   > Lis le cahier des charges BankCore et le README existant. Prépare une checklist traçable des exigences F-01 à F-35, RM-01 à RM-08, S-01 à S-18, D-01 à D-14 et livrables, sans inventer de règles. Signale les éléments qui varient selon une équipe de 1, 2, 3 ou 4 étudiants et les informations que seul l’enseignant peut fournir. Mets à jour uniquement la documentation de cadrage demandée; n’implémente pas encore les fonctions.
 
-#### Étape 2 — Choisir et documenter l’architecture | **Statut : En cours — valider avec l’enseignant l’exigence de Gateway pour le périmètre individuel**
+#### Étape 2 — Choisir et documenter l’architecture | **Statut : En cours — formaliser l’ADR et le schéma de déploiement selon les arbitrages retenus**
 
 - **À faire :** schéma de composants et de déploiement; adopter l’arborescence `frontend/`, `backend/`, `infra/`, `docs/`, `scripts/` décrite à la section 4; responsabilités de chaque service; frontières de données; contrats DTO; flux synchrones et JMS; ADR de stack; séquences préliminaires RM-01 et RM-03.
 - **Commit proposé :** `docs: documenter architecture hybride et décisions techniques (#<issue>)`
