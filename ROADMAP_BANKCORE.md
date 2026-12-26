@@ -300,7 +300,7 @@ Les étapes et le contenu du planning ci-dessous sont conservés intégralement 
 
 ### Semaine 5 — microservices métier, fraude et notifications
 
-#### Étape 14 — Gateway, Keycloak et communications de service | **Statut : À faire**
+#### Étape 14 — Gateway, Keycloak et communications de service | **Statut : En cours — vérifier le démarrage local des services**
 
 - **À faire :** toutes les requêtes applicables passent par le Gateway; validation OIDC/JWT, routage, rate limiting, correlation ID; Keycloak realm `bankcore`; rôles; client credentials pour appels service-à-service; découverte et configuration centralisée; APIs `/api/v1`, OpenAPI, codes HTTP corrects, `ExceptionMapper`.
 - **Commit proposé :** `feat(security): intégrer Keycloak Gateway et contrats API v1 (#<issue>)`
