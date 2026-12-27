@@ -43,10 +43,12 @@ class ClientDocumentServiceBeanTest {
         try (Connection connection = DriverManager.getConnection(JDBC_URL, "sa", "");
              InputStreamReader initialMigration = migrationReader("/db/migration/V1__client_account_model.sql");
              InputStreamReader documentsMigration = migrationReader("/db/migration/V2__client_documents.sql");
-             InputStreamReader beneficiariesMigration = migrationReader("/db/migration/V3__beneficiaries.sql")) {
+             InputStreamReader beneficiariesMigration = migrationReader("/db/migration/V3__beneficiaries.sql");
+             InputStreamReader transfersMigration = migrationReader("/db/migration/V4__transfers.sql")) {
             RunScript.execute(connection, initialMigration);
             RunScript.execute(connection, documentsMigration);
             RunScript.execute(connection, beneficiariesMigration);
+            RunScript.execute(connection, transfersMigration);
         }
         entityManagerFactory = Persistence.createEntityManagerFactory(
                 "bankcore-test",

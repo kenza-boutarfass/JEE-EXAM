@@ -17,6 +17,14 @@ import ma.ensam.bankcore.core.application.exception.DuplicateBeneficiaryExceptio
 import ma.ensam.bankcore.core.application.exception.InvalidDocumentException;
 import ma.ensam.bankcore.core.application.exception.InvalidClientSearchException;
 import ma.ensam.bankcore.core.application.exception.InvalidAccountRequestException;
+import ma.ensam.bankcore.core.application.exception.ApprovalRequiredException;
+import ma.ensam.bankcore.core.application.exception.BeneficiaryNotActiveException;
+import ma.ensam.bankcore.core.application.exception.InvalidTransferCodeException;
+import ma.ensam.bankcore.core.application.exception.InvalidTransferRequestException;
+import ma.ensam.bankcore.core.application.exception.InvalidTransferStateException;
+import ma.ensam.bankcore.core.application.exception.TransferBlockedException;
+import ma.ensam.bankcore.core.application.exception.TransferLimitExceededException;
+import ma.ensam.bankcore.core.application.exception.TransferNotFoundException;
 import ma.ensam.bankcore.core.application.exception.UnsupportedDocumentTypeException;
 import ma.ensam.bankcore.core.domain.exception.InsufficientFundsException;
 import ma.ensam.bankcore.core.dto.ApiErrorDto;
@@ -142,6 +150,70 @@ public final class ApiExceptionMappers {
     }
 
     @Provider
+    public static class TransferNotFoundMapper implements ExceptionMapper<TransferNotFoundException> {
+        @Override
+        public Response toResponse(TransferNotFoundException exception) {
+            return error(Response.Status.NOT_FOUND, "TRANSFER_NOT_FOUND", exception.getMessage());
+        }
+    }
+
+    @Provider
+    public static class InvalidTransferRequestMapper implements ExceptionMapper<InvalidTransferRequestException> {
+        @Override
+        public Response toResponse(InvalidTransferRequestException exception) {
+            return error(Response.Status.BAD_REQUEST, "INVALID_TRANSFER_REQUEST", exception.getMessage());
+        }
+    }
+
+    @Provider
+    public static class InvalidTransferCodeMapper implements ExceptionMapper<InvalidTransferCodeException> {
+        @Override
+        public Response toResponse(InvalidTransferCodeException exception) {
+            return error(Response.Status.BAD_REQUEST, "INVALID_TRANSFER_CODE", exception.getMessage());
+        }
+    }
+
+    @Provider
+    public static class InvalidTransferStateMapper implements ExceptionMapper<InvalidTransferStateException> {
+        @Override
+        public Response toResponse(InvalidTransferStateException exception) {
+            return error(Response.Status.CONFLICT, "INVALID_TRANSFER_STATE", exception.getMessage());
+        }
+    }
+
+    @Provider
+    public static class TransferLimitExceededMapper implements ExceptionMapper<TransferLimitExceededException> {
+        @Override
+        public Response toResponse(TransferLimitExceededException exception) {
+            return error(Response.status(422), "TRANSFER_LIMIT_EXCEEDED", exception.getMessage());
+        }
+    }
+
+    @Provider
+    public static class ApprovalRequiredMapper implements ExceptionMapper<ApprovalRequiredException> {
+        @Override
+        public Response toResponse(ApprovalRequiredException exception) {
+            return error(Response.Status.CONFLICT, "APPROVAL_REQUIRED", exception.getMessage());
+        }
+    }
+
+    @Provider
+    public static class TransferBlockedMapper implements ExceptionMapper<TransferBlockedException> {
+        @Override
+        public Response toResponse(TransferBlockedException exception) {
+            return error(Response.status(423), "TRANSFER_BLOCKED", exception.getMessage());
+        }
+    }
+
+    @Provider
+    public static class BeneficiaryNotActiveMapper implements ExceptionMapper<BeneficiaryNotActiveException> {
+        @Override
+        public Response toResponse(BeneficiaryNotActiveException exception) {
+            return error(Response.Status.CONFLICT, "BENEFICIARY_NOT_ACTIVE", exception.getMessage());
+        }
+    }
+
+    @Provider
     public static class ConstraintViolationMapper implements ExceptionMapper<ConstraintViolationException> {
         @Override
         public Response toResponse(ConstraintViolationException exception) {
@@ -150,8 +222,11 @@ public final class ApiExceptionMappers {
     }
 
     private static Response error(Response.Status status, String code, String message) {
-        return Response.status(status)
-                .type(MediaType.APPLICATION_JSON_TYPE)
+        return error(Response.status(status), code, message);
+    }
+
+    private static Response error(Response.ResponseBuilder builder, String code, String message) {
+        return builder.type(MediaType.APPLICATION_JSON_TYPE)
                 .entity(new ApiErrorDto(code, message))
                 .build();
     }

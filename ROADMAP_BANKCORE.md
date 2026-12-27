@@ -40,7 +40,7 @@ Pour chaque tâche demandée à Copilot dans VS Code :
 | Jour | Étapes du présent document à réaliser | Résultat vérifiable avant de passer au jour suivant | Statut |
 |---|---|---|---|
 | **Jour 1 — socle et clients/comptes (5.1)** | Étapes 1–5, puis F-01 à F-05 : cadrage de la variante, architecture, infrastructure existante, modèle JPA et parcours clients/comptes/recherche/documents. | Périmètre 5.1–5.3/5.10, JMS notifications et S-01..S-12 reflété dans le backlog; socle existant préservé; premier parcours client/compte testable. | En cours |
-| **Jour 2 — virements (5.2), RM-06/RM-07** | Étape 8 : bénéficiaires, virement multi-étapes, plafonds, validations et débits concurrents. | Tests RM-06 et RM-07; test de concurrence et vérification manuelle avec deux sessions; découvert et solde restent corrects. | À faire |
+| **Jour 2 — virements (5.2), RM-06/RM-07** | Étape 8 : bénéficiaires, virement multi-étapes, plafonds, validations et débits concurrents. | Tests RM-06 et RM-07; test de concurrence et vérification manuelle avec deux sessions; découvert et solde restent corrects. | Terminé |
 | **Jour 3 — RM-01 et JMS vers notification-service** | Étapes 9–10 et partie JMS nécessaire de l’étape 17 : virements programmés, retry/expiration, événements persistants, idempotence, notification-service et DLQ. | `RM01Test`; reprise après redémarrage/doublon JMS vérifiée; notification du client après rejet et exécution du suivant démontrées. | À faire |
 | **Jour 4 — crédits (5.3), RM-02** | Étape 11 : simulation et demande de crédit, ratio d’endettement, dérogation justifiée ≤45 %, circuit de validation et alerte analyste. Ne pas implémenter RM-03/SOAP dans le périmètre solo retenu. | `RM02Test` couvre seuils, justification, refus >45 % et alerte; parcours de validation testé. | À faire |
 | **Jour 5 — administration/audit (5.10), RM-08** | Étape 18 : rôles d’administration concernés, agences/produits/utilisateurs/délégations du module, journal append-only et audit des lectures/modifications de compte/opération. | `RM08Test`; essai de modification/suppression refusé même pour ADMIN; délégation et accès audités. | À faire |
@@ -277,7 +277,7 @@ Les étapes et le contenu du planning ci-dessous sont conservés intégralement 
 
 ### Semaine 3 — virements sûrs, planifiés et testés
 
-#### Étape 8 — F-06 à F-08 : bénéficiaires et parcours de virement | **Statut : En cours — F-06 et son schéma vérifiés; verrouillage atomique du débit F-08/RM-07 en cours; workflow F-07, RM-06 et recette runtime restent à faire**
+#### Étape 8 — F-06 à F-08 : bénéficiaires et parcours de virement | **Statut : Terminé — bénéficiaires, workflow Stateful F-07, plafonds, double validation, blocage 24 h RM-06 et débits concurrents pessimistes RM-07 vérifiés par tests (RM06Test, RM07Test) et build réussi**
 
 - **Réalisé F-06 :** entité bénéficiaire, déduplication du compte par client, API de création/liste/détail, activation calculée 24 h après création et migration V3 appliquée puis vérifiée (colonnes, index, clé étrangère et contrainte) sur la base de démonstration isolée `bankcore_demo`.
 - **En cours F-08/RM-07 :** service EJB de débit sous verrou de ligne et refus explicite si le découvert serait dépassé; le test H2 de deux transactions indépendantes passe.
@@ -530,8 +530,8 @@ Pour la variante solo, F-01..F-14 et F-33..F-35 sont dans le périmètre; F-25 e
 - [ ] **Statut : À faire — hors périmètre solo** — **RM-03** Décision selon score SOAP, liste noire et encours maximal; indisponibilité → `EN_ATTENTE_BANQUE_CENTRALE` puis réévaluation.
 - [ ] **Statut : À faire — hors périmètre solo** — **RM-04** Carte au-dessus du plafond hebdomadaire refusée avec proposition temporaire; carte expirée/opposition jamais autorisée.
 - [ ] **Statut : À faire — hors périmètre solo** — **RM-05** Suspicion selon critères fournis; alerte temps réel et email en moins d’une minute; carte bloquée préventivement.
-- [ ] **Statut : À faire** — **RM-06** Maximum 20 000 MAD/jour vers bénéficiaires externes; >50 000 MAD double validation; après plus de 3 codes erronés, blocage des virements en ligne pendant 24 h.
-- [ ] **Statut : En cours — verrou pessimiste et test H2 de deux transactions indépendantes réussis; démo runtime avec deux navigateurs reste à faire** — **RM-07** Deux débits concurrents : au plus un réussi si le solde ne couvre pas les deux; message clair; découvert jamais dépassé.
+- [x] **Statut : Terminé** — **RM-06** Maximum 20 000 MAD/jour vers bénéficiaires externes; >50 000 MAD double validation; après plus de 3 codes erronés, blocage des virements en ligne pendant 24 h.
+- [x] **Statut : Terminé** — **RM-07** Two concurrent debits: at most one succeeds if balance does not cover both; clear message; overdraft never exceeded.
 - [ ] **Statut : À faire** — **RM-08** Toute lecture/modification de compte/opération auditée; journal insert-only, non modifiable même par ADMIN.
 - [ ] **Statut : À faire** — Tests nommés `RM01Test`, `RM02Test`, `RM06Test`, `RM07Test`, `RM08Test` pour chaque règle applicable à la variante solo. RM-03 à RM-05 sont hors périmètre.
 

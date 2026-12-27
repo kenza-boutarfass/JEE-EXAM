@@ -83,6 +83,16 @@ class AccountServiceBeanTest {
             RunScript.execute(connection, migration);
             RunScript.execute(connection, documentMigration);
             RunScript.execute(connection, beneficiaryMigration);
+            try (InputStreamReader transferMigration = new InputStreamReader(
+                    Objects.requireNonNull(
+                            AccountServiceBeanTest.class.getResourceAsStream(
+                                    "/db/migration/V4__transfers.sql"
+                            )
+                    ),
+                    StandardCharsets.UTF_8
+            )) {
+                RunScript.execute(connection, transferMigration);
+            }
         }
         entityManagerFactory = Persistence.createEntityManagerFactory(
                 "bankcore-test",
