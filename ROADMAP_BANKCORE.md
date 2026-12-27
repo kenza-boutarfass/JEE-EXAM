@@ -233,7 +233,7 @@ Les étapes et le contenu du planning ci-dessous sont conservés intégralement 
 - **Prompt Copilot :**
   > À partir du périmètre solo déjà documenté dans le README, organise le monorepo avec `frontend/`, `backend/`, `infra/`, `docs/`, `scripts/` et `.github/`. Le frontend contient le portail Servlet/JSP/JSTL; le backend contient le cœur Jakarta EE et l’unique `notification-service` relié par JMS. N’ajoute pas de Gateway autonome ni les microservices hors périmètre de la variante. Produis le schéma et l’ADR qui expliquent clairement l’adaptation au schéma complet, les conteneurs et frontières de données. Ne modifie pas les ports ou la configuration de l’infrastructure déjà lancée.
 
-#### Étape 3 — Créer le squelette compilable et le socle Git | **Statut : En cours — Maven verify passe; contrôle Docker/Compose reste à faire**
+#### Étape 3 — Créer le squelette compilable et le socle Git | **Statut : Terminé — JDK 21/Maven/Docker vérifiés, `mvn verify` passe (21 tests), CI et socle Git sur `main`, démarrage Docker/Compose et recette runtime validés**
 
 - **À faire :** monorepo Maven structuré selon la section 4 : `frontend/portal-web`, modules applicatifs sous `backend/`, répertoires transverses `infra/`, `docs/`, `scripts/` et `.github/` avec `.github/copilot-instructions.md` et `.github/workflows/`; agrégateur Maven à la racine; modules vides qui compilent; `.gitignore`, `.env.example` sans secrets, README de démarrage; conventions de commits sur l’unique branche `main`; premier pipeline CI de compilation/tests si retenu.
 - **Commit proposé :** `build: initialiser le monorepo Maven et le socle CI (#<issue>)`
@@ -241,7 +241,7 @@ Les étapes et le contenu du planning ci-dessous sont conservés intégralement 
 - **Prompt Copilot :**
   > Examine d’abord le dépôt et ses outils déjà présents. Mets en place le squelette Maven multi-module avec les deux dossiers applicatifs `frontend/` et `backend/`, puis les dossiers transverses `infra/`, `docs/`, `scripts/` et `.github/` comme décrit dans `ROADMAP_BANKCORE.md`. Crée `.github/copilot-instructions.md` avec les consignes persistantes de mise à jour automatique des statuts, sans y recopier ni modifier les exigences métier. Le `pom.xml` racine doit agréger frontend et backend. Place le portail Servlet/JSP dans `frontend/portal-web`; place EJB/JPA/JAX-RS/JMS et les microservices dans `backend/`. Ne supprime ni ne déplace de fichiers existants sans expliquer pourquoi et demander confirmation si le dépôt contient déjà du code. Ajoute `.gitignore`, `.env.example` sans secret, README minimal et CI de compilation/tests. Utilise Java 21/Jakarta EE 10 validés, vérifie la commande Maven racine et explique les actions manuelles.
 
-#### Étape 4 — Socle Docker Compose et configuration locale | **Statut : En cours**
+#### Étape 4 — Socle Docker Compose et configuration locale | **Statut : En cours — infra existante préservée (ports `5432`, `61616`/`8161`, `8081` inchangés), overlay `docker-compose.apps.yml` déployé, migrations `bankcore_demo` et smoke test REST/JPA/PostgreSQL validés; conteneurisation du portail et de `notification-service` à faire avec leurs modules (D-09/D-10)**
 
 - **À faire :** conteneurs nécessaires au périmètre; réseaux séparés frontend/backend/data; volumes nommés; healthchecks; dépendances ordonnées selon la santé; configuration par variables d’environnement; démarrage reproductible.
 - **Commit proposé :** `build: ajouter le socle Docker Compose local (#<issue>)`
@@ -251,7 +251,7 @@ Les étapes et le contenu du planning ci-dessous sont conservés intégralement 
 
 ### Semaine 2 — modèle métier, clients, comptes et interface de base
 
-#### Étape 5 — Modèle JPA et persistance du cœur | **Statut : En cours — mappings et migration vérifiés sous Hibernate/H2; application PostgreSQL, entités restantes et critères JPA complets restent à faire**
+#### Étape 5 — Modèle JPA et persistance du cœur | **Statut : En cours — mappings vérifiés sous Hibernate/H2 et migrations V1–V3 appliquées sur PostgreSQL `bankcore_demo` avec déploiement JPA validé; entités complémentaires et critères JPA complets restent à faire**
 
 - **À faire :** au moins 15 entités JPA pour le périmètre complet; relations 1–1, 1–N et N–N; héritage d’entité (ex. `Compte` → `CompteCourant`, `CompteEpargne`); `@Embeddable`; requêtes nommées; `@PrePersist`; `@Version`; DTO séparés; migrations et données de test.
 - **Commit proposé :** `feat(F-01,F-02): créer le modèle JPA clients et comptes (#<issue>)`
@@ -259,7 +259,7 @@ Les étapes et le contenu du planning ci-dessous sont conservés intégralement 
 - **Prompt Copilot :**
   > Inspecte le modèle existant et les exigences F-01/F-02 ainsi que les exigences JPA du sujet. Implémente les entités, validations, relations, héritage, `@Embeddable`, callbacks et versionnement qui ont un vrai sens métier. Garde les entités dans leur module, expose seulement des DTO, utilise les migrations du projet et ajoute des tests de persistance ciblés. N’invente pas de tables partagées entre services et ne compte pas une classe technique comme entité métier sans justification.
 
-#### Étape 6 — F-01 à F-05 : clients, comptes, documents et recherche | **Statut : En cours — upload sécurisé F-04 et recherche Criteria F-05 implémentés; dossier externe, filtre conseiller, sécurité Keycloak, recette runtime et relevé mensuel restent à faire**
+#### Étape 6 — F-01 à F-05 : clients, comptes, documents et recherche | **Statut : En cours — upload sécurisé F-04 et recherche Criteria F-05 implémentés, dossier externe `BANKCORE_DOCUMENT_STORAGE` configuré et recette runtime REST/JPA/PostgreSQL validée; filtre conseiller, sécurité Keycloak et relevé mensuel restent à faire**
 
 - **À faire :** créer/modifier/clôturer un client (identité, CIN, revenus, situation familiale, segment); comptes courant/épargne en MAD/EUR, RIB simulé, découvert et statut; historique chronologique et relevé mensuel; justificatifs PDF/JPG/PNG jusqu’à 10 Mo stockés hors base avec contrôle du MIME réel, nom aléatoire et stockage hors racine Web; recherche multicritère paginée (nom, CIN, compte, conseiller, segment) via Criteria API.
 - **Commit proposé :** `feat(F-01-F-05): gérer clients comptes documents et recherche paginée (#<issue>)`
@@ -580,8 +580,8 @@ Pour la variante solo, F-01..F-14 et F-33..F-35 sont dans le périmètre; F-25 e
 - [ ] **Statut : À faire** — **CI** (complète obligatoire pour groupes 2+; conseillée en solo) : compilation, tests, JaCoCo seuil 60 %, quality gate, Dependency-Check, Trivy. Pour le workflow solo, déclencher au minimum sur push `main`, sans exiger PR ni `develop`.
 - [ ] **Statut : À faire — bonus/ groupes concernés** — **D-07** Release sur `v*`, images version + SHA publiées GHCR.
 - [ ] **Statut : À faire — bonus/ groupes concernés** — **D-08** `docker-compose.prod.yml` utilise les images publiées, sans reconstruction.
-- [ ] **Statut : À faire — requis en solo** — **D-09** Dockerfile pour chaque composant applicatif; multi-stage, JRE légère et utilisateur non-root selon compatibilité du runtime retenu.
-- [ ] **Statut : À faire — requis en solo** — **D-10** Docker Compose de démarrage; conserver les services/ports/volumes/réseaux déjà utilisés et ajouter les healthchecks nécessaires sans interruption de l’infrastructure.
+- [ ] **Statut : En cours — requis en solo — Dockerfile multi-stage non-root du cœur construit et déployé avec succès; portail et notification-service restent à faire** — **D-09** Dockerfile pour chaque composant applicatif; multi-stage, JRE légère et utilisateur non-root selon compatibilité du runtime retenu.
+- [ ] **Statut : En cours — requis en solo — overlay applicatif sans modification de l’infrastructure déployé, healthcheck `bankcore-core` et recette runtime validés; composants portail et notification-service restent à ajouter** — **D-10** Docker Compose de démarrage; conserver les services/ports/volumes/réseaux déjà utilisés et ajouter les healthchecks nécessaires sans interruption de l’infrastructure.
 - [ ] **Statut : À faire** — **D-11** Données synthétiques au démarrage : 3 agences, 10 conseillers, 300 clients, 1 000 opérations et comptes de démo requis; utiliser une base de démonstration isolée.
 - [ ] **Statut : À faire — groupes de 3+** — **D-12** Santé et métriques de chaque service.
 - [ ] **Statut : À faire — groupes de 3+** — **D-13** Prometheus/Grafana : débit, latence, erreurs, taille de files JMS.

@@ -1,0 +1,10 @@
+.git/
+.github/
+.env
+.env.*
+!.env.example
+**/target/
+data/
+docs/
+scripts/
+*.log

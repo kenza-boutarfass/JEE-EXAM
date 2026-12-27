@@ -28,9 +28,48 @@ docker compose up -d
 docker compose ps
 ```
 
-PostgreSQL, ActiveMQ Artemis and Keycloak are infrastructure-only skeleton
-services. Application modules have not been implemented until their roadmap
-steps are marked and validated.
+PostgreSQL (`5432`), ActiveMQ Artemis (`61616`/`8161`) and Keycloak (`8081`) are
+the existing infrastructure services. Never run `docker compose down` or change
+their published ports, networks or volumes.
+
+## Deploy the Jakarta EE core (WildFly 33, PostgreSQL demo database)
+
+The core runs in WildFly 33 (Jakarta EE 10, Java 21, non-root uid 1000) with a
+PostgreSQL JDBC module and datasource configured offline at container startup by
+`infra/wildfly/entrypoint.sh`. That script sets the EE default binding
+`java:comp/DefaultDataSource` to `java:jboss/datasources/BankCoreDS`, so
+`META-INF/persistence.xml` stays unchanged.
+
+1. Apply V1-V3 migrations only to the isolated demonstration database
+   `bankcore_demo` (override with `$env:BANKCORE_DEMO_DB` if needed):
+
+   ```powershell
+   .\scripts\apply-migrations.ps1
+   ```
+
+2. Build and start **only** `bankcore-core`, without recreating the running
+   infrastructure services:
+
+   ```bash
+   docker compose -f docker-compose.yml -f docker-compose.apps.yml up -d --no-deps --no-recreate bankcore-core
+   docker compose -f docker-compose.yml -f docker-compose.apps.yml ps
+   ```
+
+   The core is bound to `127.0.0.1:8082` (container `8080`). Documents are
+   written to the named volume `bankcore-documents` at
+   `BANKCORE_DOCUMENT_STORAGE=/opt/jboss/bankcore-documents`, outside the WAR
+   and public web root.
+
+3. Check REST + JPA + PostgreSQL end to end:
+
+   ```powershell
+   .\scripts\smoke-test.ps1
+   ```
+
+**Security limitation (roadmap step 19):** the REST resources declare
+`@RolesAllowed("BANKCORE_API_USER")`, but Keycloak OIDC authentication is not
+wired yet. Keep the core bound to localhost only until S-01/S-02 are
+implemented and verified.
 
 ## Build status
 
@@ -46,8 +85,9 @@ mvn verify
 ## Core persistence setup
 
 The core uses a JTA persistence unit bound to the Jakarta EE server's
-`java:comp/DefaultDataSource`; configure that datasource to use a dedicated
-BankCore PostgreSQL database before deployment. Automatic schema generation is
+`java:comp/DefaultDataSource`; in the WildFly container,
+`infra/wildfly/entrypoint.sh` maps it to `java:jboss/datasources/BankCoreDS`
+pointing at the isolated `bankcore_demo` database. Automatic schema generation is
 disabled. The initial schema is described by
 `backend/bankcore-core/src/main/resources/db/migration/V1__client_account_model.sql`;
 the document metadata schema is in `V2__client_documents.sql`, and beneficiary

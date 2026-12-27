@@ -1,0 +1,34 @@
+# Application overlay: merge with the base file; never restart/recreate the infrastructure services.
+# Usage: docker compose -f docker-compose.yml -f docker-compose.apps.yml up -d --no-deps --no-recreate bankcore-core
+services:
+  bankcore-core:
+    build:
+      context: .
+      dockerfile: backend/bankcore-core/Dockerfile
+    image: bankcore-core:0.1.0-SNAPSHOT
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      POSTGRES_DB: ${BANKCORE_DEMO_DB:-bankcore_demo}
+      POSTGRES_USER: ${POSTGRES_USER:-bankcore}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me-local}
+      BANKCORE_DOCUMENT_STORAGE: /opt/jboss/bankcore-documents
+    ports:
+      - "127.0.0.1:8082:8080"
+    volumes:
+      - bankcore-documents:/opt/jboss/bankcore-documents
+    networks:
+      - backend
+      - data
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "exec 3<>/dev/tcp/127.0.0.1/8080"]
+      interval: 10s
+      timeout: 5s
+      retries: 18
+      start_period: 40s
+
+volumes:
+  bankcore-documents:
