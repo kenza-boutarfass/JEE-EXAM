@@ -287,7 +287,7 @@ Les étapes et le contenu du planning ci-dessous sont conservés intégralement 
 - **Prompt Copilot :**
   > Le socle F-06 ajoute déjà l’API bénéficiaire et le délai serveur de 24 h. Continue avec F-07/F-08 et RM-06/RM-07 dans le cœur Jakarta EE existant. Utilise le parcours EJB Stateful demandé, les transactions JTA et le mécanisme de verrouillage JPA déjà choisi (`@Version` ou verrou pessimiste). Préviens les doubles soumissions et applique atomiquement solde, découvert, plafonds, double validation et blocage après erreurs de code. Ajoute des tests concurrents/intégration nommés et des messages d’erreur compréhensibles; ne simule pas la concurrence uniquement par un test séquentiel.
 
-#### Étape 9 — F-09/F-10 et RM-01 : exécution différée et rappels | **Statut : À faire**
+#### Étape 9 — F-09/F-10 et RM-01 : exécution différée et rappels | **Statut : En cours**
 
 - **À faire :** virements programmés et permanents; file d’exécution; Timer EJB `@Schedule`; manque de solde → attente et nouvelle tentative toutes les 2 h jusqu’à 24 h; expiration → rejet, notification, lancement du virement suivant; rappels d’échéance et alertes de solde bas; JMS, transaction JTA et idempotence.
 - **Commit proposé :** `feat(F-09,F-10): ajouter la file de virements planifiés et RM-01 (#<issue>)`

@@ -1,9 +1,13 @@
 package ma.ensam.bankcore.core.application;
 
+import jakarta.annotation.Resource;
 import jakarta.ejb.EJB;
 import jakarta.ejb.Stateless;
 import jakarta.ejb.TransactionAttribute;
 import jakarta.ejb.TransactionAttributeType;
+import jakarta.inject.Inject;
+import jakarta.jms.JMSContext;
+import jakarta.jms.Queue;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.LockModeType;
 import jakarta.persistence.PersistenceContext;
@@ -30,6 +34,7 @@ import ma.ensam.bankcore.core.domain.entity.TransferStatus;
 import ma.ensam.bankcore.core.domain.exception.InsufficientFundsException;
 import ma.ensam.bankcore.core.domain.value.Money;
 import ma.ensam.bankcore.core.domain.value.MonetaryCurrency;
+import ma.ensam.bankcore.core.dto.messaging.TransferEventDto;
 import ma.ensam.bankcore.core.dto.transfer.TransferDraftResponseDto;
 
 import java.math.BigDecimal;
@@ -55,6 +60,12 @@ public class TransferServiceBean {
 
     @PersistenceContext(unitName = "bankcore")
     private EntityManager entityManager;
+
+    @Inject
+    private JMSContext jmsContext;
+
+    @Resource(mappedName = "java:/jms/queue/TransferQueue")
+    private Queue transferQueue;
 
     @EJB
     private AccountDebitServiceBean debitService;
@@ -338,6 +349,14 @@ public class TransferServiceBean {
         );
         draft.markExecuted(debitOperationId, now);
         entityManager.flush();
+
+        jmsContext.createProducer().send(transferQueue, new TransferEventDto(
+                String.valueOf(draft.getId()),
+                String.valueOf(draft.getSourceAccount().getId()),
+                String.valueOf(beneficiary.getId()),
+                amount.getAmount(),
+                "EXECUTED"
+        ));
     }
 
     private BigDecimal dailyExecutedTotal(long clientId, Instant now) {
