@@ -287,7 +287,7 @@ Les étapes et le contenu du planning ci-dessous sont conservés intégralement 
 - **Prompt Copilot :**
   > Le socle F-06 ajoute déjà l’API bénéficiaire et le délai serveur de 24 h. Continue avec F-07/F-08 et RM-06/RM-07 dans le cœur Jakarta EE existant. Utilise le parcours EJB Stateful demandé, les transactions JTA et le mécanisme de verrouillage JPA déjà choisi (`@Version` ou verrou pessimiste). Préviens les doubles soumissions et applique atomiquement solde, découvert, plafonds, double validation et blocage après erreurs de code. Ajoute des tests concurrents/intégration nommés et des messages d’erreur compréhensibles; ne simule pas la concurrence uniquement par un test séquentiel.
 
-#### Étape 9 — F-09/F-10 et RM-01 : exécution différée et rappels | **Statut : En cours**
+#### Étape 9 — F-09/F-10 et RM-01 : exécution différée et rappels | **Statut : En cours — Publication JMS validée, Timer EJB de retry à implémenter**
 
 - **À faire :** virements programmés et permanents; file d’exécution; Timer EJB `@Schedule`; manque de solde → attente et nouvelle tentative toutes les 2 h jusqu’à 24 h; expiration → rejet, notification, lancement du virement suivant; rappels d’échéance et alertes de solde bas; JMS, transaction JTA et idempotence.
 - **Commit proposé :** `feat(F-09,F-10): ajouter la file de virements planifiés et RM-01 (#<issue>)`
@@ -295,7 +295,7 @@ Les étapes et le contenu du planning ci-dessous sont conservés intégralement 
 - **Prompt Copilot :**
   > Implémente F-09/F-10 et RM-01 avec Timer EJB, JMS et transactions JTA. Un manque de fonds doit programmer des tentatives espacées de 2 heures pendant 24 heures; après échéance, le virement est rejeté, le client est notifié et le suivant de la file peut s’exécuter. Rends le traitement idempotent et résistant à un redémarrage ou à la livraison répétée d’un message. Ajoute `RM01Test` avec une horloge injectable/contrôlable plutôt qu’une attente réelle, plus des tests de succès, nouvelle tentative, expiration et ordre de file. N’ajoute pas de délai arbitraire non testable.
 
-#### Étape 10 — JMS vers notification-service et contrat d’événements métier | **Statut : À faire**
+#### Étape 10 — JMS vers notification-service et contrat d’événements métier | **Statut : Terminé — Publication JMS et MDB validés**
 
 - **À faire :** publication JMS depuis le cœur vers l’unique `notification-service` pour les notifications nécessaires à RM-01/RM-02 et aux événements métier du périmètre; MDB/consommateur, messages persistants, idempotence, correlation ID, reprises bornées et DLQ. La queue de détection de fraude et les événements cartes/conformité sont hors périmètre solo.
 - **Commit proposé :** `feat(messaging): ajouter les événements JMS persistants et la DLQ (#<issue>)`

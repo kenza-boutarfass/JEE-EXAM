@@ -6,5 +6,6 @@ public enum TransferStatus {
     AWAITING_APPROVALS,
     EXECUTED,
     REJECTED,
-    CANCELLED
+    CANCELLED,
+    INSUFFICIENT_FUNDS
 }

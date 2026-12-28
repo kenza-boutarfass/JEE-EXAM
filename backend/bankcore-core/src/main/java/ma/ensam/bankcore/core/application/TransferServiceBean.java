@@ -314,6 +314,12 @@ public class TransferServiceBean {
         return response(draft, null);
     }
 
+    @TransactionAttribute(TransactionAttributeType.REQUIRED)
+    public void executeTransferRetry(long draftId) {
+        TransferDraft draft = findForUpdate(draftId);
+        executeTransfer(draft, clock.now());
+    }
+
     private void executeTransfer(TransferDraft draft, Instant now) {
         Beneficiary beneficiary = draft.getBeneficiary();
         if (beneficiary == null) {
