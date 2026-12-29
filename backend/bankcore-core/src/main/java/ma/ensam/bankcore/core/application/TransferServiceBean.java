@@ -1,16 +1,13 @@
 package ma.ensam.bankcore.core.application;
 
-import jakarta.annotation.Resource;
 import jakarta.ejb.EJB;
 import jakarta.ejb.Stateless;
 import jakarta.ejb.TransactionAttribute;
 import jakarta.ejb.TransactionAttributeType;
-import jakarta.inject.Inject;
-import jakarta.jms.JMSContext;
-import jakarta.jms.Queue;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.LockModeType;
 import jakarta.persistence.PersistenceContext;
+import ma.ensam.bankcore.core.application.messaging.TransferEventPublisher;
 import ma.ensam.bankcore.core.application.exception.ApprovalRequiredException;
 import ma.ensam.bankcore.core.application.exception.BankAccountNotFoundException;
 import ma.ensam.bankcore.core.application.exception.BeneficiaryNotActiveException;
@@ -61,11 +58,8 @@ public class TransferServiceBean {
     @PersistenceContext(unitName = "bankcore")
     private EntityManager entityManager;
 
-    @Inject
-    private JMSContext jmsContext;
-
-    @Resource(mappedName = "java:/jms/queue/TransferQueue")
-    private Queue transferQueue;
+    @EJB
+    private TransferEventPublisher eventPublisher;
 
     @EJB
     private AccountDebitServiceBean debitService;
@@ -76,9 +70,20 @@ public class TransferServiceBean {
     }
 
     TransferServiceBean(EntityManager entityManager, AccountDebitServiceBean debitService, ClockProvider clock) {
+        this(entityManager, debitService, clock, event -> {
+        });
+    }
+
+    TransferServiceBean(
+            EntityManager entityManager,
+            AccountDebitServiceBean debitService,
+            ClockProvider clock,
+            TransferEventPublisher eventPublisher
+    ) {
         this.entityManager = Objects.requireNonNull(entityManager, "entityManager is required");
         this.debitService = Objects.requireNonNull(debitService, "debitService is required");
         this.clock = Objects.requireNonNull(clock, "clock is required");
+        this.eventPublisher = Objects.requireNonNull(eventPublisher, "eventPublisher is required");
     }
 
     @TransactionAttribute(TransactionAttributeType.REQUIRED)
@@ -356,13 +361,22 @@ public class TransferServiceBean {
         draft.markExecuted(debitOperationId, now);
         entityManager.flush();
 
-        jmsContext.createProducer().send(transferQueue, new TransferEventDto(
-                String.valueOf(draft.getId()),
-                String.valueOf(draft.getSourceAccount().getId()),
-                String.valueOf(beneficiary.getId()),
-                amount.getAmount(),
-                "EXECUTED"
-        ));
+        if (eventPublisher != null) {
+            eventPublisher.publish(new TransferEventDto(
+                    "transfer-" + draft.getId() + "-EXECUTED",
+                    "corr-transfer-" + draft.getId(),
+                    "TRANSFER_EXECUTED",
+                    String.valueOf(draft.getId()),
+                    String.valueOf(draft.getClient().getId()),
+                    String.valueOf(draft.getSourceAccount().getId()),
+                    String.valueOf(beneficiary.getId()),
+                    amount.getAmount(),
+                    amount.getCurrency().name(),
+                    "EXECUTED",
+                    "Transfer executed successfully",
+                    now
+            ));
+        }
     }
 
     private BigDecimal dailyExecutedTotal(long clientId, Instant now) {

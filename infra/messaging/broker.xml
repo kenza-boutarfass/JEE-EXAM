@@ -1,6 +1,24 @@
 <configuration xmlns="urn:activemq" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="urn:activemq /schema/artemis-configuration.xsd">
     <core>
+        <address-settings>
+            <address-setting match="TransferQueue">
+                <dead-letter-address>DLQ</dead-letter-address>
+                <expiry-address>ExpiryQueue</expiry-address>
+                <redelivery-delay>2000</redelivery-delay>
+                <max-delivery-attempts>3</max-delivery-attempts>
+            </address-setting>
+        </address-settings>
         <addresses>
+            <address name="DLQ">
+                <anycast>
+                    <queue name="DLQ" durable="true"/>
+                </anycast>
+            </address>
+            <address name="ExpiryQueue">
+                <anycast>
+                    <queue name="ExpiryQueue" durable="true"/>
+                </anycast>
+            </address>
             <address name="TransferQueue">
                 <anycast>
                     <queue name="TransferQueue" durable="true"/>

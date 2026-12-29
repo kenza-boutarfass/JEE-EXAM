@@ -41,7 +41,7 @@ Pour chaque tâche demandée à Copilot dans VS Code :
 |---|---|---|---|
 | **Jour 1 — socle et clients/comptes (5.1)** | Étapes 1–5, puis F-01 à F-05 : cadrage de la variante, architecture, infrastructure existante, modèle JPA et parcours clients/comptes/recherche/documents. | Périmètre 5.1–5.3/5.10, JMS notifications et S-01..S-12 reflété dans le backlog; socle existant préservé; premier parcours client/compte testable. | En cours |
 | **Jour 2 — virements (5.2), RM-06/RM-07** | Étape 8 : bénéficiaires, virement multi-étapes, plafonds, validations et débits concurrents. | Tests RM-06 et RM-07; test de concurrence et vérification manuelle avec deux sessions; découvert et solde restent corrects. | Terminé |
-| **Jour 3 — RM-01 et JMS vers notification-service** | Étapes 9–10 et partie JMS nécessaire de l’étape 17 : virements programmés, retry/expiration, événements persistants, idempotence, notification-service et DLQ. | `RM01Test`; reprise après redémarrage/doublon JMS vérifiée; notification du client après rejet et exécution du suivant démontrées. | À faire |
+| **Jour 3 — RM-01 et JMS vers notification-service** | Étapes 9–10 et partie JMS nécessaire de l’étape 17 : virements programmés, retry/expiration, événements persistants, idempotence, notification-service et DLQ. | `RM01Test`; reprise après redémarrage/doublon JMS vérifiée; notification du client après rejet et exécution du suivant démontrées. | En cours |
 | **Jour 4 — crédits (5.3), RM-02** | Étape 11 : simulation et demande de crédit, ratio d’endettement, dérogation justifiée ≤45 %, circuit de validation et alerte analyste. Ne pas implémenter RM-03/SOAP dans le périmètre solo retenu. | `RM02Test` couvre seuils, justification, refus >45 % et alerte; parcours de validation testé. | À faire |
 | **Jour 5 — administration/audit (5.10), RM-08** | Étape 18 : rôles d’administration concernés, agences/produits/utilisateurs/délégations du module, journal append-only et audit des lectures/modifications de compte/opération. | `RM08Test`; essai de modification/suppression refusé même pour ADMIN; délégation et accès audités. | À faire |
 | **Jour 6 — sécurité S-01 à S-12 et recette ciblée** | Étape 19 limitée à S-01..S-12 : Keycloak/OIDC, Jakarta Security, rôles, propriété, CSRF, XSS, requêtes paramétrées et en-têtes; tests des parcours précédents. | Scénarios sans jeton, mauvais rôle, accès hors portefeuille, CSRF/XSS et vérifications des en-têtes exécutés; statuts basés sur les résultats. | À faire |
@@ -354,7 +354,7 @@ Les étapes et le contenu du planning ci-dessous sont conservés intégralement 
 - **Prompt Copilot :**
   > Prompt de référence pour les groupes concernés; ne pas exécuter pour la variante solo (anti-fraude/RM-05 hors périmètre).
 
-#### Étape 17 — Notification-service minimal pour JMS (F-25, périmètre solo) | **Statut : À faire**
+#### Étape 17 — Notification-service minimal pour JMS (F-25, périmètre solo) | **Statut : En cours**
 
 - **À faire :** `notification-service` consomme de façon fiable les événements de virement et de crédit nécessaires au périmètre solo, et produit la notification simulée attendue; conserver une séparation de données si le service persiste son historique. Les canaux SMS, WebSocket, fraude et cartes de F-25 à F-27 sont hors périmètre de cette variante, sauf demande explicite ultérieure.
 - **Commit proposé :** `feat(F-25): consommer les événements JMS du cœur (#<issue>)`
@@ -495,8 +495,8 @@ Pour la variante solo, F-01..F-14 et F-33..F-35 sont dans le périmètre; F-25 e
 - [ ] **Statut : En cours — entité, API, déduplication et délai serveur de 24 h testés; schéma V3 vérifié sur `bankcore_demo`; recette runtime et autorisation par propriété restent à faire** — **F-06** Bénéficiaires activés 24 h après ajout.
 - [ ] **Statut : À faire** — **F-07** Virement par étapes avec récapitulatif et code simulé.
 - [ ] **Statut : En cours — service EJB acquiert un verrou pessimiste avant le débit; test concurrent H2 réussi et refus de découvert explicite; plafonds, intégration virement et recette runtime restent à faire** — **F-08** Contrôle atomique du solde, découvert et plafonds.
-- [ ] **Statut : À faire** — **F-09** Virements programmés et permanents avec file différée.
-- [ ] **Statut : À faire** — **F-10** Rappels d’échéance et alertes de solde bas.
+- [ ] **Statut : En cours** — **F-09** Virements programmés et permanents avec file différée.
+- [ ] **Statut : En cours** — **F-10** Rappels d’échéance et alertes de solde bas.
 - [ ] **Statut : À faire** — **F-11** Simulation de crédit montant/durée/taux/mensualité.
 - [ ] **Statut : À faire** — **F-12** Demande de crédit avec contrôle d’endettement RM-02.
 - [ ] **Statut : À faire** — **F-13** Validation conseiller → directeur d’agence → analyste risque.
@@ -511,7 +511,7 @@ Pour la variante solo, F-01..F-14 et F-33..F-35 sont dans le périmètre; F-25 e
 - [ ] **Statut : À faire — hors périmètre solo** — **F-22** Vérification KYC à l’ouverture de compte.
 - [ ] **Statut : À faire — hors périmètre solo** — **F-23** Scoring crédit et liste noire par SOAP Banque centrale RM-03.
 - [ ] **Statut : À faire — hors périmètre solo** — **F-24** États réglementaires PDF et suivi non-conformité.
-- [ ] **Statut : À faire — sous-ensemble solo** — **F-25** Consommer via JMS les événements virement/crédit nécessaires au notification-service; fraude/cartes hors périmètre.
+- [ ] **Statut : En cours — sous-ensemble solo** — **F-25** Consommer via JMS les événements virement/crédit nécessaires au notification-service; fraude/cartes hors périmètre.
 - [ ] **Statut : À faire — hors périmètre solo sauf extension** — **F-26** Email MailHog, SMS simulé et notifications temps réel; garder uniquement les notifications simulées requises pour RM-01/RM-02.
 - [ ] **Statut : À faire — hors périmètre solo sauf historique nécessaire au service** — **F-27** Historique notifications par utilisateur, lu/non lu.
 - [ ] **Statut : À faire — hors périmètre solo** — **F-28** File d’attente virtuelle, position et attente estimée.
@@ -525,7 +525,7 @@ Pour la variante solo, F-01..F-14 et F-33..F-35 sont dans le périmètre; F-25 e
 
 ### Règles métier RM-01 à RM-08
 
-- [ ] **Statut : À faire** — **RM-01** Virement sans fonds : attente; retry toutes les 2 h pendant 24 h; ensuite rejet, notification et exécution du suivant; Timer EJB/JMS/JTA.
+- [ ] **Statut : En cours** — **RM-01** Virement sans fonds : attente; retry toutes les 2 h pendant 24 h; ensuite rejet, notification et exécution du suivant; Timer EJB/JMS/JTA.
 - [ ] **Statut : À faire** — **RM-02** Endettement >40 % bloqué; directeur peut forcer jusqu’à 45 % avec justification obligatoire; analyste alerté.
 - [ ] **Statut : À faire — hors périmètre solo** — **RM-03** Décision selon score SOAP, liste noire et encours maximal; indisponibilité → `EN_ATTENTE_BANQUE_CENTRALE` puis réévaluation.
 - [ ] **Statut : À faire — hors périmètre solo** — **RM-04** Carte au-dessus du plafond hebdomadaire refusée avec proposition temporaire; carte expirée/opposition jamais autorisée.
@@ -541,7 +541,7 @@ Pour la variante solo, F-01..F-14 et F-33..F-35 sont dans le périmètre; F-25 e
 - [ ] **Statut : À faire** — **JSP/JSTL** : aucun scriptlet; JSTL `c:` et `fmt:`/EL; tag `.tag`; layout commun et menu par rôle; FR/EN.
 - [ ] **Statut : En cours — mappings, migrations V1/V2/V3 et Criteria de recherche testés sous Hibernate/H2; datasource PostgreSQL, autres relations et filtre conseiller restent à faire** — **JPA** : 15+ entités dans le périmètre complet; relations 1–1, 1–N, N–N; héritage; `@Embeddable`; requêtes nommées; Criteria API F-05; pagination; `@Version`; `@PrePersist`.
 - [ ] **Statut : À faire** — **EJB** : `@Stateless`; `@Stateful` F-07; `@Singleton @Startup` pour cache/référentiels métier; `@Schedule` RM-01/rappels; `@Asynchronous`; `@AroundInvoke` audit; transactions `REQUIRED` et `REQUIRES_NEW`. La partie tableau de bord est hors périmètre solo.
-- [ ] **Statut : À faire** — **JMS** : flux cœur → `notification-service` pour RM-01/RM-02; MDB/consommateur, messages persistants, idempotence et DLQ. Les événements fraude/cartes sont hors périmètre solo.
+- [ ] **Statut : En cours** — **JMS** : flux cœur → `notification-service` pour RM-01/RM-02; MDB/consommateur, messages persistants, idempotence et DLQ. Les événements fraude/cartes sont hors périmètre solo.
 - [ ] **Statut : En cours — endpoints clients/comptes/bénéficiaires avec rôle `BANKCORE_API_USER`, DTO et erreurs ciblées; mapping Keycloak, contrôle d’accès par propriété, OpenAPI et recette runtime restent à faire** — **JAX-RS** : OpenAPI pour les API réellement livrées; codes HTTP justes; DTO uniquement; `ExceptionMapper`; `/api/v1`.
 - [ ] **Statut : À faire — hors périmètre solo** — **JAX-WS** : simulateur SOAP conteneur séparé; client compliance; WSDL livré (RM-03 exclue).
 - [ ] **Statut : À faire — hors périmètre solo** — **WebSocket** : notifications et conseil à distance; connexions authentifiées.
