@@ -9,7 +9,8 @@ COPY backend/bankcore-core/pom.xml backend/bankcore-core/pom.xml
 COPY backend/notification-service/pom.xml backend/notification-service/pom.xml
 COPY backend/bankcore-core/src backend/bankcore-core/src
 RUN --mount=type=cache,id=bankcore-m2,target=/root/.m2 \
-    mvn --batch-mode --no-transfer-progress -pl backend/bankcore-core -am package -DskipTests
+    MAVEN_OPTS="-Djava.net.preferIPv4Stack=true" \
+    mvn --batch-mode -Dmaven.wagon.httpconnectionManager.ttlSeconds=25 -Dmaven.wagon.http.retryHandler.count=3 -pl backend/bankcore-core -am package -DskipTests
 
 FROM quay.io/wildfly/wildfly:33.0.2.Final-jdk21
 # Official WildFly image defaults to non-root uid 1000 (jboss), but /opt/jboss
