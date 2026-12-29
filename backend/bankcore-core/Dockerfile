@@ -1,3 +1,4 @@
+# syntax=docker/dockerfile:1
 FROM maven:3.9.9-eclipse-temurin-21 AS builder
 WORKDIR /build
 # The root POM declares all reactor modules; copy every module POM so Maven can
@@ -7,7 +8,8 @@ COPY frontend/portal-web/pom.xml frontend/portal-web/pom.xml
 COPY backend/bankcore-core/pom.xml backend/bankcore-core/pom.xml
 COPY backend/notification-service/pom.xml backend/notification-service/pom.xml
 COPY backend/bankcore-core/src backend/bankcore-core/src
-RUN mvn --batch-mode --no-transfer-progress -pl backend/bankcore-core -am package -DskipTests
+RUN --mount=type=cache,id=bankcore-m2,target=/root/.m2 \
+    mvn --batch-mode --no-transfer-progress -pl backend/bankcore-core -am package -DskipTests
 
 FROM quay.io/wildfly/wildfly:33.0.2.Final-jdk21
 # Official WildFly image defaults to non-root uid 1000 (jboss), but /opt/jboss
