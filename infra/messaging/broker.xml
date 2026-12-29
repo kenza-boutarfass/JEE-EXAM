@@ -1,0 +1,11 @@
+<configuration xmlns="urn:activemq" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="urn:activemq /schema/artemis-configuration.xsd">
+    <core>
+        <addresses>
+            <address name="TransferQueue">
+                <anycast>
+                    <queue name="TransferQueue" durable="true"/>
+                </anycast>
+            </address>
+        </addresses>
+    </core>
+</configuration>

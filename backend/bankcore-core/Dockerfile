@@ -12,7 +12,7 @@ RUN mvn --batch-mode --no-transfer-progress -pl backend/bankcore-core -am packag
 FROM quay.io/wildfly/wildfly:33.0.2.Final-jdk21
 # Official WildFly image defaults to non-root uid 1000 (jboss), but /opt/jboss
 # is not writable by that user. Elevate only for filesystem setup, then drop back.
-COPY --from=builder --chown=1000:0 /build/backend/bankcore-core/target/bankcore-core-0.1.0-SNAPSHOT.war /opt/jboss/wildfly/standalone/deployments/bankcore-core.war
+COPY --from=builder --chown=1000:0 /build/backend/bankcore-core/target/bankcore-core-0.1.0-SNAPSHOT.jar /opt/jboss/wildfly/standalone/deployments/bankcore-core.war
 COPY --from=builder --chown=1000:0 /build/backend/bankcore-core/target/lib/postgresql-42.7.15.jar /opt/jboss/wildfly/modules/org/postgresql/main/postgresql-42.7.15.jar
 COPY --chown=1000:0 infra/wildfly/module.xml /opt/jboss/wildfly/modules/org/postgresql/main/module.xml
 COPY --chown=1000:0 infra/wildfly/entrypoint.sh /opt/jboss/bankcore/entrypoint.sh

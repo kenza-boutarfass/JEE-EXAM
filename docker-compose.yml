@@ -27,6 +27,7 @@ services:
       - "8161:8161"
     volumes:
       - artemis-data:/var/lib/artemis-instance
+      - ./infra/messaging/broker.xml:/var/lib/artemis-instance/etc/broker.xml:ro
     networks:
       - backend
       - data
@@ -53,6 +54,28 @@ services:
       interval: 10s
       timeout: 5s
       retries: 12
+
+  bankcore-core:
+    build:
+      context: .
+      dockerfile: backend/bankcore-core/Dockerfile
+    ports:
+      - "8082:8080"
+    networks:
+      - backend
+      - data
+    depends_on:
+      - postgres
+      - artemis
+
+  notification-service:
+    build:
+      context: backend/notification-service
+      dockerfile: Dockerfile
+    networks:
+      - backend
+    depends_on:
+      - artemis
 
 networks:
   frontend:
