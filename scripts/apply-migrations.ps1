@@ -22,7 +22,9 @@ if (-not $user -or $user -notmatch '^[A-Za-z0-9_]+$') { throw 'POSTGRES_USER is 
 $migrations = @(
     'V1__client_account_model.sql',
     'V2__client_documents.sql',
-    'V3__beneficiaries.sql'
+    'V3__beneficiaries.sql',
+    'V4__transfers.sql',
+    'V5__scheduled_transfers_and_rm01.sql'
 )
 
 Push-Location $root

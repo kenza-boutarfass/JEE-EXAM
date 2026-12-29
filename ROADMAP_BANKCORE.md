@@ -287,7 +287,7 @@ Les étapes et le contenu du planning ci-dessous sont conservés intégralement 
 - **Prompt Copilot :**
   > Le socle F-06 ajoute déjà l’API bénéficiaire et le délai serveur de 24 h. Continue avec F-07/F-08 et RM-06/RM-07 dans le cœur Jakarta EE existant. Utilise le parcours EJB Stateful demandé, les transactions JTA et le mécanisme de verrouillage JPA déjà choisi (`@Version` ou verrou pessimiste). Préviens les doubles soumissions et applique atomiquement solde, découvert, plafonds, double validation et blocage après erreurs de code. Ajoute des tests concurrents/intégration nommés et des messages d’erreur compréhensibles; ne simule pas la concurrence uniquement par un test séquentiel.
 
-#### Étape 9 — F-09/F-10 et RM-01 : exécution différée et rappels | **Statut : En cours — Publication JMS validée, Timer EJB de retry à implémenter**
+#### Étape 9 — F-09/F-10 et RM-01 : exécution différée et rappels | **Statut : En cours — `ScheduledTransfer`, migration V5, `ScheduledTransferServiceBean`, `@Schedule` (`TransferRetryScheduler`), API `/api/v1/transfers/scheduled`, rappels/alertes F-10 et `RM01Test` (4 tests H2+MutableClock) validés; recette runtime WildFly/PostgreSQL/Artemis reste à faire**
 
 - **À faire :** virements programmés et permanents; file d’exécution; Timer EJB `@Schedule`; manque de solde → attente et nouvelle tentative toutes les 2 h jusqu’à 24 h; expiration → rejet, notification, lancement du virement suivant; rappels d’échéance et alertes de solde bas; JMS, transaction JTA et idempotence.
 - **Commit proposé :** `feat(F-09,F-10): ajouter la file de virements planifiés et RM-01 (#<issue>)`
@@ -354,7 +354,7 @@ Les étapes et le contenu du planning ci-dessous sont conservés intégralement 
 - **Prompt Copilot :**
   > Prompt de référence pour les groupes concernés; ne pas exécuter pour la variante solo (anti-fraude/RM-05 hors périmètre).
 
-#### Étape 17 — Notification-service minimal pour JMS (F-25, périmètre solo) | **Statut : En cours**
+#### Étape 17 — Notification-service minimal pour JMS (F-25, périmètre solo) | **Statut : En cours — `NotificationProcessor` idempotent (`eventId`), `TransferNotificationMDB` avec `correlationId` et rollback/DLQ, config Artemis DLQ (`broker.xml`), Dockerfile multi-stage, overlay `docker-compose.apps.yml` et `TransferNotificationMDBTest` (4 tests) validés; test runtime coupure/reprise consommateur sur Artemis reste à faire**
 
 - **À faire :** `notification-service` consomme de façon fiable les événements de virement et de crédit nécessaires au périmètre solo, et produit la notification simulée attendue; conserver une séparation de données si le service persiste son historique. Les canaux SMS, WebSocket, fraude et cartes de F-25 à F-27 sont hors périmètre de cette variante, sauf demande explicite ultérieure.
 - **Commit proposé :** `feat(F-25): consommer les événements JMS du cœur (#<issue>)`
@@ -495,8 +495,8 @@ Pour la variante solo, F-01..F-14 et F-33..F-35 sont dans le périmètre; F-25 e
 - [ ] **Statut : En cours — entité, API, déduplication et délai serveur de 24 h testés; schéma V3 vérifié sur `bankcore_demo`; recette runtime et autorisation par propriété restent à faire** — **F-06** Bénéficiaires activés 24 h après ajout.
 - [ ] **Statut : À faire** — **F-07** Virement par étapes avec récapitulatif et code simulé.
 - [ ] **Statut : En cours — service EJB acquiert un verrou pessimiste avant le débit; test concurrent H2 réussi et refus de découvert explicite; plafonds, intégration virement et recette runtime restent à faire** — **F-08** Contrôle atomique du solde, découvert et plafonds.
-- [ ] **Statut : En cours** — **F-09** Virements programmés et permanents avec file différée.
-- [ ] **Statut : En cours** — **F-10** Rappels d’échéance et alertes de solde bas.
+- [ ] **Statut : En cours — entité `ScheduledTransfer`, migration V5, file FIFO par compte, récurrence ONE_TIME/DAILY/WEEKLY/MONTHLY, API REST et tests `RM01Test` validés; recette runtime reste à faire** — **F-09** Virements programmés et permanents avec file différée.
+- [ ] **Statut : En cours — rappels d’échéance 24 h idempotents et alertes solde bas publiés en JMS, testés dans `RM01Test`; recette runtime reste à faire** — **F-10** Rappels d’échéance et alertes de solde bas.
 - [ ] **Statut : À faire** — **F-11** Simulation de crédit montant/durée/taux/mensualité.
 - [ ] **Statut : À faire** — **F-12** Demande de crédit avec contrôle d’endettement RM-02.
 - [ ] **Statut : À faire** — **F-13** Validation conseiller → directeur d’agence → analyste risque.
@@ -511,7 +511,7 @@ Pour la variante solo, F-01..F-14 et F-33..F-35 sont dans le périmètre; F-25 e
 - [ ] **Statut : À faire — hors périmètre solo** — **F-22** Vérification KYC à l’ouverture de compte.
 - [ ] **Statut : À faire — hors périmètre solo** — **F-23** Scoring crédit et liste noire par SOAP Banque centrale RM-03.
 - [ ] **Statut : À faire — hors périmètre solo** — **F-24** États réglementaires PDF et suivi non-conformité.
-- [ ] **Statut : En cours — sous-ensemble solo** — **F-25** Consommer via JMS les événements virement/crédit nécessaires au notification-service; fraude/cartes hors périmètre.
+- [ ] **Statut : En cours — sous-ensemble solo : `TransferNotificationMDB` + `NotificationProcessor` (idempotence, `correlationId`, rollback/DLQ) testés par `TransferNotificationMDBTest`; recette runtime Artemis reste à faire** — **F-25** Consommer via JMS les événements virement/crédit nécessaires au notification-service; fraude/cartes hors périmètre.
 - [ ] **Statut : À faire — hors périmètre solo sauf extension** — **F-26** Email MailHog, SMS simulé et notifications temps réel; garder uniquement les notifications simulées requises pour RM-01/RM-02.
 - [ ] **Statut : À faire — hors périmètre solo sauf historique nécessaire au service** — **F-27** Historique notifications par utilisateur, lu/non lu.
 - [ ] **Statut : À faire — hors périmètre solo** — **F-28** File d’attente virtuelle, position et attente estimée.
@@ -525,7 +525,7 @@ Pour la variante solo, F-01..F-14 et F-33..F-35 sont dans le périmètre; F-25 e
 
 ### Règles métier RM-01 à RM-08
 
-- [ ] **Statut : En cours** — **RM-01** Virement sans fonds : attente; retry toutes les 2 h pendant 24 h; ensuite rejet, notification et exécution du suivant; Timer EJB/JMS/JTA.
+- [ ] **Statut : En cours — retry toutes les 2 h pendant 24 h, expiration -> rejet + notification JMS + exécution immédiate du suivant et idempotence validés par `RM01Test`; recette runtime WildFly/Artemis reste à faire** — **RM-01** Virement sans fonds : attente; retry toutes les 2 h pendant 24 h; ensuite rejet, notification et exécution du suivant; Timer EJB/JMS/JTA.
 - [ ] **Statut : À faire** — **RM-02** Endettement >40 % bloqué; directeur peut forcer jusqu’à 45 % avec justification obligatoire; analyste alerté.
 - [ ] **Statut : À faire — hors périmètre solo** — **RM-03** Décision selon score SOAP, liste noire et encours maximal; indisponibilité → `EN_ATTENTE_BANQUE_CENTRALE` puis réévaluation.
 - [ ] **Statut : À faire — hors périmètre solo** — **RM-04** Carte au-dessus du plafond hebdomadaire refusée avec proposition temporaire; carte expirée/opposition jamais autorisée.
@@ -541,7 +541,7 @@ Pour la variante solo, F-01..F-14 et F-33..F-35 sont dans le périmètre; F-25 e
 - [ ] **Statut : À faire** — **JSP/JSTL** : aucun scriptlet; JSTL `c:` et `fmt:`/EL; tag `.tag`; layout commun et menu par rôle; FR/EN.
 - [ ] **Statut : En cours — mappings, migrations V1/V2/V3 et Criteria de recherche testés sous Hibernate/H2; datasource PostgreSQL, autres relations et filtre conseiller restent à faire** — **JPA** : 15+ entités dans le périmètre complet; relations 1–1, 1–N, N–N; héritage; `@Embeddable`; requêtes nommées; Criteria API F-05; pagination; `@Version`; `@PrePersist`.
 - [ ] **Statut : À faire** — **EJB** : `@Stateless`; `@Stateful` F-07; `@Singleton @Startup` pour cache/référentiels métier; `@Schedule` RM-01/rappels; `@Asynchronous`; `@AroundInvoke` audit; transactions `REQUIRED` et `REQUIRES_NEW`. La partie tableau de bord est hors périmètre solo.
-- [ ] **Statut : En cours** — **JMS** : flux cœur → `notification-service` pour RM-01/RM-02; MDB/consommateur, messages persistants, idempotence et DLQ. Les événements fraude/cartes sont hors périmètre solo.
+- [ ] **Statut : En cours — contrat versionné `TransferEventDto` (v1.0), publication persistante (`DeliveryMode.PERSISTENT` + `JMSCorrelationID`), déduplication `eventId` et configuration DLQ Artemis (`max-delivery-attempts=3`) testés; démonstration runtime Artemis (coupure consommateur + console DLQ) reste à faire** — **JMS** : flux cœur → `notification-service` pour RM-01/RM-02; MDB/consommateur, messages persistants, idempotence et DLQ. Les événements fraude/cartes sont hors périmètre solo.
 - [ ] **Statut : En cours — endpoints clients/comptes/bénéficiaires avec rôle `BANKCORE_API_USER`, DTO et erreurs ciblées; mapping Keycloak, contrôle d’accès par propriété, OpenAPI et recette runtime restent à faire** — **JAX-RS** : OpenAPI pour les API réellement livrées; codes HTTP justes; DTO uniquement; `ExceptionMapper`; `/api/v1`.
 - [ ] **Statut : À faire — hors périmètre solo** — **JAX-WS** : simulateur SOAP conteneur séparé; client compliance; WSDL livré (RM-03 exclue).
 - [ ] **Statut : À faire — hors périmètre solo** — **WebSocket** : notifications et conseil à distance; connexions authentifiées.

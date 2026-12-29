@@ -26,7 +26,7 @@ public class JmsTransferEventPublisher implements TransferEventPublisher {
     public JmsTransferEventPublisher() {
     }
 
-    JmsTransferEventPublisher(JMSContext jmsContext, Queue transferQueue) {
+    public JmsTransferEventPublisher(JMSContext jmsContext, Queue transferQueue) {
         this.jmsContext = Objects.requireNonNull(jmsContext, "jmsContext is required");
         this.transferQueue = Objects.requireNonNull(transferQueue, "transferQueue is required");
     }

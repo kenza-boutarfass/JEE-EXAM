@@ -2,6 +2,7 @@
 .env.*
 !.env.example
 target/
+dependency-reduced-pom.xml
 .idea/
 .vscode/
 *.iml

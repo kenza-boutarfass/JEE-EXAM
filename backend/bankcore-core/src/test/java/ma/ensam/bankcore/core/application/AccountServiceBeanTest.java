@@ -90,8 +90,17 @@ class AccountServiceBeanTest {
                             )
                     ),
                     StandardCharsets.UTF_8
+            );
+                 InputStreamReader scheduledMigration = new InputStreamReader(
+                    Objects.requireNonNull(
+                            AccountServiceBeanTest.class.getResourceAsStream(
+                                    "/db/migration/V5__scheduled_transfers_and_rm01.sql"
+                            )
+                    ),
+                    StandardCharsets.UTF_8
             )) {
                 RunScript.execute(connection, transferMigration);
+                RunScript.execute(connection, scheduledMigration);
             }
         }
         entityManagerFactory = Persistence.createEntityManagerFactory(
