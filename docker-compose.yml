@@ -54,28 +54,6 @@ services:
       timeout: 5s
       retries: 12
 
-  bankcore-core:
-    build:
-      context: .
-      dockerfile: backend/bankcore-core/Dockerfile
-    ports:
-      - "8082:8080"
-    networks:
-      - backend
-      - data
-    depends_on:
-      - postgres
-      - artemis
-
-  notification-service:
-    build:
-      context: backend/notification-service
-      dockerfile: Dockerfile
-    networks:
-      - backend
-    depends_on:
-      - artemis
-
 networks:
   frontend:
   backend:
