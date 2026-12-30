@@ -107,6 +107,10 @@ public class NotificationProcessor {
             case "LOW_BALANCE_ALERT" ->
                     "Client " + event.getClientId() + " : alerte solde bas sur le compte #"
                             + event.getSourceAccountId() + " — " + event.getMessage();
+            case "CREDIT_DEBT_OVERRIDE_ALERT" ->
+                    "Alerte Analyste Risque : dérogation directeur RM-02 sur le crédit #"
+                            + event.getTransferId() + " (client #" + event.getClientId() + ")"
+                            + amountInfo + " — " + event.getMessage();
             default ->
                     "Client " + event.getClientId() + " : événement " + event.getEventType()
                             + " sur virement #" + event.getTransferId() + amountInfo

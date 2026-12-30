@@ -24,7 +24,8 @@ $migrations = @(
     'V2__client_documents.sql',
     'V3__beneficiaries.sql',
     'V4__transfers.sql',
-    'V5__scheduled_transfers_and_rm01.sql'
+    'V5__scheduled_transfers_and_rm01.sql',
+    'V6__credits_and_rm02.sql'
 )
 
 Push-Location $root

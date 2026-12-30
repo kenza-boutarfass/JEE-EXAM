@@ -19,6 +19,10 @@ import ma.ensam.bankcore.core.application.exception.InvalidClientSearchException
 import ma.ensam.bankcore.core.application.exception.InvalidAccountRequestException;
 import ma.ensam.bankcore.core.application.exception.ApprovalRequiredException;
 import ma.ensam.bankcore.core.application.exception.BeneficiaryNotActiveException;
+import ma.ensam.bankcore.core.application.exception.CreditNotFoundException;
+import ma.ensam.bankcore.core.application.exception.DebtRatioExceededException;
+import ma.ensam.bankcore.core.application.exception.InvalidCreditRequestException;
+import ma.ensam.bankcore.core.application.exception.InvalidCreditStateException;
 import ma.ensam.bankcore.core.application.exception.InvalidTransferCodeException;
 import ma.ensam.bankcore.core.application.exception.InvalidTransferRequestException;
 import ma.ensam.bankcore.core.application.exception.InvalidTransferStateException;
@@ -210,6 +214,38 @@ public final class ApiExceptionMappers {
         @Override
         public Response toResponse(BeneficiaryNotActiveException exception) {
             return error(Response.Status.CONFLICT, "BENEFICIARY_NOT_ACTIVE", exception.getMessage());
+        }
+    }
+
+    @Provider
+    public static class CreditNotFoundMapper implements ExceptionMapper<CreditNotFoundException> {
+        @Override
+        public Response toResponse(CreditNotFoundException exception) {
+            return error(Response.Status.NOT_FOUND, "CREDIT_NOT_FOUND", exception.getMessage());
+        }
+    }
+
+    @Provider
+    public static class InvalidCreditRequestMapper implements ExceptionMapper<InvalidCreditRequestException> {
+        @Override
+        public Response toResponse(InvalidCreditRequestException exception) {
+            return error(Response.Status.BAD_REQUEST, "INVALID_CREDIT_REQUEST", exception.getMessage());
+        }
+    }
+
+    @Provider
+    public static class InvalidCreditStateMapper implements ExceptionMapper<InvalidCreditStateException> {
+        @Override
+        public Response toResponse(InvalidCreditStateException exception) {
+            return error(Response.Status.CONFLICT, "INVALID_CREDIT_STATE", exception.getMessage());
+        }
+    }
+
+    @Provider
+    public static class DebtRatioExceededMapper implements ExceptionMapper<DebtRatioExceededException> {
+        @Override
+        public Response toResponse(DebtRatioExceededException exception) {
+            return error(Response.status(422), "DEBT_RATIO_EXCEEDED", exception.getMessage());
         }
     }
 

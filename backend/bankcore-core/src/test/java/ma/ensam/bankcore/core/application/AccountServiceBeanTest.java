@@ -98,9 +98,18 @@ class AccountServiceBeanTest {
                             )
                     ),
                     StandardCharsets.UTF_8
+            );
+                 InputStreamReader creditMigration = new InputStreamReader(
+                    Objects.requireNonNull(
+                            AccountServiceBeanTest.class.getResourceAsStream(
+                                    "/db/migration/V6__credits_and_rm02.sql"
+                            )
+                    ),
+                    StandardCharsets.UTF_8
             )) {
                 RunScript.execute(connection, transferMigration);
                 RunScript.execute(connection, scheduledMigration);
+                RunScript.execute(connection, creditMigration);
             }
         }
         entityManagerFactory = Persistence.createEntityManagerFactory(
