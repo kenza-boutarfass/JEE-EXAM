@@ -364,7 +364,7 @@ Les étapes et le contenu du planning ci-dessous sont conservés intégralement 
 
 ### Semaine 6 — administration/audit RM-08 puis sécurité S-01 à S-12
 
-#### Étape 18 — F-33 à F-35, RBAC, accès par propriété et audit RM-08 | **Statut : En cours**
+#### Étape 18 — F-33 à F-35, RBAC, accès par propriété et audit RM-08 | **Statut : En cours — migration V7, 7 rôles (`BankRole`), agences/produits/utilisateurs (`AdminServiceBean`), délégations 1–30 jours, contrôle portefeuille/propriété (403 journalisé), filtrage comptable sans identité (`AccountantAccountViewDto`), journal append-only `AuditLog` (`@PreUpdate`/`@PreRemove`, `REQUIRES_NEW`, `@AroundInvoke` `AuditInterceptor`), export CSV, API `/api/v1/admin` & `/api/v1/audit` et `RM08Test` (3 tests) validés; application V7 sur `bankcore_demo` et test runtime des 7 identités Keycloak restent à faire**
 
 - **À faire :** administration utilisateurs/rôles/agences/produits; 7 rôles (ADMIN, CONSEILLER, CAISSIER, ANALYSTE_RISQUE, DIRECTEUR_AGENCE, COMPTABLE, CLIENT); droits serveur; filtrage par propriété/portefeuille et délégation 1–30 jours; un comptable ne reçoit pas l’identité client dans les détails; audit insert-only pour chaque lecture/modification de compte ou opération avec utilisateur/action/entité/date/IP; auditer les délégations.
 - **Commit proposé :** `feat(F-33-F-35): appliquer les rôles délégations et audit immuable (#<issue>)`
@@ -519,9 +519,9 @@ Pour la variante solo, F-01..F-14 et F-33..F-35 sont dans le périmètre; F-25 e
 - [ ] **Statut : À faire — hors périmètre solo** — **F-30** Indicateurs : encours, dépôts, opérations, fraude, produit net bancaire simulé, segments.
 - [ ] **Statut : À faire — hors périmètre solo** — **F-31** Filtres agence/conseiller/segment/période et graphiques.
 - [ ] **Statut : À faire — hors périmètre solo** — **F-32** Export Excel et PDF.
-- [ ] **Statut : En cours** — **F-33** Gestion utilisateurs, rôles, agences et produits bancaires.
-- [ ] **Statut : En cours** — **F-34** Audit consultable/exportable : qui, quoi, quand, IP.
-- [ ] **Statut : En cours** — **F-35** Délégation temporaire entre conseillers, 1 à 30 jours, auditée.
+- [ ] **Statut : En cours — entités `Agency`/`BankProduct`/`BankUser`/`BankRole` (7 rôles), migration V7, `AdminServiceBean`, API `/api/v1/admin` et tests `RM08Test` validés; recette runtime Keycloak reste à faire** — **F-33** Gestion utilisateurs, rôles, agences et produits bancaires.
+- [ ] **Statut : En cours — `AuditLog`, `AuditServiceBean` (`search` + `exportCsv`), API `GET /api/v1/audit` & `/export.csv` et tests `RM08Test` validés; recette runtime reste à faire** — **F-34** Audit consultable/exportable : qui, quoi, quand, IP.
+- [ ] **Statut : En cours — `AdvisorDelegation` (1–30 jours, anti auto-délégation, révocation, auditée), API `/api/v1/admin/delegations` et tests `RM08Test` validés; recette runtime reste à faire** — **F-35** Délégation temporaire entre conseillers, 1 à 30 jours, auditée.
 
 ### Règles métier RM-01 à RM-08
 
@@ -532,8 +532,8 @@ Pour la variante solo, F-01..F-14 et F-33..F-35 sont dans le périmètre; F-25 e
 - [ ] **Statut : À faire — hors périmètre solo** — **RM-05** Suspicion selon critères fournis; alerte temps réel et email en moins d’une minute; carte bloquée préventivement.
 - [x] **Statut : Terminé** — **RM-06** Maximum 20 000 MAD/jour vers bénéficiaires externes; >50 000 MAD double validation; après plus de 3 codes erronés, blocage des virements en ligne pendant 24 h.
 - [x] **Statut : Terminé** — **RM-07** Two concurrent debits: at most one succeeds if balance does not cover both; clear message; overdraft never exceeded.
-- [ ] **Statut : En cours** — **RM-08** Toute lecture/modification de compte/opération auditée; journal insert-only, non modifiable même par ADMIN.
-- [ ] **Statut : À faire** — Tests nommés `RM01Test`, `RM02Test`, `RM06Test`, `RM07Test`, `RM08Test` pour chaque règle applicable à la variante solo. RM-03 à RM-05 sont hors périmètre.
+- [ ] **Statut : En cours — journal append-only (`@PreUpdate`/`@PreRemove`, `attemptModify`/`attemptDelete` refusés même pour ADMIN et journalisés), intercepteur `@AroundInvoke` sur `AccountServiceBean`, `REQUIRES_NEW` et `RM08Test` validés; recette runtime reste à faire** — **RM-08** Toute lecture/modification de compte/opération auditée; journal insert-only, non modifiable même par ADMIN.
+- [ ] **Statut : En cours — les 5 classes `RM01Test`, `RM02Test`, `RM06Test`, `RM07Test`, `RM08Test` existent et passent toutes sous `mvn test` (42/42 tests au total); contrôle JaCoCo et recette runtime restent à faire** — Tests nommés `RM01Test`, `RM02Test`, `RM06Test`, `RM07Test`, `RM08Test` pour chaque règle applicable à la variante solo. RM-03 à RM-05 sont hors périmètre.
 
 ### Exigences techniques
 
@@ -566,7 +566,7 @@ Pour la variante solo, F-01..F-14 et F-33..F-35 sont dans le périmètre; F-25 e
 - [ ] **Statut : À faire — hors périmètre solo (Gateway absent)** — **S-14** Gateway limité à 100 requêtes/minute/utilisateur sur API publiques.
 - [ ] **Statut : En cours — signature, limite, clé aléatoire et stockage externe implémentés; configurer les permissions du dossier hors webroot et tester l’upload déployé** — **S-15** Upload : type réel, taille, nom aléatoire, hors racine Web. Même si S-15 est hors de S-01..S-12, F-04 impose ces contrôles pour les justificatifs.
 - [ ] **Statut : À faire — hors périmètre S-01..S-12 solo; bonnes pratiques de secrets conservées** — **S-16** Aucun secret Git; `.env` ignoré, `.env.example`, GitHub Secrets pour CI.
-- [ ] **Statut : En cours — requis via module 5.10/RM-08** — **S-17** Audit RM-08.
+- [ ] **Statut : En cours — requis via module 5.10/RM-08; append-only + `RM08Test` validés, recette runtime reste à faire** — **S-17** Audit RM-08.
 - [ ] **Statut : À faire — hors périmètre S-01..S-12 solo** — **S-18** Scan dépendances CI sans vulnérabilité critique non justifiée.
 
 ### DevOps D-01 à D-14 et bonus
