@@ -43,7 +43,7 @@ Pour chaque tâche demandée à Copilot dans VS Code :
 | **Jour 2 — virements (5.2), RM-06/RM-07** | Étape 8 : bénéficiaires, virement multi-étapes, plafonds, validations et débits concurrents. | Tests RM-06 et RM-07; test de concurrence et vérification manuelle avec deux sessions; découvert et solde restent corrects. | Terminé |
 | **Jour 3 — RM-01 et JMS vers notification-service** | Étapes 9–10 et partie JMS nécessaire de l’étape 17 : virements programmés, retry/expiration, événements persistants, idempotence, notification-service et DLQ. | `RM01Test`; reprise après redémarrage/doublon JMS vérifiée; notification du client après rejet et exécution du suivant démontrées. | En cours |
 | **Jour 4 — crédits (5.3), RM-02** | Étape 11 : simulation et demande de crédit, ratio d’endettement, dérogation justifiée ≤45 %, circuit de validation et alerte analyste. Ne pas implémenter RM-03/SOAP dans le périmètre solo retenu. | `RM02Test` couvre seuils, justification, refus >45 % et alerte; parcours de validation testé. | En cours |
-| **Jour 5 — administration/audit (5.10), RM-08** | Étape 18 : rôles d’administration concernés, agences/produits/utilisateurs/délégations du module, journal append-only et audit des lectures/modifications de compte/opération. | `RM08Test`; essai de modification/suppression refusé même pour ADMIN; délégation et accès audités. | À faire |
+| **Jour 5 — administration/audit (5.10), RM-08** | Étape 18 : rôles d’administration concernés, agences/produits/utilisateurs/délégations du module, journal append-only et audit des lectures/modifications de compte/opération. | `RM08Test`; essai de modification/suppression refusé même pour ADMIN; délégation et accès audités. | En cours |
 | **Jour 6 — sécurité S-01 à S-12 et recette ciblée** | Étape 19 limitée à S-01..S-12 : Keycloak/OIDC, Jakarta Security, rôles, propriété, CSRF, XSS, requêtes paramétrées et en-têtes; tests des parcours précédents. | Scénarios sans jeton, mauvais rôle, accès hors portefeuille, CSRF/XSS et vérifications des en-têtes exécutés; statuts basés sur les résultats. | À faire |
 | **Jour 7 — intégration, livrables et soutenance** | Étapes 21 et 27–29, 31 adaptées au périmètre solo : build, démarrage des composants applicatifs avec l’infrastructure existante, OpenAPI, rapport, README, vidéo et scénario de démo. Les fonctionnalités enrichissantes restent après le socle obligatoire. | Démarrage vérifié sans arrêter/recréer les services déjà lancés ni modifier leurs ports; livrables solo prêts; tests et limites rapportés honnêtement; aucun tag/release déclaré avant vérification. | À faire |
 
@@ -364,7 +364,7 @@ Les étapes et le contenu du planning ci-dessous sont conservés intégralement 
 
 ### Semaine 6 — administration/audit RM-08 puis sécurité S-01 à S-12
 
-#### Étape 18 — F-33 à F-35, RBAC, accès par propriété et audit RM-08 | **Statut : À faire**
+#### Étape 18 — F-33 à F-35, RBAC, accès par propriété et audit RM-08 | **Statut : En cours**
 
 - **À faire :** administration utilisateurs/rôles/agences/produits; 7 rôles (ADMIN, CONSEILLER, CAISSIER, ANALYSTE_RISQUE, DIRECTEUR_AGENCE, COMPTABLE, CLIENT); droits serveur; filtrage par propriété/portefeuille et délégation 1–30 jours; un comptable ne reçoit pas l’identité client dans les détails; audit insert-only pour chaque lecture/modification de compte ou opération avec utilisateur/action/entité/date/IP; auditer les délégations.
 - **Commit proposé :** `feat(F-33-F-35): appliquer les rôles délégations et audit immuable (#<issue>)`
@@ -519,9 +519,9 @@ Pour la variante solo, F-01..F-14 et F-33..F-35 sont dans le périmètre; F-25 e
 - [ ] **Statut : À faire — hors périmètre solo** — **F-30** Indicateurs : encours, dépôts, opérations, fraude, produit net bancaire simulé, segments.
 - [ ] **Statut : À faire — hors périmètre solo** — **F-31** Filtres agence/conseiller/segment/période et graphiques.
 - [ ] **Statut : À faire — hors périmètre solo** — **F-32** Export Excel et PDF.
-- [ ] **Statut : À faire** — **F-33** Gestion utilisateurs, rôles, agences et produits bancaires.
-- [ ] **Statut : À faire** — **F-34** Audit consultable/exportable : qui, quoi, quand, IP.
-- [ ] **Statut : À faire** — **F-35** Délégation temporaire entre conseillers, 1 à 30 jours, auditée.
+- [ ] **Statut : En cours** — **F-33** Gestion utilisateurs, rôles, agences et produits bancaires.
+- [ ] **Statut : En cours** — **F-34** Audit consultable/exportable : qui, quoi, quand, IP.
+- [ ] **Statut : En cours** — **F-35** Délégation temporaire entre conseillers, 1 à 30 jours, auditée.
 
 ### Règles métier RM-01 à RM-08
 
@@ -532,7 +532,7 @@ Pour la variante solo, F-01..F-14 et F-33..F-35 sont dans le périmètre; F-25 e
 - [ ] **Statut : À faire — hors périmètre solo** — **RM-05** Suspicion selon critères fournis; alerte temps réel et email en moins d’une minute; carte bloquée préventivement.
 - [x] **Statut : Terminé** — **RM-06** Maximum 20 000 MAD/jour vers bénéficiaires externes; >50 000 MAD double validation; après plus de 3 codes erronés, blocage des virements en ligne pendant 24 h.
 - [x] **Statut : Terminé** — **RM-07** Two concurrent debits: at most one succeeds if balance does not cover both; clear message; overdraft never exceeded.
-- [ ] **Statut : À faire** — **RM-08** Toute lecture/modification de compte/opération auditée; journal insert-only, non modifiable même par ADMIN.
+- [ ] **Statut : En cours** — **RM-08** Toute lecture/modification de compte/opération auditée; journal insert-only, non modifiable même par ADMIN.
 - [ ] **Statut : À faire** — Tests nommés `RM01Test`, `RM02Test`, `RM06Test`, `RM07Test`, `RM08Test` pour chaque règle applicable à la variante solo. RM-03 à RM-05 sont hors périmètre.
 
 ### Exigences techniques
@@ -566,7 +566,7 @@ Pour la variante solo, F-01..F-14 et F-33..F-35 sont dans le périmètre; F-25 e
 - [ ] **Statut : À faire — hors périmètre solo (Gateway absent)** — **S-14** Gateway limité à 100 requêtes/minute/utilisateur sur API publiques.
 - [ ] **Statut : En cours — signature, limite, clé aléatoire et stockage externe implémentés; configurer les permissions du dossier hors webroot et tester l’upload déployé** — **S-15** Upload : type réel, taille, nom aléatoire, hors racine Web. Même si S-15 est hors de S-01..S-12, F-04 impose ces contrôles pour les justificatifs.
 - [ ] **Statut : À faire — hors périmètre S-01..S-12 solo; bonnes pratiques de secrets conservées** — **S-16** Aucun secret Git; `.env` ignoré, `.env.example`, GitHub Secrets pour CI.
-- [ ] **Statut : À faire — requis via module 5.10/RM-08** — **S-17** Audit RM-08.
+- [ ] **Statut : En cours — requis via module 5.10/RM-08** — **S-17** Audit RM-08.
 - [ ] **Statut : À faire — hors périmètre S-01..S-12 solo** — **S-18** Scan dépendances CI sans vulnérabilité critique non justifiée.
 
 ### DevOps D-01 à D-14 et bonus
