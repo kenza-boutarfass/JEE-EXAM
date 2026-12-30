@@ -47,5 +47,25 @@ services:
       retries: 18
       start_period: 40s
 
+  portal-web:
+    build:
+      context: .
+      dockerfile: frontend/portal-web/Dockerfile
+    image: bankcore-portal-web:0.1.0-SNAPSHOT
+    ports:
+      - "127.0.0.1:8083:8080"
+    networks:
+      - frontend
+      - backend
+    depends_on:
+      bankcore-core:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "exec 3<>/dev/tcp/127.0.0.1/8080"]
+      interval: 10s
+      timeout: 5s
+      retries: 18
+      start_period: 40s
+
 volumes:
   bankcore-documents:
