@@ -44,7 +44,7 @@ Pour chaque tâche demandée à Copilot dans VS Code :
 | **Jour 3 — RM-01 et JMS vers notification-service** | Étapes 9–10 et partie JMS nécessaire de l’étape 17 : virements programmés, retry/expiration, événements persistants, idempotence, notification-service et DLQ. | `RM01Test`; reprise après redémarrage/doublon JMS vérifiée; notification du client après rejet et exécution du suivant démontrées. | En cours |
 | **Jour 4 — crédits (5.3), RM-02** | Étape 11 : simulation et demande de crédit, ratio d’endettement, dérogation justifiée ≤45 %, circuit de validation et alerte analyste. Ne pas implémenter RM-03/SOAP dans le périmètre solo retenu. | `RM02Test` couvre seuils, justification, refus >45 % et alerte; parcours de validation testé. | En cours |
 | **Jour 5 — administration/audit (5.10), RM-08** | Étape 18 : rôles d’administration concernés, agences/produits/utilisateurs/délégations du module, journal append-only et audit des lectures/modifications de compte/opération. | `RM08Test`; essai de modification/suppression refusé même pour ADMIN; délégation et accès audités. | En cours |
-| **Jour 6 — sécurité S-01 à S-12 et recette ciblée** | Étape 19 limitée à S-01..S-12 : Keycloak/OIDC, Jakarta Security, rôles, propriété, CSRF, XSS, requêtes paramétrées et en-têtes; tests des parcours précédents. | Scénarios sans jeton, mauvais rôle, accès hors portefeuille, CSRF/XSS et vérifications des en-têtes exécutés; statuts basés sur les résultats. | À faire |
+| **Jour 6 — sécurité S-01 à S-12 et recette ciblée** | Étape 19 limitée à S-01..S-12 : Keycloak/OIDC, Jakarta Security, rôles, propriété, CSRF, XSS, requêtes paramétrées et en-têtes; tests des parcours précédents. | Scénarios sans jeton, mauvais rôle, accès hors portefeuille, CSRF/XSS et vérifications des en-têtes exécutés; statuts basés sur les résultats. | En cours |
 | **Jour 7 — intégration, livrables et soutenance** | Étapes 21 et 27–29, 31 adaptées au périmètre solo : build, démarrage des composants applicatifs avec l’infrastructure existante, OpenAPI, rapport, README, vidéo et scénario de démo. Les fonctionnalités enrichissantes restent après le socle obligatoire. | Démarrage vérifié sans arrêter/recréer les services déjà lancés ni modifier leurs ports; livrables solo prêts; tests et limites rapportés honnêtement; aucun tag/release déclaré avant vérification. | À faire |
 
 #### Routine de travail dans Copilot pour chaque étape
@@ -372,7 +372,7 @@ Les étapes et le contenu du planning ci-dessous sont conservés intégralement 
 - **Prompt Copilot :**
   > Implémente F-33 à F-35 et RM-08 selon la matrice exacte des 7 rôles du cahier des charges. Applique les autorisations côté serveur (`@RolesAllowed`/mécanisme existant) et les contrôles de propriété du portefeuille, y compris les délégations de 1 à 30 jours. Les réponses comptables doivent exclure l’identité des clients. Trace toute lecture ou modification d’un compte ou d’une opération avec utilisateur, action, entité, date et IP dans un journal append-only; aucun rôle, ADMIN compris, ne doit pouvoir modifier/supprimer une entrée. Ajoute des tests d’accès refusé, audit et délégation; ne te limite pas à cacher les boutons.
 
-#### Étape 19 — S-01 à S-12 : sécurité du périmètre solo | **Statut : À faire**
+#### Étape 19 — S-01 à S-12 : sécurité du périmètre solo | **Statut : En cours**
 
 - **À faire :** realm OIDC `bankcore`; Jakarta Security pour le cœur; RBAC pour les rôles requis; propriété du portefeuille; CSRF; échappement XSS; requêtes paramétrées; en-têtes CSP, X-Content-Type-Options, X-Frame-Options, HSTS. Appliquer et tester S-01 à S-12. S-13 à S-18 sont hors périmètre sécurité solo, sauf RM-08/S-17, qui reste obligatoire via l’étape 18.
 - **Commit proposé :** `fix(security): appliquer S-01 à S-12 à la variante solo (#<issue>)`
@@ -537,8 +537,8 @@ Pour la variante solo, F-01..F-14 et F-33..F-35 sont dans le périmètre; F-25 e
 
 ### Exigences techniques
 
-- [ ] **Statut : À faire** — **Servlet** : MVC; au moins 3 Filters; 1 Listener; upload multipart.
-- [ ] **Statut : À faire** — **JSP/JSTL** : aucun scriptlet; JSTL `c:` et `fmt:`/EL; tag `.tag`; layout commun et menu par rôle; FR/EN.
+- [ ] **Statut : En cours** — **Servlet** : MVC; au moins 3 Filters; 1 Listener; upload multipart.
+- [ ] **Statut : En cours** — **JSP/JSTL** : aucun scriptlet; JSTL `c:` et `fmt:`/EL; tag `.tag`; layout commun et menu par rôle; FR/EN.
 - [ ] **Statut : En cours — mappings, migrations V1/V2/V3 et Criteria de recherche testés sous Hibernate/H2; datasource PostgreSQL, autres relations et filtre conseiller restent à faire** — **JPA** : 15+ entités dans le périmètre complet; relations 1–1, 1–N, N–N; héritage; `@Embeddable`; requêtes nommées; Criteria API F-05; pagination; `@Version`; `@PrePersist`.
 - [ ] **Statut : À faire** — **EJB** : `@Stateless`; `@Stateful` F-07; `@Singleton @Startup` pour cache/référentiels métier; `@Schedule` RM-01/rappels; `@Asynchronous`; `@AroundInvoke` audit; transactions `REQUIRED` et `REQUIRES_NEW`. La partie tableau de bord est hors périmètre solo.
 - [ ] **Statut : En cours — contrat versionné `TransferEventDto` (v1.0), publication persistante (`DeliveryMode.PERSISTENT` + `JMSCorrelationID`), déduplication `eventId` et configuration DLQ Artemis (`max-delivery-attempts=3`) testés; démonstration runtime Artemis (coupure consommateur + console DLQ) reste à faire** — **JMS** : flux cœur → `notification-service` pour RM-01/RM-02; MDB/consommateur, messages persistants, idempotence et DLQ. Les événements fraude/cartes sont hors périmètre solo.
@@ -550,18 +550,18 @@ Pour la variante solo, F-01..F-14 et F-33..F-35 sont dans le périmètre; F-25 e
 
 ### Sécurité S-01 à S-18
 
-- [ ] **Statut : À faire** — **S-01** Keycloak, realm `bankcore`, OpenID Connect.
+- [ ] **Statut : En cours** — **S-01** Keycloak, realm `bankcore`, OpenID Connect.
 - [ ] **Statut : En cours — rôle API déclaré et exigé sur les ressources; intégration au conteneur/Keycloak et test anonyme 401/403 restent à faire** — **S-02** Jakarta Security dans le cœur; `@DeclareRoles`/`@RolesAllowed`.
-- [ ] **Statut : À faire** — **S-03** Validation JWT (signature, expiration, audience) dans le notification-service s’il est exposé comme resource server; aucune autre ressource microservice n’est dans le périmètre solo.
+- [ ] **Statut : En cours** — **S-03** Validation JWT (signature, expiration, audience) dans le notification-service s’il est exposé comme resource server; aucune autre ressource microservice n’est dans le périmètre solo.
 - [ ] **Statut : À faire** — **S-04** Client credentials et rôle technique dédié pour l’appel cœur → notification-service.
-- [ ] **Statut : À faire** — **S-05** Mot de passe ≥12 caractères; verrouillage après 5 échecs; BCrypt/PBKDF2 seulement si comptes locaux hors Keycloak.
-- [ ] **Statut : À faire** — **S-06** RBAC côté serveur pour les 7 rôles.
-- [ ] **Statut : À faire** — **S-07** Autorisation par propriété/portefeuille et délégation; URL interdite renvoie 403 et est journalisée.
-- [ ] **Statut : À faire** — **S-08** Filtrage des champs par rôle; aucun détail nominatif pour comptable.
-- [ ] **Statut : À faire** — **S-09** CSRF sur tous les formulaires JSP.
-- [ ] **Statut : À faire** — **S-10** Échappement des sorties (JSTL `c:out`/équivalent).
-- [ ] **Statut : À faire** — **S-11** Requêtes paramétrées uniquement.
-- [ ] **Statut : À faire** — **S-12** CSP, X-Content-Type-Options, X-Frame-Options, HSTS.
+- [ ] **Statut : En cours** — **S-05** Mot de passe ≥12 caractères; verrouillage après 5 échecs; BCrypt/PBKDF2 seulement si comptes locaux hors Keycloak.
+- [ ] **Statut : En cours** — **S-06** RBAC côté serveur pour les 7 rôles.
+- [ ] **Statut : En cours** — **S-07** Autorisation par propriété/portefeuille et délégation; URL interdite renvoie 403 et est journalisée.
+- [ ] **Statut : En cours** — **S-08** Filtrage des champs par rôle; aucun détail nominatif pour comptable.
+- [ ] **Statut : En cours** — **S-09** CSRF sur tous les formulaires JSP.
+- [ ] **Statut : En cours** — **S-10** Échappement des sorties (JSTL `c:out`/équivalent).
+- [ ] **Statut : En cours** — **S-11** Requêtes paramétrées uniquement.
+- [ ] **Statut : En cours** — **S-12** CSP, X-Content-Type-Options, X-Frame-Options, HSTS.
 - [ ] **Statut : À faire — hors périmètre S-01..S-12 solo** — **S-13** HTTPS au point d’entrée; cookies HttpOnly, Secure, SameSite.
 - [ ] **Statut : À faire — hors périmètre solo (Gateway absent)** — **S-14** Gateway limité à 100 requêtes/minute/utilisateur sur API publiques.
 - [ ] **Statut : En cours — signature, limite, clé aléatoire et stockage externe implémentés; configurer les permissions du dossier hors webroot et tester l’upload déployé** — **S-15** Upload : type réel, taille, nom aléatoire, hors racine Web. Même si S-15 est hors de S-01..S-12, F-04 impose ces contrôles pour les justificatifs.

@@ -5,6 +5,15 @@ import jakarta.ws.rs.ApplicationPath;
 import jakarta.ws.rs.core.Application;
 
 @ApplicationPath("/api/v1")
-@DeclareRoles("BANKCORE_API_USER")
+@DeclareRoles({
+        "ADMIN",
+        "CONSEILLER",
+        "CAISSIER",
+        "ANALYSTE_RISQUE",
+        "DIRECTEUR_AGENCE",
+        "COMPTABLE",
+        "CLIENT",
+        "BANKCORE_API_USER"
+})
 public class BankCoreApplication extends Application {
 }
