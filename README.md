@@ -384,3 +384,45 @@ et résultats doivent être implémentés et vérifiés avant de les présenter 
 preuves. Aucune modification de l'infrastructure Compose n'est incluse dans
 cette proposition; les ports locaux restent PostgreSQL `5432`, Artemis
 `61616`/console `8161` et Keycloak hôte `8081` vers conteneur `8080`.
+
+---
+
+## Guide d'exécution solo, URLs et livrables techniques
+
+### Adaptation Git (projet individuel)
+Ce dépôt est réalisé en mode **solo** sur une **branche unique `main`** avec
+des commits conventionnels vérifiés avant push (sans branche `develop` ni Pull
+Request, conformément au périmètre solo du cahier des charges).
+
+### URLs locales des services
+| Composant | URL locale | Rôle |
+|---|---|---|
+| Cœur Jakarta EE (`bankcore-core`) | `http://127.0.0.1:8082/bankcore-core/api/v1` | API REST (modules 5.1, 5.2, 5.3, 5.10) |
+| Portail Web (`portal-web`) | `http://127.0.0.1:8083/portal-web/dashboard` | Interface Servlet/JSP/JSTL (CSRF, XSS, RBAC, FR/EN) |
+| Keycloak (`bankcore` realm) | `http://localhost:8081` | Authentification OIDC / gestion des rôles |
+| ActiveMQ Artemis (console) | `http://localhost:8161/console/` | Supervision `TransferQueue` et `DLQ` (broker `61616`) |
+| PostgreSQL (`bankcore_demo`) | `localhost:5432` | Base de démonstration isolée (`V1` à `V7`) |
+
+### Données synthétiques `D-11` et comptes de démonstration
+Après application des migrations `V1`–`V7` (`.\scripts\apply-migrations.ps1`),
+charger le jeu de données synthétiques idempotent dans `bankcore_demo` :
+
+```powershell
+.\scripts\seed-demo-data.ps1
+```
+
+Volumes vérifiés dans `bankcore_demo` : **3 agences** (`AG-MKN`, `AG-FES`,
+`AG-RBT`), **10 conseillers** (`conseiller-01` à `conseiller-10`), **300+
+clients** (`DEMO0001` à `DEMO0300`), **300+ comptes** et **1 000 opérations**,
+ainsi que les 7 rôles factices dans `bank_users` : `admin-demo` (`ADMIN`),
+`directeur-demo` (`DIRECTEUR_AGENCE`), `analyste-demo` (`ANALYSTE_RISQUE`),
+`conseiller-01` (`CONSEILLER`), `caissier-demo` (`CAISSIER`),
+`comptable-demo` (`COMPTABLE`) et `client-demo` (`CLIENT`).
+
+### Documentation API & tests automatisés
+- Spécification OpenAPI 3.0 : `docs/openapi.yaml`
+- Collection Postman : `docs/bankcore.postman_collection.json`
+- Suite de tests (`mvn test`) : **50 tests verts** (`portal-web`: 4,
+  `bankcore-core`: 42 dont `RM01Test`, `RM02Test`, `RM06Test`, `RM07Test`,
+  `RM08Test`, `SecurityS01ToS12Test`; `notification-service`: 4).
+

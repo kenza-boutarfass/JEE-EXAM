@@ -1,0 +1,81 @@
+{
+  "info": {
+    "name": "BankCore Solo API (5.1, 5.2, 5.3, 5.10)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://127.0.0.1:8082/bankcore-core/api/v1" },
+    { "key": "clientId", "value": "1" },
+    { "key": "creditId", "value": "1" }
+  ],
+  "item": [
+    {
+      "name": "5.1 - Lister clients (F-05)",
+      "request": { "method": "GET", "url": "{{baseUrl}}/clients?page=0&size=10" }
+    },
+    {
+      "name": "5.2 - Programmer virement RM-01 (F-09)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/transfers/scheduled",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"clientId\": 1,\n  \"sourceAccountId\": 1,\n  \"beneficiaryId\": 1,\n  \"amount\": 500.00,\n  \"currency\": \"MAD\",\n  \"recurrence\": \"MONTHLY\",\n  \"scheduledAt\": \"2026-12-31T08:00:00Z\",\n  \"requester\": \"conseiller-01\",\n  \"description\": \"Loyer mensuel\",\n  \"lowBalanceThreshold\": 500.00\n}"
+        }
+      }
+    },
+    {
+      "name": "5.3 - Simuler crédit (F-11)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/credits/simulations",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"principalAmount\": 100000.00,\n  \"currency\": \"MAD\",\n  \"durationMonths\": 12,\n  \"annualRatePercent\": 6.00\n}"
+        }
+      }
+    },
+    {
+      "name": "5.3 - Soumettre demande crédit RM-02 (F-12)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/credits/applications",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"clientId\": {{clientId}},\n  \"principalAmount\": 43000.00,\n  \"currency\": \"MAD\",\n  \"durationMonths\": 10,\n  \"annualRatePercent\": 0.00,\n  \"existingMonthlyDebt\": 0.00,\n  \"requester\": \"conseiller-01\",\n  \"purpose\": \"Travaux\"\n}"
+        }
+      }
+    },
+    {
+      "name": "5.3 - Dérogation directeur RM-02 (40-45%)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/credits/applications/{{creditId}}/director-override",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"director\": \"directeur-demo\",\n  \"justification\": \"Client fidele avec epargne nantie couvrant 50% du capital\"\n}"
+        }
+      }
+    },
+    {
+      "name": "5.3 - Télécharger contrat PDF (F-14)",
+      "request": { "method": "GET", "url": "{{baseUrl}}/credits/applications/{{creditId}}/contract.pdf" }
+    },
+    {
+      "name": "5.10 - Consulter audit (F-34)",
+      "request": { "method": "GET", "url": "{{baseUrl}}/audit" }
+    },
+    {
+      "name": "5.10 - Exporter audit CSV (F-34)",
+      "request": { "method": "GET", "url": "{{baseUrl}}/audit/export.csv" }
+    },
+    {
+      "name": "5.10 - Tentative DELETE audit -> 403 (RM-08)",
+      "request": { "method": "DELETE", "url": "{{baseUrl}}/audit/1" }
+    }
+  ]
+}

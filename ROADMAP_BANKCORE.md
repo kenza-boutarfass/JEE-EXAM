@@ -45,7 +45,7 @@ Pour chaque tâche demandée à Copilot dans VS Code :
 | **Jour 4 — crédits (5.3), RM-02** | Étape 11 : simulation et demande de crédit, ratio d’endettement, dérogation justifiée ≤45 %, circuit de validation et alerte analyste. Ne pas implémenter RM-03/SOAP dans le périmètre solo retenu. | `RM02Test` couvre seuils, justification, refus >45 % et alerte; parcours de validation testé. | En cours |
 | **Jour 5 — administration/audit (5.10), RM-08** | Étape 18 : rôles d’administration concernés, agences/produits/utilisateurs/délégations du module, journal append-only et audit des lectures/modifications de compte/opération. | `RM08Test`; essai de modification/suppression refusé même pour ADMIN; délégation et accès audités. | En cours |
 | **Jour 6 — sécurité S-01 à S-12 et recette ciblée** | Étape 19 limitée à S-01..S-12 : Keycloak/OIDC, Jakarta Security, rôles, propriété, CSRF, XSS, requêtes paramétrées et en-têtes; tests des parcours précédents. | Scénarios sans jeton, mauvais rôle, accès hors portefeuille, CSRF/XSS et vérifications des en-têtes exécutés; statuts basés sur les résultats. | En cours |
-| **Jour 7 — intégration, livrables et soutenance** | Étapes 21 et 27–29, 31 adaptées au périmètre solo : build, démarrage des composants applicatifs avec l’infrastructure existante, OpenAPI, rapport, README, vidéo et scénario de démo. Les fonctionnalités enrichissantes restent après le socle obligatoire. | Démarrage vérifié sans arrêter/recréer les services déjà lancés ni modifier leurs ports; livrables solo prêts; tests et limites rapportés honnêtement; aucun tag/release déclaré avant vérification. | À faire |
+| **Jour 7 — intégration, livrables et soutenance** | Étapes 21 et 27–29, 31 adaptées au périmètre solo : build, démarrage des composants applicatifs avec l’infrastructure existante, OpenAPI, rapport, README, vidéo et scénario de démo. Les fonctionnalités enrichissantes restent après le socle obligatoire. | Démarrage vérifié sans arrêter/recréer les services déjà lancés ni modifier leurs ports; livrables solo prêts; tests et limites rapportés honnêtement; aucun tag/release déclaré avant vérification. | En cours |
 
 #### Routine de travail dans Copilot pour chaque étape
 
@@ -582,7 +582,7 @@ Pour la variante solo, F-01..F-14 et F-33..F-35 sont dans le périmètre; F-25 e
 - [ ] **Statut : À faire — bonus/ groupes concernés** — **D-08** `docker-compose.prod.yml` utilise les images publiées, sans reconstruction.
 - [ ] **Statut : En cours — requis en solo — Dockerfiles multi-stage non-root créés pour `bankcore-core`, `notification-service` et `portal-web` (avec cache BuildKit IPv4); build `portal-web` en conteneur reste à vérifier** — **D-09** Dockerfile pour chaque composant applicatif; multi-stage, JRE légère et utilisateur non-root selon compatibilité du runtime retenu.
 - [ ] **Statut : En cours — requis en solo — overlay `docker-compose.apps.yml` couvre `bankcore-core`, `notification-service` et `portal-web` sans toucher à `docker-compose.yml`; vérification `portal-web` démarré reste à faire** — **D-10** Docker Compose de démarrage; conserver les services/ports/volumes/réseaux déjà utilisés et ajouter les healthchecks nécessaires sans interruption de l’infrastructure.
-- [ ] **Statut : À faire** — **D-11** Données synthétiques au démarrage : 3 agences, 10 conseillers, 300 clients, 1 000 opérations et comptes de démo requis; utiliser une base de démonstration isolée.
+- [x] **Statut : Terminé — `scripts/seed-demo-data.sql` et `scripts/seed-demo-data.ps1` exécutés et vérifiés sur `bankcore_demo` (3 agences, 10 conseillers + 7 rôles, 302 clients, 304 comptes, 1 000 opérations)** — **D-11** Données synthétiques au démarrage : 3 agences, 10 conseillers, 300 clients, 1 000 opérations et comptes de démo requis; utiliser une base de démonstration isolée.
 - [ ] **Statut : À faire — groupes de 3+** — **D-12** Santé et métriques de chaque service.
 - [ ] **Statut : À faire — groupes de 3+** — **D-13** Prometheus/Grafana : débit, latence, erreurs, taille de files JMS.
 - [ ] **Statut : À faire — extension solo facultative** — **D-14** Logs JSON et correlation ID propagé par le Gateway (pas de Gateway autonome dans la variante solo).
@@ -592,8 +592,8 @@ Pour la variante solo, F-01..F-14 et F-33..F-35 sont dans le périmètre; F-25 e
 ### Livrables finaux
 
 - [ ] **Statut : À faire — CI/CD conseillée, pas obligatoire solo** — Livrables de code pour le périmètre : code, Dockerfiles, Compose et `.env.example`.
-- [ ] **Statut : À faire** — README solo : présentation, schéma, lancement, URLs et comptes factices de test; badges/répartition seulement si applicables.
-- [ ] **Statut : À faire — solo : OpenAPI et collection Postman; WSDL hors périmètre** — Documentation des API réellement livrées.
+- [x] **Statut : Terminé — README solo complété (présentation, lancement, URLs, 7 rôles factices, D-11, OpenAPI/Postman et adaptation Git solo)** — README solo : présentation, schéma, lancement, URLs et comptes factices de test; badges/répartition seulement si applicables.
+- [x] **Statut : Terminé — `docs/openapi.yaml` (OpenAPI 3.0.3) et `docs/bankcore.postman_collection.json` livrés pour toutes les API du périmètre solo; WSDL hors périmètre** — Documentation des API réellement livrées.
 - [ ] **Statut : À faire — solo : rapport sur son périmètre, séquences RM-01/RM-02 et bilan individuel** — Rapport PDF de 15–25 pages; les séquences SOAP/RM-03 restent hors périmètre et ne sont pas présentées comme réalisées.
 - [ ] **Statut : À faire** — Déclaration honnête des assistants d’IA utilisés et de leurs tâches dans le rapport.
 - [ ] **Statut : À faire** — Vidéo de démonstration de 5 minutes maximum, lien README.

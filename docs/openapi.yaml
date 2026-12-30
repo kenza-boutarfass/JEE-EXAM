@@ -1,0 +1,224 @@
+openapi: 3.0.3
+info:
+  title: BankCore API (Variante Solo - Opérations critiques, concurrence & conformité/audit)
+  version: 0.1.0-SNAPSHOT
+  description: >
+    API REST Jakarta EE 10 du cœur bancaire BankCore couvrant le périmètre solo :
+    Clients & Comptes (5.1), Virements externes/programmés RM-01/RM-06/RM-07 (5.2),
+    Crédits RM-02 & PDF (5.3), Administration, délégations & Audit append-only RM-08 (5.10).
+servers:
+  - url: http://127.0.0.1:8082/bankcore-core/api/v1
+    description: Instance locale WildFly 33 (Docker Compose overlay)
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    ApiError:
+      type: object
+      properties:
+        code: { type: string }
+        message: { type: string }
+security:
+  - bearerAuth: []
+paths:
+  /clients:
+    get:
+      summary: Recherche multicritère paginée de clients (F-05)
+      responses:
+        '200': { description: Page de clients }
+    post:
+      summary: Créer un client (F-01)
+      responses:
+        '201': { description: Client créé }
+        '409': { description: CIN dupliqué }
+  /clients/{clientId}/accounts:
+    get:
+      summary: Lister les comptes d'un client (F-02, audité RM-08)
+      parameters:
+        - name: clientId
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '200': { description: Liste des comptes }
+    post:
+      summary: Ouvrir un compte courant ou épargne MAD/EUR (F-02)
+      parameters:
+        - name: clientId
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '201': { description: Compte ouvert }
+  /accounts/{accountId}/operations:
+    get:
+      summary: Historique chronologique paginé des opérations (F-03, audité RM-08)
+      parameters:
+        - name: accountId
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '200': { description: Page d'opérations }
+  /clients/{clientId}/documents:
+    post:
+      summary: Téléverser un justificatif PDF/JPG/PNG <= 10 Mo hors base (F-04, S-15)
+      parameters:
+        - name: clientId
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '201': { description: Document enregistré }
+        '413': { description: Fichier > 10 Mo }
+        '415': { description: Type MIME non autorisé }
+  /clients/{clientId}/beneficiaries:
+    post:
+      summary: Ajouter un bénéficiaire avec activation différée 24 h (F-06)
+      parameters:
+        - name: clientId
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '201': { description: Bénéficiaire créé }
+  /transfers/drafts:
+    post:
+      summary: Démarrer un virement multi-étapes @Stateful (F-07, RM-06, RM-07)
+      responses:
+        '201': { description: Brouillon créé }
+  /transfers/drafts/{id}/confirm:
+    post:
+      summary: Confirmer le virement par code simulé (verrou pessimiste RM-07, blocage 3 erreurs RM-06)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '200': { description: Exécuté ou en attente de double validation }
+        '409': { description: Fonds insuffisants ou bénéficiaire inactif }
+        '422': { description: Plafond journalier 20 000 MAD dépassé }
+        '423': { description: Virements en ligne bloqués 24 h }
+  /transfers/scheduled:
+    post:
+      summary: Planifier un virement différé ou permanent (F-09, F-10, RM-01)
+      responses:
+        '201': { description: Virement programmé créé }
+  /credits/simulations:
+    post:
+      summary: Simuler un crédit et son tableau d'amortissement BigDecimal (F-11)
+      responses:
+        '200': { description: Simulation complète }
+  /credits/applications:
+    post:
+      summary: Soumettre une demande de crédit avec contrôle d'endettement RM-02 (F-12)
+      responses:
+        '201': { description: Demande créée (SUBMITTED, BLOCKED_DEBT_RATIO ou REJECTED >45%) }
+  /credits/applications/{id}/advisor-decision:
+    post:
+      summary: Validation étape 1 par le conseiller (F-13)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '200': { description: Décision enregistrée }
+  /credits/applications/{id}/director-decision:
+    post:
+      summary: Validation étape 2 par le directeur d'agence (F-13)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '200': { description: Décision enregistrée }
+  /credits/applications/{id}/director-override:
+    post:
+      summary: Dérogation directeur RM-02 (40 % < ratio <= 45 %) avec justification obligatoire + alerte JMS analyste
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '200': { description: Dérogation appliquée et analyste alerté }
+        '422': { description: Ratio > 45 % (forçage interdit) }
+  /credits/applications/{id}/analyst-decision:
+    post:
+      summary: Validation étape 3 par l'analyste risque (F-13)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '200': { description: Décision finale enregistrée }
+  /credits/applications/{id}/amortization:
+    get:
+      summary: Récupérer le tableau d'amortissement (F-14)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '200': { description: Lignes d'amortissement }
+  /credits/applications/{id}/contract.pdf:
+    get:
+      summary: Télécharger le contrat de crédit PDF 1.4 (F-14)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '200':
+          description: Contrat PDF
+          content:
+            application/pdf: {}
+  /admin/agencies:
+    get: { summary: Lister les agences (F-33), responses: { '200': { description: Liste agences } } }
+    post: { summary: Créer une agence (F-33), responses: { '201': { description: Agence créée } } }
+  /admin/products:
+    get: { summary: Lister les produits bancaires (F-33), responses: { '200': { description: Liste produits } } }
+    post: { summary: Créer un produit bancaire (F-33), responses: { '201': { description: Produit créé } } }
+  /admin/users:
+    get: { summary: Lister les utilisateurs (F-33), responses: { '200': { description: Liste utilisateurs } } }
+    post: { summary: Créer un utilisateur avec rôle (F-33), responses: { '201': { description: Utilisateur créé } } }
+  /admin/delegations:
+    post: { summary: Créer une délégation conseiller 1–30 jours auditée (F-35), responses: { '201': { description: Délégation créée } } }
+  /audit:
+    get: { summary: Consulter le journal d'audit append-only (F-34, RM-08), responses: { '200': { description: Entrées d'audit } } }
+  /audit/export.csv:
+    get:
+      summary: Exporter le journal d'audit en CSV (F-34)
+      responses:
+        '200':
+          description: Export CSV
+          content:
+            text/csv: {}
+  /audit/{id}:
+    put:
+      summary: Refusé systématiquement même pour ADMIN (RM-08 append-only)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '403': { description: Audit immuable (RM-08) }
+    delete:
+      summary: Refusé systématiquement même pour ADMIN (RM-08 append-only)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '403': { description: Audit immuable (RM-08) }
