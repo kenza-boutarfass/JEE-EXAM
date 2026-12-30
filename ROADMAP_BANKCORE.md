@@ -42,7 +42,7 @@ Pour chaque tâche demandée à Copilot dans VS Code :
 | **Jour 1 — socle et clients/comptes (5.1)** | Étapes 1–5, puis F-01 à F-05 : cadrage de la variante, architecture, infrastructure existante, modèle JPA et parcours clients/comptes/recherche/documents. | Périmètre 5.1–5.3/5.10, JMS notifications et S-01..S-12 reflété dans le backlog; socle existant préservé; premier parcours client/compte testable. | En cours |
 | **Jour 2 — virements (5.2), RM-06/RM-07** | Étape 8 : bénéficiaires, virement multi-étapes, plafonds, validations et débits concurrents. | Tests RM-06 et RM-07; test de concurrence et vérification manuelle avec deux sessions; découvert et solde restent corrects. | Terminé |
 | **Jour 3 — RM-01 et JMS vers notification-service** | Étapes 9–10 et partie JMS nécessaire de l’étape 17 : virements programmés, retry/expiration, événements persistants, idempotence, notification-service et DLQ. | `RM01Test`; reprise après redémarrage/doublon JMS vérifiée; notification du client après rejet et exécution du suivant démontrées. | En cours |
-| **Jour 4 — crédits (5.3), RM-02** | Étape 11 : simulation et demande de crédit, ratio d’endettement, dérogation justifiée ≤45 %, circuit de validation et alerte analyste. Ne pas implémenter RM-03/SOAP dans le périmètre solo retenu. | `RM02Test` couvre seuils, justification, refus >45 % et alerte; parcours de validation testé. | À faire |
+| **Jour 4 — crédits (5.3), RM-02** | Étape 11 : simulation et demande de crédit, ratio d’endettement, dérogation justifiée ≤45 %, circuit de validation et alerte analyste. Ne pas implémenter RM-03/SOAP dans le périmètre solo retenu. | `RM02Test` couvre seuils, justification, refus >45 % et alerte; parcours de validation testé. | En cours |
 | **Jour 5 — administration/audit (5.10), RM-08** | Étape 18 : rôles d’administration concernés, agences/produits/utilisateurs/délégations du module, journal append-only et audit des lectures/modifications de compte/opération. | `RM08Test`; essai de modification/suppression refusé même pour ADMIN; délégation et accès audités. | À faire |
 | **Jour 6 — sécurité S-01 à S-12 et recette ciblée** | Étape 19 limitée à S-01..S-12 : Keycloak/OIDC, Jakarta Security, rôles, propriété, CSRF, XSS, requêtes paramétrées et en-têtes; tests des parcours précédents. | Scénarios sans jeton, mauvais rôle, accès hors portefeuille, CSRF/XSS et vérifications des en-têtes exécutés; statuts basés sur les résultats. | À faire |
 | **Jour 7 — intégration, livrables et soutenance** | Étapes 21 et 27–29, 31 adaptées au périmètre solo : build, démarrage des composants applicatifs avec l’infrastructure existante, OpenAPI, rapport, README, vidéo et scénario de démo. Les fonctionnalités enrichissantes restent après le socle obligatoire. | Démarrage vérifié sans arrêter/recréer les services déjà lancés ni modifier leurs ports; livrables solo prêts; tests et limites rapportés honnêtement; aucun tag/release déclaré avant vérification. | À faire |
@@ -305,7 +305,7 @@ Les étapes et le contenu du planning ci-dessous sont conservés intégralement 
 
 ### Semaine 4 — crédits RM-02 et tests des règles prioritaires
 
-#### Étape 11 — F-11 à F-14 et RM-02 : crédits et validation | **Statut : À faire**
+#### Étape 11 — F-11 à F-14 et RM-02 : crédits et validation | **Statut : En cours**
 
 - **À faire :** simulateur (montant, durée, taux, mensualité); demande avec taux d’endettement ≤ 40 %; forçage directeur jusqu’à 45 % avec justification obligatoire et alerte analyste risque; circuit conseiller → directeur → analyste; tableau d’amortissement et contrat PDF. Ne pas ajouter le scoring SOAP RM-03, hors périmètre solo.
 - **Commit proposé :** `feat(F-11-F-14): ajouter le parcours de crédit et RM-02 (#<issue>)`
@@ -497,10 +497,10 @@ Pour la variante solo, F-01..F-14 et F-33..F-35 sont dans le périmètre; F-25 e
 - [ ] **Statut : En cours — service EJB acquiert un verrou pessimiste avant le débit; test concurrent H2 réussi et refus de découvert explicite; plafonds, intégration virement et recette runtime restent à faire** — **F-08** Contrôle atomique du solde, découvert et plafonds.
 - [ ] **Statut : En cours — entité `ScheduledTransfer`, migration V5, file FIFO par compte, récurrence ONE_TIME/DAILY/WEEKLY/MONTHLY, API REST et tests `RM01Test` validés; recette runtime reste à faire** — **F-09** Virements programmés et permanents avec file différée.
 - [ ] **Statut : En cours — rappels d’échéance 24 h idempotents et alertes solde bas publiés en JMS, testés dans `RM01Test`; recette runtime reste à faire** — **F-10** Rappels d’échéance et alertes de solde bas.
-- [ ] **Statut : À faire** — **F-11** Simulation de crédit montant/durée/taux/mensualité.
-- [ ] **Statut : À faire** — **F-12** Demande de crédit avec contrôle d’endettement RM-02.
-- [ ] **Statut : À faire** — **F-13** Validation conseiller → directeur d’agence → analyste risque.
-- [ ] **Statut : À faire** — **F-14** Tableau d’amortissement et contrat PDF.
+- [ ] **Statut : En cours** — **F-11** Simulation de crédit montant/durée/taux/mensualité.
+- [ ] **Statut : En cours** — **F-12** Demande de crédit avec contrôle d’endettement RM-02.
+- [ ] **Statut : En cours** — **F-13** Validation conseiller → directeur d’agence → analyste risque.
+- [ ] **Statut : En cours** — **F-14** Tableau d’amortissement et contrat PDF.
 - [ ] **Statut : À faire — hors périmètre solo** — **F-15** Cartes, plafonds et statuts active/bloquée/opposition.
 - [ ] **Statut : À faire — hors périmètre solo** — **F-16** Autorisation de paiement simulée.
 - [ ] **Statut : À faire — hors périmètre solo** — **F-17** Alertes plafond et expiration RM-04.
@@ -526,7 +526,7 @@ Pour la variante solo, F-01..F-14 et F-33..F-35 sont dans le périmètre; F-25 e
 ### Règles métier RM-01 à RM-08
 
 - [ ] **Statut : En cours — retry toutes les 2 h pendant 24 h, expiration -> rejet + notification JMS + exécution immédiate du suivant et idempotence validés par `RM01Test`; recette runtime WildFly/Artemis reste à faire** — **RM-01** Virement sans fonds : attente; retry toutes les 2 h pendant 24 h; ensuite rejet, notification et exécution du suivant; Timer EJB/JMS/JTA.
-- [ ] **Statut : À faire** — **RM-02** Endettement >40 % bloqué; directeur peut forcer jusqu’à 45 % avec justification obligatoire; analyste alerté.
+- [ ] **Statut : En cours** — **RM-02** Endettement >40 % bloqué; directeur peut forcer jusqu’à 45 % avec justification obligatoire; analyste alerté.
 - [ ] **Statut : À faire — hors périmètre solo** — **RM-03** Décision selon score SOAP, liste noire et encours maximal; indisponibilité → `EN_ATTENTE_BANQUE_CENTRALE` puis réévaluation.
 - [ ] **Statut : À faire — hors périmètre solo** — **RM-04** Carte au-dessus du plafond hebdomadaire refusée avec proposition temporaire; carte expirée/opposition jamais autorisée.
 - [ ] **Statut : À faire — hors périmètre solo** — **RM-05** Suspicion selon critères fournis; alerte temps réel et email en moins d’une minute; carte bloquée préventivement.
