@@ -5,7 +5,10 @@ import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.ext.ExceptionMapper;
 import jakarta.ws.rs.ext.Provider;
+import ma.ensam.bankcore.core.application.exception.AccessDeniedException;
+import ma.ensam.bankcore.core.application.exception.AuditImmutableException;
 import ma.ensam.bankcore.core.application.exception.BankAccountNotFoundException;
+import ma.ensam.bankcore.core.application.exception.InvalidAdminRequestException;
 import ma.ensam.bankcore.core.application.exception.BeneficiaryNotFoundException;
 import ma.ensam.bankcore.core.application.exception.ClientDocumentNotFoundException;
 import ma.ensam.bankcore.core.application.exception.ClientNotActiveException;
@@ -246,6 +249,30 @@ public final class ApiExceptionMappers {
         @Override
         public Response toResponse(DebtRatioExceededException exception) {
             return error(Response.status(422), "DEBT_RATIO_EXCEEDED", exception.getMessage());
+        }
+    }
+
+    @Provider
+    public static class AuditImmutableMapper implements ExceptionMapper<AuditImmutableException> {
+        @Override
+        public Response toResponse(AuditImmutableException exception) {
+            return error(Response.Status.FORBIDDEN, "AUDIT_IMMUTABLE", exception.getMessage());
+        }
+    }
+
+    @Provider
+    public static class AccessDeniedMapper implements ExceptionMapper<AccessDeniedException> {
+        @Override
+        public Response toResponse(AccessDeniedException exception) {
+            return error(Response.Status.FORBIDDEN, "ACCESS_DENIED", exception.getMessage());
+        }
+    }
+
+    @Provider
+    public static class InvalidAdminRequestMapper implements ExceptionMapper<InvalidAdminRequestException> {
+        @Override
+        public Response toResponse(InvalidAdminRequestException exception) {
+            return error(Response.Status.BAD_REQUEST, "INVALID_ADMIN_REQUEST", exception.getMessage());
         }
     }
 

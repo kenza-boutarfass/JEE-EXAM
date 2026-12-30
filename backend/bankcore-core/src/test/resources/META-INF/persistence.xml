@@ -18,6 +18,12 @@
         <class>ma.ensam.bankcore.core.domain.entity.ScheduledTransfer</class>
         <class>ma.ensam.bankcore.core.domain.entity.CreditApplication</class>
         <class>ma.ensam.bankcore.core.domain.entity.CreditDecision</class>
+        <class>ma.ensam.bankcore.core.domain.entity.Agency</class>
+        <class>ma.ensam.bankcore.core.domain.entity.BankProduct</class>
+        <class>ma.ensam.bankcore.core.domain.entity.BankUser</class>
+        <class>ma.ensam.bankcore.core.domain.entity.ClientPortfolioAssignment</class>
+        <class>ma.ensam.bankcore.core.domain.entity.AdvisorDelegation</class>
+        <class>ma.ensam.bankcore.core.domain.entity.AuditLog</class>
         <properties>
             <property name="jakarta.persistence.jdbc.driver" value="org.h2.Driver"/>
             <property name="jakarta.persistence.jdbc.url"

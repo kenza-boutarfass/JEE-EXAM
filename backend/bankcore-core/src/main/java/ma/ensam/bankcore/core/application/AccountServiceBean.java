@@ -3,6 +3,7 @@ package ma.ensam.bankcore.core.application;
 import jakarta.ejb.Stateless;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
+import ma.ensam.bankcore.core.application.audit.Audited;
 import ma.ensam.bankcore.core.application.exception.BankAccountNotFoundException;
 import ma.ensam.bankcore.core.application.exception.ClientNotActiveException;
 import ma.ensam.bankcore.core.application.exception.ClientNotFoundException;
@@ -38,6 +39,7 @@ public class AccountServiceBean {
         this.entityManager = entityManager;
     }
 
+    @Audited(action = "ACCOUNT_OPEN", entityType = "BANK_ACCOUNT")
     public BankAccountResponseDto openAccount(long clientId, AccountOpeningRequestDto request) {
         if (request == null || request.type() == null || request.currency() == null
                 || request.initialBalance() == null) {
@@ -81,6 +83,7 @@ public class AccountServiceBean {
         return BankAccountResponseDto.from(account);
     }
 
+    @Audited(action = "ACCOUNT_LIST_READ", entityType = "BANK_ACCOUNT")
     public List<BankAccountResponseDto> findByClientId(long clientId) {
         if (entityManager.find(Client.class, clientId) == null) {
             throw new ClientNotFoundException(clientId);
@@ -93,6 +96,7 @@ public class AccountServiceBean {
                 .toList();
     }
 
+    @Audited(action = "ACCOUNT_READ", entityType = "BANK_ACCOUNT")
     public BankAccountResponseDto findByClientIdAndAccountId(long clientId, long accountId) {
         if (entityManager.find(Client.class, clientId) == null) {
             throw new ClientNotFoundException(clientId);
@@ -111,6 +115,7 @@ public class AccountServiceBean {
         return BankAccountResponseDto.from(matches.get(0));
     }
 
+    @Audited(action = "OPERATION_LIST_READ", entityType = "ACCOUNT_OPERATION")
     public AccountOperationsPageDto findOperations(long accountId, int page, int size) {
         if (page < 0 || size < 1 || size > MAX_PAGE_SIZE
                 || page > Integer.MAX_VALUE / size) {
