@@ -1,0 +1,23 @@
+server:
+  port: ${SERVER_PORT:8084}
+
+spring:
+  application:
+    name: card-service
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_HOST:postgres}:${POSTGRES_PORT:5432}/${CARD_DB:bankcore_cards}
+    username: ${POSTGRES_USER:bankcore}
+    password: ${POSTGRES_PASSWORD:change-me-local}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: always
