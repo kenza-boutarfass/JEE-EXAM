@@ -42,10 +42,11 @@ public class ClientResource {
             @QueryParam("cin") @Size(max = 30) String cin,
             @QueryParam("accountNumber") @Size(max = 34) String accountNumber,
             @QueryParam("segment") @Size(max = 40) String segment,
+            @QueryParam("advisor") @Size(max = 80) String advisor,
             @QueryParam("page") @DefaultValue("0") @Min(0) int page,
             @QueryParam("size") @DefaultValue("20") @Min(1) @Max(100) int size
     ) {
-        return clientService.search(name, cin, accountNumber, segment, page, size);
+        return clientService.search(name, cin, accountNumber, segment, advisor, page, size);
     }
 
     @POST

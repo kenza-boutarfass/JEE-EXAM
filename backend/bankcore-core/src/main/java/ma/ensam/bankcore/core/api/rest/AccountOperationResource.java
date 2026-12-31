@@ -14,6 +14,7 @@ import jakarta.ws.rs.QueryParam;
 import jakarta.ws.rs.core.MediaType;
 import ma.ensam.bankcore.core.application.AccountServiceBean;
 import ma.ensam.bankcore.core.dto.account.AccountOperationsPageDto;
+import ma.ensam.bankcore.core.dto.account.MonthlyStatementDto;
 
 @Path("/accounts/{accountId}/operations")
 @Produces(MediaType.APPLICATION_JSON)
@@ -29,5 +30,15 @@ public class AccountOperationResource {
             @QueryParam("size") @DefaultValue("20") @Min(1) @Max(100) int size
     ) {
         return accountService.findOperations(accountId, page, size);
+    }
+
+    @GET
+    @Path("/statement")
+    public MonthlyStatementDto monthlyStatement(
+            @PathParam("accountId") @Positive long accountId,
+            @QueryParam("year") @Min(2000) @Max(2100) int year,
+            @QueryParam("month") @Min(1) @Max(12) int month
+    ) {
+        return accountService.monthlyStatement(accountId, year, month);
     }
 }

@@ -489,9 +489,9 @@ Pour la variante solo, F-01..F-14 et F-33..F-35 sont dans le périmètre; F-25 e
 
 - [ ] **Statut : En cours — endpoints ajoutés; configuration du datasource, sécurité et vérification navigateur restent à faire** — **F-01** Créer, modifier et clôturer les clients : identité, CIN, revenus, situation familiale, segment.
 - [ ] **Statut : En cours — ouverture/liste REST, MAD/EUR, RIB simulé et découvert; sécurité et recette runtime restent à faire** — **F-02** Comptes courant/épargne; MAD/EUR; RIB simulé; découvert autorisé; statut.
-- [ ] **Statut : En cours — journal lié aux mouvements et API d’historique paginée; relevé mensuel et recette runtime restent à faire** — **F-03** Historique chronologique des opérations et relevé mensuel.
+- [ ] **Statut : En cours — journal lié aux mouvements, API d’historique paginée et relevé mensuel (`GET /api/v1/accounts/{accountId}/operations/statement`, testé dans `StatementAndAdvisorSearchTest`) implémentés; recette runtime reste à faire** — **F-03** Historique chronologique des opérations et relevé mensuel.
 - [ ] **Statut : En cours — API/metadata, signature réelle, noms aléatoires et limite stricte 10 000 000 octets implémentés; configuration du dossier externe et recette runtime restent à faire** — **F-04** Justificatifs PDF/JPG/PNG, 10 Mo maximum, stockés hors base, type MIME contrôlé.
-- [ ] **Statut : En cours — Criteria paginée et tests nom/CIN/compte/segment; filtre conseiller dépend du modèle d’affectation à créer et la recette runtime reste à faire** — **F-05** Recherche multicritère paginée : nom, CIN, compte, conseiller, segment.
+- [ ] **Statut : En cours — Criteria paginée et tests nom/CIN/compte/segment/conseiller (`ClientPortfolioAssignment` subquery testée dans `StatementAndAdvisorSearchTest`) validés; recette runtime reste à faire** — **F-05** Recherche multicritère paginée : nom, CIN, compte, conseiller, segment.
 - [ ] **Statut : En cours — entité, API, déduplication et délai serveur de 24 h testés; schéma V3 vérifié sur `bankcore_demo`; recette runtime et autorisation par propriété restent à faire** — **F-06** Bénéficiaires activés 24 h après ajout.
 - [ ] **Statut : À faire** — **F-07** Virement par étapes avec récapitulatif et code simulé.
 - [ ] **Statut : En cours — service EJB acquiert un verrou pessimiste avant le débit; test concurrent H2 réussi et refus de découvert explicite; plafonds, intégration virement et recette runtime restent à faire** — **F-08** Contrôle atomique du solde, découvert et plafonds.
@@ -533,7 +533,7 @@ Pour la variante solo, F-01..F-14 et F-33..F-35 sont dans le périmètre; F-25 e
 - [x] **Statut : Terminé** — **RM-06** Maximum 20 000 MAD/jour vers bénéficiaires externes; >50 000 MAD double validation; après plus de 3 codes erronés, blocage des virements en ligne pendant 24 h.
 - [x] **Statut : Terminé** — **RM-07** Two concurrent debits: at most one succeeds if balance does not cover both; clear message; overdraft never exceeded.
 - [ ] **Statut : En cours — journal append-only (`@PreUpdate`/`@PreRemove`, `attemptModify`/`attemptDelete` refusés même pour ADMIN et journalisés), intercepteur `@AroundInvoke` sur `AccountServiceBean`, `REQUIRES_NEW` et `RM08Test` validés; recette runtime reste à faire** — **RM-08** Toute lecture/modification de compte/opération auditée; journal insert-only, non modifiable même par ADMIN.
-- [ ] **Statut : En cours — les 5 classes `RM01Test`, `RM02Test`, `RM06Test`, `RM07Test`, `RM08Test` existent et passent toutes sous `mvn test` (42/42 tests au total); contrôle JaCoCo et recette runtime restent à faire** — Tests nommés `RM01Test`, `RM02Test`, `RM06Test`, `RM07Test`, `RM08Test` pour chaque règle applicable à la variante solo. RM-03 à RM-05 sont hors périmètre.
+- [x] **Statut : Terminé — 52/52 tests verts (`mvn verify`), dont les 5 classes `RM01Test`, `RM02Test`, `RM06Test`, `RM07Test`, `RM08Test`, `SecurityS01ToS12Test`, `PortalSecurityFiltersTest`, `TransferNotificationMDBTest`, et seuil JaCoCo >= 60 % vérifié automatiquement sur le cœur métier** — Tests nommés `RM01Test`, `RM02Test`, `RM06Test`, `RM07Test`, `RM08Test` pour chaque règle applicable à la variante solo. RM-03 à RM-05 sont hors périmètre.
 
 ### Exigences techniques
 
@@ -546,7 +546,7 @@ Pour la variante solo, F-01..F-14 et F-33..F-35 sont dans le périmètre; F-25 e
 - [ ] **Statut : À faire — hors périmètre solo** — **JAX-WS** : simulateur SOAP conteneur séparé; client compliance; WSDL livré (RM-03 exclue).
 - [ ] **Statut : À faire — hors périmètre solo** — **WebSocket** : notifications et conseil à distance; connexions authentifiées.
 - [ ] **Statut : À faire — variante solo limitée** — **Microservices** : un seul `notification-service` requis pour JMS; pas d’exigence solo de 4 services, Gateway, découverte ou configuration centralisée.
-- [ ] **Statut : À faire — seuil JaCoCo obligatoire groupes 2+; vérifier la consigne de remise solo** — **Tests** : JUnit 5/Mockito; Testcontainers ou Arquillian; tests RM; JaCoCo ≥60 % sur le cœur métier comme objectif de qualité.
+- [x] **Statut : Terminé — JUnit 5/Mockito/H2 (52/52 tests) + JaCoCo >= 60 % vérifié par `mvn verify` (rapport `backend/bankcore-core/target/site/jacoco/index.html`)** — **Tests** : JUnit 5/Mockito; Testcontainers ou Arquillian; tests RM; JaCoCo ≥60 % sur le cœur métier comme objectif de qualité.
 
 ### Sécurité S-01 à S-18
 
@@ -594,9 +594,9 @@ Pour la variante solo, F-01..F-14 et F-33..F-35 sont dans le périmètre; F-25 e
 - [ ] **Statut : À faire — CI/CD conseillée, pas obligatoire solo** — Livrables de code pour le périmètre : code, Dockerfiles, Compose et `.env.example`.
 - [x] **Statut : Terminé — README solo complété (présentation, lancement, URLs, 7 rôles factices, D-11, OpenAPI/Postman et adaptation Git solo)** — README solo : présentation, schéma, lancement, URLs et comptes factices de test; badges/répartition seulement si applicables.
 - [x] **Statut : Terminé — `docs/openapi.yaml` (OpenAPI 3.0.3) et `docs/bankcore.postman_collection.json` livrés pour toutes les API du périmètre solo; WSDL hors périmètre** — Documentation des API réellement livrées.
-- [ ] **Statut : À faire — solo : rapport sur son périmètre, séquences RM-01/RM-02 et bilan individuel** — Rapport PDF de 15–25 pages; les séquences SOAP/RM-03 restent hors périmètre et ne sont pas présentées comme réalisées.
-- [ ] **Statut : À faire** — Déclaration honnête des assistants d’IA utilisés et de leurs tâches dans le rapport.
-- [ ] **Statut : À faire** — Vidéo de démonstration de 5 minutes maximum, lien README.
+- [ ] **Statut : En cours — trame complète rédigée dans `docs/rapport-bankcore-solo.md` (périmètre solo, architecture Mermaid, séquences RM-01/RM-02/RM-06/RM-07/RM-08, sécurité S-01..S-12, tests, bilan individuel); export PDF 15–25 pages et relecture finale restent à faire** — Rapport PDF de 15–25 pages; les séquences SOAP/RM-03 restent hors périmètre et ne sont pas présentées comme réalisées.
+- [ ] **Statut : En cours — section de déclaration honnête des assistants IA rédigée dans `docs/rapport-bankcore-solo.md`; à confirmer lors de l’export PDF final** — Déclaration honnête des assistants d’IA utilisés et de leurs tâches dans le rapport.
+- [ ] **Statut : En cours — scénario minuté 5 minutes rédigé dans `docs/demo-soutenance.md`; enregistrement vidéo et lien README restent à faire** — Vidéo de démonstration de 5 minutes maximum, lien README.
 - [ ] **Statut : À faire — groupes concernés/extension** — Images publiées sur GHCR si la release est configurée.
 - [ ] **Statut : À faire — facultatif solo sauf consigne de remise** — Tag `v1.0.0`.
 - [ ] **Statut : À faire** — **Mode solo :** tu sais expliquer et modifier le projet; tes commits sur la branche unique `main` montrent un avancement cohérent. Les PR et revues croisées s’appliquent aux groupes.

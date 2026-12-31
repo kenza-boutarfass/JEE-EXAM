@@ -13,6 +13,7 @@ import ma.ensam.bankcore.core.domain.entity.BankAccount;
 import ma.ensam.bankcore.core.domain.entity.Client;
 import ma.ensam.bankcore.core.domain.entity.ClientStatus;
 import ma.ensam.bankcore.core.domain.entity.CurrentAccount;
+import ma.ensam.bankcore.core.domain.entity.OperationDirection;
 import ma.ensam.bankcore.core.domain.entity.SavingsAccount;
 import ma.ensam.bankcore.core.domain.value.Money;
 import ma.ensam.bankcore.core.dto.account.AccountOpeningRequestDto;
@@ -20,8 +21,12 @@ import ma.ensam.bankcore.core.dto.account.AccountOperationResponseDto;
 import ma.ensam.bankcore.core.dto.account.AccountOperationsPageDto;
 import ma.ensam.bankcore.core.dto.account.BankAccountResponseDto;
 import ma.ensam.bankcore.core.dto.account.BankAccountType;
+import ma.ensam.bankcore.core.dto.account.MonthlyStatementDto;
 
 import java.math.BigDecimal;
+import java.time.Instant;
+import java.time.YearMonth;
+import java.time.ZoneOffset;
 import java.util.List;
 import java.util.UUID;
 
@@ -143,5 +148,59 @@ public class AccountServiceBean {
                 .map(AccountOperationResponseDto::from)
                 .toList();
         return new AccountOperationsPageDto(items, page, size, totalElements);
+    }
+
+    @Audited(action = "MONTHLY_STATEMENT_READ", entityType = "ACCOUNT_OPERATION")
+    public MonthlyStatementDto monthlyStatement(long accountId, int year, int month) {
+        if (year < 2000 || year > 2100 || month < 1 || month > 12) {
+            throw new InvalidAccountRequestException("Year must be between 2000 and 2100 and month between 1 and 12");
+        }
+        BankAccount account = entityManager.find(BankAccount.class, accountId);
+        if (account == null) {
+            throw new BankAccountNotFoundException(accountId);
+        }
+
+        YearMonth ym = YearMonth.of(year, month);
+        Instant start = ym.atDay(1).atStartOfDay(ZoneOffset.UTC).toInstant();
+        Instant end = ym.plusMonths(1).atDay(1).atStartOfDay(ZoneOffset.UTC).toInstant();
+
+        List<AccountOperation> ops = entityManager.createQuery(
+                        "SELECT o FROM AccountOperation o "
+                                + "WHERE o.account.id = :accountId "
+                                + "AND o.occurredAt >= :start AND o.occurredAt < :end "
+                                + "ORDER BY o.occurredAt ASC, o.id ASC",
+                        AccountOperation.class
+                )
+                .setParameter("accountId", accountId)
+                .setParameter("start", start)
+                .setParameter("end", end)
+                .getResultList();
+
+        BigDecimal totalDebits = BigDecimal.ZERO.setScale(2);
+        BigDecimal totalCredits = BigDecimal.ZERO.setScale(2);
+        for (AccountOperation op : ops) {
+            if (op.getDirection() == OperationDirection.DEBIT) {
+                totalDebits = totalDebits.add(op.getAmount().getAmount());
+            } else {
+                totalCredits = totalCredits.add(op.getAmount().getAmount());
+            }
+        }
+        BigDecimal netChange = totalCredits.subtract(totalDebits);
+        List<AccountOperationResponseDto> dtos = ops.stream().map(AccountOperationResponseDto::from).toList();
+
+        return new MonthlyStatementDto(
+                account.getId(),
+                account.getAccountNumber(),
+                account.getRib(),
+                account.getBalance().getCurrency(),
+                year,
+                month,
+                totalDebits,
+                totalCredits,
+                netChange,
+                account.getBalance().getAmount(),
+                dtos.size(),
+                dtos
+        );
     }
 }
