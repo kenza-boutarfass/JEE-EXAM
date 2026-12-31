@@ -338,7 +338,7 @@ Les étapes et le contenu du planning ci-dessous sont conservés intégralement 
 - **Prompt Copilot :**
   > Prompt de référence pour les groupes dont le Gateway est exigé; ne l’exécute pas pour la variante solo. Pour le solo, ne crée pas de Gateway, discovery ou config-server. Travaille seulement les validations Keycloak/Jakarta Security prévues à l’étape 19.
 
-#### Étape 15 — F-15 à F-18 et RM-04 : cartes simulées | **Statut : À faire — hors périmètre solo**
+#### Étape 15 — F-15 à F-18 et RM-04 : cartes simulées | **Statut : Terminé — microservice `backend/card-service` (Spring Boot 3.3.6, base dédiée `bankcore_cards`, Dockerfile + Compose `:8084`) et `RM04Test` (3/3) validés**
 
 - **Référence groupes concernés uniquement :** `card-service` avec base propre; cartes, plafonds, statut (active, bloquée, opposition), autorisation simulée, historique; plafond hebdomadaire, carte expirée/opposition toujours refusée, proposition d’augmentation temporaire; alertes d’expiration/plafond. Ne pas réaliser cette étape pour la variante solo retenue.
 - **Commit proposé :** `feat(F-15-F-18): créer le service cartes simulées et RM-04 (#<issue>)`
@@ -501,10 +501,10 @@ Pour la variante solo, F-01..F-14 et F-33..F-35 sont dans le périmètre; F-25 e
 - [x] **Statut : Terminé — migration V6 sur `bankcore_demo`, `RM02Test` et soumissions live 43 % (`BLOCKED_DEBT_RATIO`) / >45 % (`REJECTED`) validés** — **F-12** Demande de crédit avec contrôle d’endettement RM-02.
 - [x] **Statut : Terminé — circuit strict `ADVISOR -> BRANCH_DIRECTOR -> RISK_ANALYST` sans auto-validation vérifié par `RM02Test` et en live** — **F-13** Validation conseiller → directeur d’agence → analyste risque.
 - [x] **Statut : Terminé — tableau d’amortissement et contrat PDF 1.4 vérifiés par `RM02Test` et en live (`GET .../contract.pdf` -> `200 OK`, `%PDF-1.4` 2199 octets)** — **F-14** Tableau d’amortissement et contrat PDF.
-- [ ] **Statut : À faire — hors périmètre solo** — **F-15** Cartes, plafonds et statuts active/bloquée/opposition.
-- [ ] **Statut : À faire — hors périmètre solo** — **F-16** Autorisation de paiement simulée.
-- [ ] **Statut : À faire — hors périmètre solo** — **F-17** Alertes plafond et expiration RM-04.
-- [ ] **Statut : À faire — hors périmètre solo** — **F-18** Historique des transactions par carte.
+- [x] **Statut : Terminé — microservice `backend/card-service` (Spring Boot 3.3.6, base dédiée `bankcore_cards`, API `/api/v1/cards`, plafonds hebdomadaires et statuts `ACTIVE`/`BLOCKED`/`OPPOSITION`) validé par `RM04Test`** — **F-15** Cartes, plafonds et statuts active/bloquée/opposition.
+- [x] **Statut : Terminé — endpoint `POST /api/v1/cards/{cardId}/authorize` simulé et validé par `RM04Test`** — **F-16** Autorisation de paiement simulée.
+- [x] **Statut : Terminé — refus au-dessus du plafond hebdomadaire avec proposition temporaire, refus carte expirée/opposition et alertes expiration/plafond validés par `RM04Test` (3/3)** — **F-17** Alertes plafond et expiration RM-04.
+- [x] **Statut : Terminé — `GET /api/v1/cards/{cardId}/transactions`, Dockerfile multi-stage et service Compose `:8084` validés** — **F-18** Historique des transactions par carte.
 - [ ] **Statut : À faire — hors périmètre solo** — **F-19** Réception asynchrone des opérations à analyser pour la fraude.
 - [ ] **Statut : À faire — hors périmètre solo** — **F-20** Cycle de vie complet des alertes de fraude.
 - [ ] **Statut : À faire — hors périmètre solo** — **F-21** Scoring et signalement suspect RM-05.
@@ -528,7 +528,7 @@ Pour la variante solo, F-01..F-14 et F-33..F-35 sont dans le périmètre; F-25 e
 - [x] **Statut : Terminé — retry 2 h / 24 h, expiration -> rejet + notification JMS + exécution du suivant et idempotence validés par `RM01Test` (4/4), queue `TransferQueue` sur WildFly `standalone-full.xml` et `POST /api/v1/transfers/scheduled` live** — **RM-01** Virement sans fonds : attente; retry toutes les 2 h pendant 24 h; ensuite rejet, notification et exécution du suivant; Timer EJB/JMS/JTA.
 - [x] **Statut : Terminé — seuils 40 %/45 %, dérogation justifiée, refus >45 %, alerte JMS analyste et contrat PDF validés par `RM02Test` (4/4) et en live sur `bankcore-core:8082`** — **RM-02** Endettement >40 % bloqué; directeur peut forcer jusqu’à 45 % avec justification obligatoire; analyste alerté.
 - [ ] **Statut : À faire — hors périmètre solo** — **RM-03** Décision selon score SOAP, liste noire et encours maximal; indisponibilité → `EN_ATTENTE_BANQUE_CENTRALE` puis réévaluation.
-- [ ] **Statut : À faire — hors périmètre solo** — **RM-04** Carte au-dessus du plafond hebdomadaire refusée avec proposition temporaire; carte expirée/opposition jamais autorisée.
+- [x] **Statut : Terminé — `RM04Test` (3/3) valide refus > plafond hebdomadaire + proposition temporaire + acceptation, et refus systématique carte expirée / en opposition** — **RM-04** Carte au-dessus du plafond hebdomadaire refusée avec proposition temporaire; carte expirée/opposition jamais autorisée.
 - [ ] **Statut : À faire — hors périmètre solo** — **RM-05** Suspicion selon critères fournis; alerte temps réel et email en moins d’une minute; carte bloquée préventivement.
 - [x] **Statut : Terminé** — **RM-06** Maximum 20 000 MAD/jour vers bénéficiaires externes; >50 000 MAD double validation; après plus de 3 codes erronés, blocage des virements en ligne pendant 24 h.
 - [x] **Statut : Terminé** — **RM-07** Two concurrent debits: at most one succeeds if balance does not cover both; clear message; overdraft never exceeded.
@@ -660,10 +660,10 @@ Tous les éléments du cahier des charges (`Projet 4 : BankCore`, 15 pages) non 
 - [x] **Statut : Terminé — secret en dur retiré de `scripts/configure-keycloak-realm.ps1`, variable `BANKCORE_CORE_CLIENT_SECRET` ajoutée à `.env.example`** — **Secrets `S-16` (p. 11)** : supprimer tout secret en dur dans `scripts/configure-keycloak-realm.ps1` et lire `BANKCORE_CORE_CLIENT_SECRET` depuis `.env` / `.env.example`.
 
 ### Lot 2 — Module 5.4 Cartes (`card-service`) + `RM-04`
-- [ ] **Statut : À faire** — **F-15** : microservice `backend/card-service` (base dédiée), gestion des cartes, plafonds hebdomadaires et statuts (`ACTIVE`, `BLOCKED`, `OPPOSITION`).
-- [ ] **Statut : À faire** — **F-16** : autorisation de paiement par carte simulée.
-- [ ] **Statut : À faire** — **F-17 & RM-04** : refus au-dessus du plafond hebdomadaire avec proposition d’augmentation temporaire ; carte expirée ou en opposition jamais autorisée ; alertes plafond/expiration JMS + **`RM04Test`**.
-- [ ] **Statut : À faire** — **F-18** : historique des transactions par carte + Dockerfile multi-stage + service Compose.
+- [x] **Statut : Terminé — `backend/card-service` (Spring Boot 3.3.6, base dédiée `bankcore_cards`, `/api/v1/cards`, plafonds hebdomadaires et statuts `ACTIVE`/`BLOCKED`/`OPPOSITION`)** — **F-15** : microservice `backend/card-service` (base dédiée), gestion des cartes, plafonds hebdomadaires et statuts (`ACTIVE`, `BLOCKED`, `OPPOSITION`).
+- [x] **Statut : Terminé — `POST /api/v1/cards/{cardId}/authorize` simulé et testé** — **F-16** : autorisation de paiement par carte simulée.
+- [x] **Statut : Terminé — `RM04Test` (3/3) vérifie refus > plafond + proposition temporaire + acceptation, carte expirée/opposition jamais autorisée et alertes expiration/plafond** — **F-17 & RM-04** : refus au-dessus du plafond hebdomadaire avec proposition d’augmentation temporaire ; carte expirée ou en opposition jamais autorisée ; alertes plafond/expiration + **`RM04Test`**.
+- [x] **Statut : Terminé — `GET /api/v1/cards/{cardId}/transactions`, Dockerfile multi-stage non-root et service `card-service` (`:8084`) dans `docker-compose.apps.yml`** — **F-18** : historique des transactions par carte + Dockerfile multi-stage + service Compose.
 
 ### Lot 3 — Module 5.5 Anti-fraude (`fraud-service`) + `RM-05`
 - [ ] **Statut : À faire** — **F-19** : microservice `backend/fraud-service` (base dédiée), réception asynchrone JMS de chaque opération à analyser (`operations.analyse`).
