@@ -1,4 +1,4 @@
-﻿<#
+<#
   Configure le realm Keycloak 'bankcore' en live via l'API Admin REST (sans recréer le conteneur) :
   - S-05 : brute-force protection (5 échecs) + politique mot de passe >= 12 car. complexes
   - S-06 : les 7 rôles métier + BANKCORE_API_USER + SERVICE_NOTIFICATION

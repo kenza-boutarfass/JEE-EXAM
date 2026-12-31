@@ -103,6 +103,7 @@
                             <goal>war</goal>
                         </goals>
                         <configuration>
+                            <primaryArtifact>false</primaryArtifact>
                             <attachClasses>false</attachClasses>
                             <failOnMissingWebXml>false</failOnMissingWebXml>
                         </configuration>
