@@ -13,6 +13,10 @@ services:
       POSTGRES_USER: ${POSTGRES_USER:-bankcore}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me-local}
       BANKCORE_DOCUMENT_STORAGE: /opt/jboss/bankcore-documents
+      BANKCORE_OIDC_ENABLED: "true"
+      BANKCORE_OIDC_JWKS_URL: http://keycloak:8080/realms/bankcore/protocol/openid-connect/certs
+      BANKCORE_OIDC_ISSUERS: http://localhost:8081/realms/bankcore,http://keycloak:8080/realms/bankcore
+      BANKCORE_OIDC_AUDIENCE: account
     ports:
       - "127.0.0.1:8082:8080"
     volumes:
@@ -52,6 +56,10 @@ services:
       context: .
       dockerfile: frontend/portal-web/Dockerfile
     image: bankcore-portal-web:0.1.0-SNAPSHOT
+    environment:
+      BANKCORE_CORE_API_URL: http://bankcore-core:8080/api/v1
+      BANKCORE_KEYCLOAK_TOKEN_URL: http://keycloak:8080/realms/bankcore/protocol/openid-connect/token
+      BANKCORE_KEYCLOAK_CLIENT_ID: portal-web
     ports:
       - "127.0.0.1:8083:8080"
     networks:

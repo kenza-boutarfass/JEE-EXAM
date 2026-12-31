@@ -26,7 +26,7 @@ import java.util.List;
  */
 @Path("/audit")
 @Produces(MediaType.APPLICATION_JSON)
-@RolesAllowed({"ADMIN", "ANALYSTE_RISQUE", "DIRECTEUR_AGENCE", "BANKCORE_API_USER"})
+@RolesAllowed({"ADMIN", "ANALYSTE_RISQUE", "DIRECTEUR_AGENCE"})
 public class AuditResource {
 
     @EJB
@@ -69,7 +69,7 @@ public class AuditResource {
 
     @PUT
     @Path("/{id}")
-    @RolesAllowed({"ADMIN", "BANKCORE_API_USER"})
+    @RolesAllowed("ADMIN")
     public Response attemptUpdate(
             @PathParam("id") @Positive long id,
             @Context HttpServletRequest http
@@ -80,7 +80,7 @@ public class AuditResource {
 
     @DELETE
     @Path("/{id}")
-    @RolesAllowed({"ADMIN", "BANKCORE_API_USER"})
+    @RolesAllowed("ADMIN")
     public Response attemptDelete(
             @PathParam("id") @Positive long id,
             @Context HttpServletRequest http

@@ -31,7 +31,7 @@ import java.util.List;
 @Path("/admin")
 @Consumes(MediaType.APPLICATION_JSON)
 @Produces(MediaType.APPLICATION_JSON)
-@RolesAllowed({"ADMIN", "DIRECTEUR_AGENCE", "BANKCORE_API_USER"})
+@RolesAllowed({"ADMIN", "DIRECTEUR_AGENCE"})
 public class AdminResource {
 
     @EJB
@@ -62,7 +62,7 @@ public class AdminResource {
 
     @POST
     @Path("/agencies")
-    @RolesAllowed({"ADMIN", "BANKCORE_API_USER"})
+    @RolesAllowed("ADMIN")
     public Response createAgency(@NotNull @Valid AgencyCreateRequest req, @Context HttpServletRequest http) {
         Agency created = adminService.createAgency(req.code(), req.name(), req.city(), actor(http), ip(http));
         return Response.status(Response.Status.CREATED).entity(created).build();
@@ -76,7 +76,7 @@ public class AdminResource {
 
     @POST
     @Path("/products")
-    @RolesAllowed({"ADMIN", "BANKCORE_API_USER"})
+    @RolesAllowed("ADMIN")
     public Response createProduct(@NotNull @Valid ProductCreateRequest req, @Context HttpServletRequest http) {
         BankProduct created = adminService.createProduct(
                 req.code(), req.name(), req.productType(), req.baseRatePercent(), actor(http), ip(http)
@@ -92,7 +92,7 @@ public class AdminResource {
 
     @POST
     @Path("/users")
-    @RolesAllowed({"ADMIN", "BANKCORE_API_USER"})
+    @RolesAllowed("ADMIN")
     public Response createUser(@NotNull @Valid UserCreateRequest req, @Context HttpServletRequest http) {
         BankUser created = adminService.createUser(
                 req.username(), req.fullName(), req.email(), req.role(), req.agencyId(), actor(http), ip(http)
@@ -102,14 +102,14 @@ public class AdminResource {
 
     @GET
     @Path("/users")
-    @RolesAllowed({"ADMIN", "BANKCORE_API_USER"})
+    @RolesAllowed("ADMIN")
     public List<BankUser> listUsers() {
         return adminService.listUsers();
     }
 
     @POST
     @Path("/clients/{clientId}/advisor")
-    @RolesAllowed({"ADMIN", "DIRECTEUR_AGENCE", "BANKCORE_API_USER"})
+    @RolesAllowed({"ADMIN", "DIRECTEUR_AGENCE"})
     public Response assignAdvisor(
             @PathParam("clientId") @Positive long clientId,
             @NotNull @Valid PortfolioAssignRequest req,
@@ -121,7 +121,7 @@ public class AdminResource {
 
     @POST
     @Path("/delegations")
-    @RolesAllowed({"ADMIN", "DIRECTEUR_AGENCE", "CONSEILLER", "BANKCORE_API_USER"})
+    @RolesAllowed({"ADMIN", "DIRECTEUR_AGENCE", "CONSEILLER"})
     public Response createDelegation(
             @NotNull @Valid DelegationCreateDto request,
             @Context HttpServletRequest http
@@ -134,7 +134,7 @@ public class AdminResource {
 
     @DELETE
     @Path("/delegations/{id}")
-    @RolesAllowed({"ADMIN", "DIRECTEUR_AGENCE", "BANKCORE_API_USER"})
+    @RolesAllowed({"ADMIN", "DIRECTEUR_AGENCE"})
     public DelegationCreateDto.Response revokeDelegation(
             @PathParam("id") @Positive long id,
             @Context HttpServletRequest http

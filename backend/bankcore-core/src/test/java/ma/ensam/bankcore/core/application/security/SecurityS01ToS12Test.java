@@ -5,9 +5,17 @@ import jakarta.ws.rs.container.ContainerResponseContext;
 import jakarta.ws.rs.core.MultivaluedHashMap;
 import jakarta.ws.rs.core.MultivaluedMap;
 import ma.ensam.bankcore.core.api.rest.security.ApiSecurityHeadersFilter;
+import ma.ensam.bankcore.core.application.AsyncNotificationServiceBean;
+import ma.ensam.bankcore.core.dto.messaging.TransferEventDto;
 import org.junit.jupiter.api.Test;
 
+import java.math.BigDecimal;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
 import java.security.KeyPair;
 import java.security.KeyPairGenerator;
 import java.security.Signature;
@@ -120,6 +128,31 @@ class SecurityS01ToS12Test {
         assertEquals("nosniff", headers.getFirst("X-Content-Type-Options"));
         assertEquals("DENY", headers.getFirst("X-Frame-Options"));
         assertEquals("max-age=31536000; includeSubDomains", headers.getFirst("Strict-Transport-Security"));
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void serviceTokenClientFetchesClientCredentialsTokenAndAsyncDispatchPublishes() throws Exception {
+        HttpClient httpClient = mock(HttpClient.class);
+        HttpResponse<String> httpResponse = mock(HttpResponse.class);
+        when(httpResponse.statusCode()).thenReturn(200);
+        when(httpResponse.body()).thenReturn("{\"access_token\":\"svc-jwt-token\",\"token_type\":\"Bearer\"}");
+        when(httpClient.send(org.mockito.ArgumentMatchers.any(HttpRequest.class),
+                org.mockito.ArgumentMatchers.any(HttpResponse.BodyHandler.class))).thenReturn(httpResponse);
+
+        ServiceTokenClient client = new ServiceTokenClient(
+                "http://keycloak:8080/realms/bankcore/protocol/openid-connect/token",
+                "bankcore-core",
+                "secret",
+                httpClient
+        );
+        assertEquals("svc-jwt-token", client.fetchAccessToken());
+
+        List<TransferEventDto> captured = new ArrayList<>();
+        AsyncNotificationServiceBean asyncBean = new AsyncNotificationServiceBean(captured::add);
+        TransferEventDto evt = new TransferEventDto("1", "10", "20", new BigDecimal("100.00"), "EXECUTED");
+        assertTrue(asyncBean.dispatchAsync(evt).get());
+        assertEquals(1, captured.size());
     }
 
     private static KeyPair generateRsaKeyPair() throws Exception {
