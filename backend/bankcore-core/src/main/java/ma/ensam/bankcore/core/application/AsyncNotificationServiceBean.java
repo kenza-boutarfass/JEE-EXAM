@@ -25,7 +25,7 @@ public class AsyncNotificationServiceBean {
     public AsyncNotificationServiceBean() {
     }
 
-    AsyncNotificationServiceBean(TransferEventPublisher eventPublisher) {
+    public AsyncNotificationServiceBean(TransferEventPublisher eventPublisher) {
         this.eventPublisher = Objects.requireNonNull(eventPublisher, "eventPublisher is required");
     }
 
