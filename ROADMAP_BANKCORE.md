@@ -645,3 +645,53 @@ Répète ces scénarios en local, avec des données synthétiques et un jeu de c
 12. Montrer CI, tests RM, couverture réellement obtenue, docs API et limites connues. — **Statut : À faire**
 
 **À garder en tête :** fais d’abord fonctionner proprement et de façon démontrable le périmètre obligatoire de ton groupe. Un petit système compris, testé, sécurisé et reproductible vaut mieux qu’une architecture énorme générée automatiquement que personne ne sait expliquer.
+
+---
+
+## 10. Plan d’implémentation intégrale du cahier des charges (éléments restants du PDF)
+
+Tous les éléments du cahier des charges (`Projet 4 : BankCore`, 15 pages) non encore implémentés sont listés ci-dessous par lots ordonnés pour une réalisation complète jusqu’au niveau maximal.
+
+### Lot 1 — Conformité exacte du cœur existant (5 écarts PDF)
+- [ ] **Statut : À faire** — **Rôle `ADMIN` (p. 4)** : interdire explicitement à `ADMIN` la lecture des opérations d’un client (`403` + test dans `RM08Test`).
+- [ ] **Statut : À faire** — **Rôle `CAISSIER` (p. 4)** : ajouter les endpoints dédiés de dépôt et retrait en agence (`POST /api/v1/accounts/{id}/deposit` et `/withdraw`) avec `@RolesAllowed("CAISSIER")`.
+- [ ] **Statut : À faire** — **JPA `N-N` (p. 9)** : ajouter une relation `@ManyToMany` (ex. `Agency` ↔ `BankProduct` via table de jointure `agency_products` en migration `V8`) et son test de persistance.
+- [ ] **Statut : À faire** — **JMS `Topic` (p. 9)** : ajouter un `Topic` JMS (`BusinessEventsTopic`) en plus de la `Queue` (`TransferQueue`) avec publication d’événements métier et consommateur.
+- [ ] **Statut : À faire** — **Secrets `S-16` (p. 11)** : supprimer tout secret en dur dans `scripts/configure-keycloak-realm.ps1` et lire `BANKCORE_CORE_CLIENT_SECRET` depuis `.env` / `.env.example`.
+
+### Lot 2 — Module 5.4 Cartes (`card-service`) + `RM-04`
+- [ ] **Statut : À faire** — **F-15** : microservice `backend/card-service` (base dédiée), gestion des cartes, plafonds hebdomadaires et statuts (`ACTIVE`, `BLOCKED`, `OPPOSITION`).
+- [ ] **Statut : À faire** — **F-16** : autorisation de paiement par carte simulée.
+- [ ] **Statut : À faire** — **F-17 & RM-04** : refus au-dessus du plafond hebdomadaire avec proposition d’augmentation temporaire ; carte expirée ou en opposition jamais autorisée ; alertes plafond/expiration JMS + **`RM04Test`**.
+- [ ] **Statut : À faire** — **F-18** : historique des transactions par carte + Dockerfile multi-stage + service Compose.
+
+### Lot 3 — Module 5.5 Anti-fraude (`fraud-service`) + `RM-05`
+- [ ] **Statut : À faire** — **F-19** : microservice `backend/fraud-service` (base dédiée), réception asynchrone JMS de chaque opération à analyser (`operations.analyse`).
+- [ ] **Statut : À faire** — **F-20** : cycle de vie complet des alertes (`DETECTEE → EN_ANALYSE → CONFIRMEE / REJETEE → CLOTUREE`).
+- [ ] **Statut : À faire** — **F-21 & RM-05** : détection suspecte (`> 10x` moyenne client ou `3` pays en `1 h`), notification temps réel + email < 1 min, blocage préventif de la carte + **`RM05Test`** + Dockerfile + Compose.
+
+### Lot 4 — Module 5.6 Conformité & Scoring (`compliance-service` + SOAP Banque centrale) + `RM-03`
+- [ ] **Statut : À faire** — **JAX-WS / SOAP (p. 9)** : simulateur SOAP `central-bank-soap` (conteneur séparé, WSDL livré) exposant scoring crédit & liste noire.
+- [ ] **Statut : À faire** — **F-22** : vérification KYC à l’ouverture de compte dans `backend/compliance-service` (base dédiée).
+- [ ] **Statut : À faire** — **F-23 & RM-03** : client JAX-WS avec circuit breaker et ordonnanceur ; indisponibilité → statut `EN_ATTENTE_BANQUE_CENTRALE` puis réévaluation automatique + **`RM03Test`**.
+- [ ] **Statut : À faire** — **F-24** : états réglementaires PDF et suivi des dossiers non conformes.
+
+### Lot 5 — Notifications complètes (5.7), Conseil à distance WebSocket (5.8) & Tableau de bord (5.9)
+- [ ] **Statut : À faire** — **F-26** : envoi email réel vers **MailHog** (Docker), SMS simulé et notification temps réel WebSocket.
+- [ ] **Statut : À faire** — **F-27** : historique des notifications par utilisateur (lu / non lu) persisté dans **MongoDB** (base dédiée `notification-service`).
+- [ ] **Statut : À faire** — **F-28** : file d’attente virtuelle pour joindre son conseiller (position et temps d’attente estimé).
+- [ ] **Statut : À faire** — **F-29** : chat texte client-conseiller temps réel **WebSocket** authentifié avec historique rattaché au dossier client.
+- [ ] **Statut : À faire** — **F-30 & F-31** : tableau de bord indicateurs (encours crédit, dépôts, nombre d’opérations, taux fraude, PNB simulé, répartition par segment) avec filtres agence/conseiller/segment/période et graphiques.
+- [ ] **Statut : À faire** — **F-32** : export du tableau de bord en **Excel** et **PDF**.
+
+### Lot 6 — API Gateway, Sécurité avancée (`S-13`, `S-14`) & Cache Redis
+- [ ] **Statut : À faire** — **API Gateway (p. 3, 9)** : point d’entrée unique routant vers le cœur et les microservices, validation JWT Keycloak et propagation `X-Correlation-ID`.
+- [ ] **Statut : À faire** — **S-14** : limitation de débit sur le Gateway (`100` requêtes/minute/utilisateur sur API publiques) adossée à **Redis**.
+- [ ] **Statut : À faire** — **S-13** : HTTPS de bout en bout au point d’entrée (certificat auto-signé) et cookies `HttpOnly`, `Secure`, `SameSite`.
+
+### Lot 7 — Observabilité & CI/CD complet (`D-07`, `D-08`, `D-12`–`D-14`, `S-18`)
+- [ ] **Statut : À faire** — **D-12 & D-13** : endpoints santé/métriques sur chaque service + **Prometheus** et **Grafana** dans Compose avec tableau de bord (débit, latence, erreurs, files JMS).
+- [ ] **Statut : À faire** — **D-14** : logs structurés JSON avec identifiant de corrélation propagé par le Gateway.
+- [ ] **Statut : À faire** — **S-18 & CI complète** : scan OWASP Dependency-Check et Trivy dans `.github/workflows/ci.yml`.
+- [ ] **Statut : À faire** — **D-07 & D-08** : workflow `.github/workflows/release.yml` (tag `v*`, push GHCR) et `docker-compose.prod.yml` utilisant les images publiées.
+
