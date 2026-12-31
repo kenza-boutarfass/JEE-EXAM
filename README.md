@@ -397,7 +397,7 @@ Request, conformément au périmètre solo du cahier des charges).
 ### URLs locales des services
 | Composant | URL locale | Rôle |
 |---|---|---|
-| Cœur Jakarta EE (`bankcore-core`) | `http://127.0.0.1:8082/bankcore-core/api/v1` | API REST (modules 5.1, 5.2, 5.3, 5.10) |
+| Cœur Jakarta EE (`bankcore-core`) | `http://127.0.0.1:8082/api/v1` | API REST (modules 5.1, 5.2, 5.3, 5.10) |
 | Portail Web (`portal-web`) | `http://127.0.0.1:8083/portal-web/dashboard` | Interface Servlet/JSP/JSTL (CSRF, XSS, RBAC, FR/EN) |
 | Keycloak (`bankcore` realm) | `http://localhost:8081` | Authentification OIDC / gestion des rôles |
 | ActiveMQ Artemis (console) | `http://localhost:8161/console/` | Supervision `TransferQueue` et `DLQ` (broker `61616`) |

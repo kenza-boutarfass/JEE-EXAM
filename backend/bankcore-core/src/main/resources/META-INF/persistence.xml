@@ -15,6 +15,15 @@
         <class>ma.ensam.bankcore.core.domain.entity.TransferDraft</class>
         <class>ma.ensam.bankcore.core.domain.entity.TransferApproval</class>
         <class>ma.ensam.bankcore.core.domain.entity.TransferSecurityBlock</class>
+        <class>ma.ensam.bankcore.core.domain.entity.ScheduledTransfer</class>
+        <class>ma.ensam.bankcore.core.domain.entity.CreditApplication</class>
+        <class>ma.ensam.bankcore.core.domain.entity.CreditDecision</class>
+        <class>ma.ensam.bankcore.core.domain.entity.Agency</class>
+        <class>ma.ensam.bankcore.core.domain.entity.BankProduct</class>
+        <class>ma.ensam.bankcore.core.domain.entity.BankUser</class>
+        <class>ma.ensam.bankcore.core.domain.entity.ClientPortfolioAssignment</class>
+        <class>ma.ensam.bankcore.core.domain.entity.AdvisorDelegation</class>
+        <class>ma.ensam.bankcore.core.domain.entity.AuditLog</class>
         <exclude-unlisted-classes>true</exclude-unlisted-classes>
         <properties>
             <property name="jakarta.persistence.schema-generation.database.action" value="none"/>

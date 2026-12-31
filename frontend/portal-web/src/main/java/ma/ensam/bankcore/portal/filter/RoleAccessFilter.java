@@ -22,7 +22,7 @@ public class RoleAccessFilter implements Filter {
     public static final String SESSION_USER = "AUTH_USER";
     public static final String SESSION_ROLE = "AUTH_ROLE";
 
-    private static final Set<String> PUBLIC_PATHS = Set.of("/", "/login", "/lang", "/health");
+    private static final Set<String> PUBLIC_PATHS = Set.of("/", "/dashboard", "/login", "/lang", "/health");
     private static final Set<String> ADMIN_ROLES = Set.of("ADMIN", "DIRECTEUR_AGENCE");
     private static final Set<String> AUDIT_ROLES = Set.of("ADMIN", "ANALYSTE_RISQUE", "DIRECTEUR_AGENCE");
     private static final Set<String> CREDIT_ROLES = Set.of("CONSEILLER", "DIRECTEUR_AGENCE", "ANALYSTE_RISQUE", "ADMIN");

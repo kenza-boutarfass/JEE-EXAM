@@ -7,7 +7,7 @@ info:
     Clients & Comptes (5.1), Virements externes/programmés RM-01/RM-06/RM-07 (5.2),
     Crédits RM-02 & PDF (5.3), Administration, délégations & Audit append-only RM-08 (5.10).
 servers:
-  - url: http://127.0.0.1:8082/bankcore-core/api/v1
+  - url: http://127.0.0.1:8082/api/v1
     description: Instance locale WildFly 33 (Docker Compose overlay)
 components:
   securitySchemes:
