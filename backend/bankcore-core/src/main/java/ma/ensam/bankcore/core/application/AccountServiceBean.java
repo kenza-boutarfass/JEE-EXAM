@@ -1,7 +1,9 @@
 package ma.ensam.bankcore.core.application;
 
+import jakarta.ejb.EJB;
 import jakarta.ejb.Stateless;
 import jakarta.persistence.EntityManager;
+import jakarta.persistence.LockModeType;
 import jakarta.persistence.PersistenceContext;
 import ma.ensam.bankcore.core.application.audit.Audited;
 import ma.ensam.bankcore.core.application.exception.BankAccountNotFoundException;
@@ -37,11 +39,15 @@ public class AccountServiceBean {
     @PersistenceContext(unitName = "bankcore")
     private EntityManager entityManager;
 
+    @EJB
+    private AccountDebitServiceBean debitService;
+
     public AccountServiceBean() {
     }
 
     AccountServiceBean(EntityManager entityManager) {
         this.entityManager = entityManager;
+        this.debitService = new AccountDebitServiceBean(entityManager);
     }
 
     @Audited(action = "ACCOUNT_OPEN", entityType = "BANK_ACCOUNT")
@@ -202,5 +208,43 @@ public class AccountServiceBean {
                 dtos.size(),
                 dtos
         );
+    }
+
+    @Audited(action = "CASH_DEPOSIT", entityType = "ACCOUNT_OPERATION")
+    public BankAccountResponseDto deposit(long accountId, Money amount, String description) {
+        if (amount == null || !amount.isPositive()) {
+            throw new InvalidAccountRequestException("Deposit amount must be positive");
+        }
+        BankAccount account = entityManager.find(BankAccount.class, accountId, LockModeType.PESSIMISTIC_WRITE);
+        if (account == null) {
+            throw new BankAccountNotFoundException(accountId);
+        }
+        account.credit(amount);
+        AccountOperation operation = new AccountOperation(
+                account,
+                OperationDirection.CREDIT,
+                amount,
+                description == null || description.isBlank() ? "Dépôt en agence" : description.trim()
+        );
+        entityManager.persist(operation);
+        entityManager.flush();
+        return BankAccountResponseDto.from(account);
+    }
+
+    @Audited(action = "CASH_WITHDRAWAL", entityType = "ACCOUNT_OPERATION")
+    public BankAccountResponseDto withdraw(long accountId, Money amount, String description) {
+        if (amount == null || !amount.isPositive()) {
+            throw new InvalidAccountRequestException("Withdrawal amount must be positive");
+        }
+        AccountDebitServiceBean activeDebit = debitService != null
+                ? debitService
+                : new AccountDebitServiceBean(entityManager);
+        activeDebit.debit(
+                accountId,
+                amount,
+                description == null || description.isBlank() ? "Retrait en agence" : description.trim()
+        );
+        BankAccount updated = entityManager.find(BankAccount.class, accountId);
+        return BankAccountResponseDto.from(updated);
     }
 }

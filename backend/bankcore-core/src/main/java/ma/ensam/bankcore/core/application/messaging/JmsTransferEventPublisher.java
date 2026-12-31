@@ -7,12 +7,14 @@ import jakarta.jms.DeliveryMode;
 import jakarta.jms.JMSContext;
 import jakarta.jms.JMSProducer;
 import jakarta.jms.Queue;
+import jakarta.jms.Topic;
 import ma.ensam.bankcore.core.dto.messaging.TransferEventDto;
 
 import java.util.Objects;
 
 /**
- * Publication JMS persistante des événements métier vers notification-service.
+ * Publication JMS persistante des événements métier sur la Queue {@code TransferQueue}
+ * (traitement fiable/DLQ) et sur le Topic {@code BusinessEventsTopic} (diffusion pub/sub).
  */
 @Stateless
 public class JmsTransferEventPublisher implements TransferEventPublisher {
@@ -23,12 +25,20 @@ public class JmsTransferEventPublisher implements TransferEventPublisher {
     @Resource(mappedName = "java:/jms/queue/TransferQueue")
     private Queue transferQueue;
 
+    @Resource(mappedName = "java:/jms/topic/BusinessEventsTopic")
+    private Topic businessEventsTopic;
+
     public JmsTransferEventPublisher() {
     }
 
     public JmsTransferEventPublisher(JMSContext jmsContext, Queue transferQueue) {
+        this(jmsContext, transferQueue, null);
+    }
+
+    public JmsTransferEventPublisher(JMSContext jmsContext, Queue transferQueue, Topic businessEventsTopic) {
         this.jmsContext = Objects.requireNonNull(jmsContext, "jmsContext is required");
         this.transferQueue = Objects.requireNonNull(transferQueue, "transferQueue is required");
+        this.businessEventsTopic = businessEventsTopic;
     }
 
     @Override
@@ -49,5 +59,8 @@ public class JmsTransferEventPublisher implements TransferEventPublisher {
             producer.setProperty("schemaVersion", event.getSchemaVersion());
         }
         producer.send(transferQueue, event);
+        if (businessEventsTopic != null) {
+            producer.send(businessEventsTopic, event);
+        }
     }
 }

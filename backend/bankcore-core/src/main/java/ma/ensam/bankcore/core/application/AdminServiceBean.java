@@ -212,7 +212,8 @@ public class AdminServiceBean {
             throw new ClientNotFoundException(clientId);
         }
         boolean allowed = switch (role) {
-            case ADMIN, DIRECTEUR_AGENCE, ANALYSTE_RISQUE, CAISSIER, COMPTABLE -> true;
+            case ADMIN -> !isClientOperationAccess(entityType, action);
+            case DIRECTEUR_AGENCE, ANALYSTE_RISQUE, CAISSIER, COMPTABLE -> true;
             case CLIENT -> actor != null && actor.trim().equalsIgnoreCase(client.getCin());
             case CONSEILLER -> isAdvisorAuthorizedForClient(clientId, actor, clock.now());
         };
@@ -243,6 +244,22 @@ public class AdminServiceBean {
         );
     }
 
+    @TransactionAttribute(TransactionAttributeType.REQUIRED)
+    public void assignProductToAgency(long agencyId, long productId, String actor, String ip) {
+        Agency agency = entityManager.find(Agency.class, agencyId);
+        if (agency == null) {
+            throw new InvalidAdminRequestException("Agency " + agencyId + " was not found");
+        }
+        BankProduct product = entityManager.find(BankProduct.class, productId);
+        if (product == null) {
+            throw new InvalidAdminRequestException("Bank product " + productId + " was not found");
+        }
+        agency.offerProduct(product);
+        entityManager.flush();
+        auditService.record(actor, BankRole.ADMIN.name(), "AGENCY_PRODUCT_LINK", "AGENCY",
+                String.valueOf(agencyId), ip, "Linked product " + product.getCode() + " to agency " + agency.getCode());
+    }
+
     /**
      * Filtrage des champs par rôle (S-08) : le rôle COMPTABLE ne reçoit aucune identité client.
      */
@@ -251,6 +268,12 @@ public class AdminServiceBean {
             return AccountantAccountViewDto.from(account);
         }
         return account;
+    }
+
+    private static boolean isClientOperationAccess(String entityType, String action) {
+        boolean opEntity = entityType != null && entityType.toUpperCase().contains("OPERATION");
+        boolean opAction = action != null && action.toUpperCase().contains("OPERATION");
+        return opEntity || opAction;
     }
 
     private boolean isAdvisorAuthorizedForClient(long clientId, String advisorUsername, Instant now) {

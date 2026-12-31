@@ -4,6 +4,7 @@ import jakarta.jms.DeliveryMode;
 import jakarta.jms.JMSContext;
 import jakarta.jms.JMSProducer;
 import jakarta.jms.Queue;
+import jakarta.jms.Topic;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.Persistence;
@@ -280,13 +281,14 @@ class RM01Test {
         JMSContext jmsContext = mock(JMSContext.class);
         JMSProducer producer = mock(JMSProducer.class);
         Queue queue = mock(Queue.class);
+        Topic topic = mock(Topic.class);
 
         when(jmsContext.createProducer()).thenReturn(producer);
         when(producer.setDeliveryMode(anyInt())).thenReturn(producer);
         when(producer.setJMSCorrelationID(anyString())).thenReturn(producer);
         when(producer.setProperty(anyString(), anyString())).thenReturn(producer);
 
-        JmsTransferEventPublisher publisher = new JmsTransferEventPublisher(jmsContext, queue);
+        JmsTransferEventPublisher publisher = new JmsTransferEventPublisher(jmsContext, queue, topic);
         TransferEventDto event = new TransferEventDto(
                 "evt-1",
                 "corr-1",
@@ -310,6 +312,7 @@ class RM01Test {
         verify(producer).setProperty("eventType", "TRANSFER_REJECTED_INSUFFICIENT_FUNDS");
         verify(producer).setProperty("schemaVersion", TransferEventDto.CURRENT_SCHEMA_VERSION);
         verify(producer).send(queue, event);
+        verify(producer).send(topic, event);
     }
 
     private Fixture createFixture(BigDecimal initialBalance, BigDecimal overdraftLimit) {

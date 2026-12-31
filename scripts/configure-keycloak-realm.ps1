@@ -8,7 +8,8 @@
 $ErrorActionPreference = 'Stop'
 $kcBase = "http://localhost:8081"
 $adminUser = if ($env:KEYCLOAK_ADMIN) { $env:KEYCLOAK_ADMIN } else { "admin" }
-$adminPass = if ($env:KEYCLOAK_ADMIN_PASSWORD) { $env:KEYCLOAK_ADMIN_PASSWORD } else { "change-me-local" }
+$adminPass = if ($env:KEYCLOAK_ADMIN_PASSWORD) { $env:KEYCLOAK_ADMIN_PASSWORD } else { "" }
+$coreClientSecret = if ($env:BANKCORE_CORE_CLIENT_SECRET) { $env:BANKCORE_CORE_CLIENT_SECRET } else { "" }
 
 # Lire .env si présent
 $envFile = Join-Path (Split-Path -Parent $PSScriptRoot) ".env"
@@ -16,8 +17,11 @@ if (Test-Path $envFile) {
     foreach ($line in Get-Content $envFile) {
         if ($line -match '^\s*KEYCLOAK_ADMIN\s*=\s*(.+)$') { $adminUser = $matches[1].Trim() }
         if ($line -match '^\s*KEYCLOAK_ADMIN_PASSWORD\s*=\s*(.+)$') { $adminPass = $matches[1].Trim() }
+        if ($line -match '^\s*BANKCORE_CORE_CLIENT_SECRET\s*=\s*(.+)$') { $coreClientSecret = $matches[1].Trim() }
     }
 }
+if (-not $adminPass) { throw "KEYCLOAK_ADMIN_PASSWORD is required in .env or environment (S-16)." }
+if (-not $coreClientSecret) { throw "BANKCORE_CORE_CLIENT_SECRET is required in .env or environment (S-16)." }
 
 Write-Host "1. Authenticating to Keycloak Admin API..."
 $tokenResp = Invoke-RestMethod -Method Post -Uri "$kcBase/realms/master/protocol/openid-connect/token" `
@@ -74,7 +78,7 @@ $coreClientUuid = Ensure-Client @{
     enabled = $true
     protocol = "openid-connect"
     publicClient = $false
-    secret = "bankcore-core-local-secret"
+    secret = $coreClientSecret
     serviceAccountsEnabled = $true
     standardFlowEnabled = $false
     directAccessGrantsEnabled = $true

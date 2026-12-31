@@ -7,6 +7,7 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.ManyToMany;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotBlank;
@@ -15,7 +16,10 @@ import jakarta.validation.constraints.Size;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.Collections;
+import java.util.HashSet;
 import java.util.Objects;
+import java.util.Set;
 
 @Entity
 @Table(name = "bank_products")
@@ -49,6 +53,9 @@ public class BankProduct {
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
+    @ManyToMany(mappedBy = "offeredProducts")
+    private Set<Agency> agencies = new HashSet<>();
+
     protected BankProduct() {
     }
 
@@ -67,6 +74,7 @@ public class BankProduct {
     public BigDecimal getBaseRatePercent() { return baseRatePercent; }
     public boolean isActive() { return active; }
     public Instant getCreatedAt() { return createdAt; }
+    public Set<Agency> getAgencies() { return Collections.unmodifiableSet(agencies); }
 
     @PrePersist
     private void beforeInsert() {

@@ -233,6 +233,28 @@ class RM08Test {
         AccountantAccountViewDto view = assertInstanceOf(AccountantAccountViewDto.class, filteredForAccountant);
         assertEquals(account.accountNumber(), view.accountNumber());
         assertEquals(new BigDecimal("5000.00"), view.balance());
+
+        // Lot 1 (p. 4) : ADMIN interdit de lire les opérations d'un client (403 journalisé)
+        assertThrows(AccessDeniedException.class, () -> adminService.assertAccountOrClientAccess(
+                owner.getId(), "ACCOUNT_OPERATION", String.valueOf(account.id()), "OPERATION_LIST_READ",
+                "admin-1", BankRole.ADMIN, "10.0.0.1"
+        ));
+
+        // Lot 1 (p. 4) : CAISSIER dépôts et retraits en agence
+        BankAccountResponseDto afterDeposit = accountService.deposit(
+                account.id(), new Money(new BigDecimal("1500.00"), MonetaryCurrency.MAD), "Dépôt guichet"
+        );
+        assertEquals(new BigDecimal("6500.00"), afterDeposit.balance().amount());
+        BankAccountResponseDto afterWithdraw = accountService.withdraw(
+                account.id(), new Money(new BigDecimal("500.00"), MonetaryCurrency.MAD), "Retrait guichet"
+        );
+        assertEquals(new BigDecimal("6000.00"), afterWithdraw.balance().amount());
+
+        // Lot 1 (p. 9) : Relation JPA @ManyToMany Agency <-> BankProduct
+        adminService.assignProductToAgency(agency.getId(), product.getId(), "admin-1", "10.0.0.1");
+        entityManager.refresh(agency);
+        assertEquals(1, agency.getOfferedProducts().size());
+        assertTrue(agency.getOfferedProducts().stream().anyMatch(p -> "CRED-IMMO".equals(p.getCode())));
     }
 
     private Client createClient(String cin) {

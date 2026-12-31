@@ -47,7 +47,8 @@ class ClientDocumentServiceBeanTest {
              InputStreamReader transfersMigration = migrationReader("/db/migration/V4__transfers.sql");
              InputStreamReader scheduledMigration = migrationReader("/db/migration/V5__scheduled_transfers_and_rm01.sql");
              InputStreamReader creditsMigration = migrationReader("/db/migration/V6__credits_and_rm02.sql");
-             InputStreamReader adminAuditMigration = migrationReader("/db/migration/V7__admin_delegations_and_audit_rm08.sql")) {
+             InputStreamReader adminAuditMigration = migrationReader("/db/migration/V7__admin_delegations_and_audit_rm08.sql");
+             InputStreamReader agencyProductsMigration = migrationReader("/db/migration/V8__agency_products_many_to_many.sql")) {
             RunScript.execute(connection, initialMigration);
             RunScript.execute(connection, documentsMigration);
             RunScript.execute(connection, beneficiariesMigration);
@@ -55,6 +56,7 @@ class ClientDocumentServiceBeanTest {
             RunScript.execute(connection, scheduledMigration);
             RunScript.execute(connection, creditsMigration);
             RunScript.execute(connection, adminAuditMigration);
+            RunScript.execute(connection, agencyProductsMigration);
         }
         entityManagerFactory = Persistence.createEntityManagerFactory(
                 "bankcore-test",

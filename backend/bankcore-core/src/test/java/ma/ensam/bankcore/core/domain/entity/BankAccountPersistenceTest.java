@@ -87,11 +87,20 @@ class BankAccountPersistenceTest {
                             )
                     ),
                     StandardCharsets.UTF_8
+            );
+                 InputStreamReader agencyProductsMigration = new InputStreamReader(
+                    Objects.requireNonNull(
+                            BankAccountPersistenceTest.class.getResourceAsStream(
+                                    "/db/migration/V8__agency_products_many_to_many.sql"
+                            )
+                    ),
+                    StandardCharsets.UTF_8
             )) {
                 RunScript.execute(connection, transferMigration);
                 RunScript.execute(connection, scheduledMigration);
                 RunScript.execute(connection, creditMigration);
                 RunScript.execute(connection, adminAuditMigration);
+                RunScript.execute(connection, agencyProductsMigration);
             }
         }
         entityManagerFactory = Persistence.createEntityManagerFactory("bankcore-test");

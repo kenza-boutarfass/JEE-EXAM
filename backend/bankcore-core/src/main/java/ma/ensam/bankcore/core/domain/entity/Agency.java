@@ -5,13 +5,19 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
+import jakarta.persistence.ManyToMany;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
 import java.time.Instant;
+import java.util.Collections;
+import java.util.HashSet;
 import java.util.Objects;
+import java.util.Set;
 
 @Entity
 @Table(name = "agencies")
@@ -41,6 +47,14 @@ public class Agency {
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
+    @ManyToMany
+    @JoinTable(
+            name = "agency_products",
+            joinColumns = @JoinColumn(name = "agency_id"),
+            inverseJoinColumns = @JoinColumn(name = "product_id")
+    )
+    private Set<BankProduct> offeredProducts = new HashSet<>();
+
     protected Agency() {
     }
 
@@ -57,6 +71,11 @@ public class Agency {
     public String getCity() { return city; }
     public boolean isActive() { return active; }
     public Instant getCreatedAt() { return createdAt; }
+    public Set<BankProduct> getOfferedProducts() { return Collections.unmodifiableSet(offeredProducts); }
+
+    public void offerProduct(BankProduct product) {
+        this.offeredProducts.add(Objects.requireNonNull(product, "product is required"));
+    }
 
     public void deactivate() { this.active = false; }
 

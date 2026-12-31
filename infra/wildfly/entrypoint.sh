@@ -23,6 +23,7 @@ embed-server --server-config=$CONFIG_NAME --std-out=echo
 data-source add --name=BankCoreDS --jndi-name=java:jboss/datasources/BankCoreDS --driver-name=postgresql --connection-url="jdbc:postgresql://${PG_HOST}:${PG_PORT}/${PG_DB}" --user-name="$(escape_cli "$PG_USER")" --password="$(escape_cli "$PG_PASSWORD")" --jta=true --min-pool-size=1 --max-pool-size=10 --background-validation=true --valid-connection-checker-class-name=org.jboss.jca.adapters.jdbc.extensions.postgres.PostgreSQLValidConnectionChecker --exception-sorter-class-name=org.jboss.jca.adapters.jdbc.extensions.postgres.PostgreSQLExceptionSorter
 /subsystem=ee/service=default-bindings:write-attribute(name=datasource,value=java:jboss/datasources/BankCoreDS)
 /subsystem=messaging-activemq/server=default/jms-queue=TransferQueue:add(entries=["java:/jms/queue/TransferQueue"])
+/subsystem=messaging-activemq/server=default/jms-topic=BusinessEventsTopic:add(entries=["java:/jms/topic/BusinessEventsTopic"])
 stop-embedded-server
 EOF
     "$JBOSS_HOME/bin/jboss-cli.sh" --file="$CLI_FILE"

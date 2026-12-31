@@ -16,7 +16,8 @@ public final class TestMigrations {
             "/db/migration/V4__transfers.sql",
             "/db/migration/V5__scheduled_transfers_and_rm01.sql",
             "/db/migration/V6__credits_and_rm02.sql",
-            "/db/migration/V7__admin_delegations_and_audit_rm08.sql"
+            "/db/migration/V7__admin_delegations_and_audit_rm08.sql",
+            "/db/migration/V8__agency_products_many_to_many.sql"
     };
 
     private TestMigrations() {

@@ -653,11 +653,11 @@ Répète ces scénarios en local, avec des données synthétiques et un jeu de c
 Tous les éléments du cahier des charges (`Projet 4 : BankCore`, 15 pages) non encore implémentés sont listés ci-dessous par lots ordonnés pour une réalisation complète jusqu’au niveau maximal.
 
 ### Lot 1 — Conformité exacte du cœur existant (5 écarts PDF)
-- [ ] **Statut : À faire** — **Rôle `ADMIN` (p. 4)** : interdire explicitement à `ADMIN` la lecture des opérations d’un client (`403` + test dans `RM08Test`).
-- [ ] **Statut : À faire** — **Rôle `CAISSIER` (p. 4)** : ajouter les endpoints dédiés de dépôt et retrait en agence (`POST /api/v1/accounts/{id}/deposit` et `/withdraw`) avec `@RolesAllowed("CAISSIER")`.
-- [ ] **Statut : À faire** — **JPA `N-N` (p. 9)** : ajouter une relation `@ManyToMany` (ex. `Agency` ↔ `BankProduct` via table de jointure `agency_products` en migration `V8`) et son test de persistance.
-- [ ] **Statut : À faire** — **JMS `Topic` (p. 9)** : ajouter un `Topic` JMS (`BusinessEventsTopic`) en plus de la `Queue` (`TransferQueue`) avec publication d’événements métier et consommateur.
-- [ ] **Statut : À faire** — **Secrets `S-16` (p. 11)** : supprimer tout secret en dur dans `scripts/configure-keycloak-realm.ps1` et lire `BANKCORE_CORE_CLIENT_SECRET` depuis `.env` / `.env.example`.
+- [x] **Statut : Terminé — `ADMIN` exclu de `AccountOperationResource` et bloqué `403` dans `AdminServiceBean.assertAccountOrClientAccess` (vérifié par `RM08Test`)** — **Rôle `ADMIN` (p. 4)** : interdire explicitement à `ADMIN` la lecture des opérations d’un client (`403` + test dans `RM08Test`).
+- [x] **Statut : Terminé — `POST /api/v1/accounts/{accountId}/operations/deposit` et `/withdraw` (`@RolesAllowed({"CAISSIER","DIRECTEUR_AGENCE"})`, verrou pessimiste + `@Audited`, vérifiés par `RM08Test`)** — **Rôle `CAISSIER` (p. 4)** : ajouter les endpoints dédiés de dépôt et retrait en agence (`POST /api/v1/accounts/{id}/deposit` et `/withdraw`) avec `@RolesAllowed("CAISSIER")`.
+- [x] **Statut : Terminé — `@ManyToMany` `Agency <-> BankProduct` via table `agency_products` (`V8__agency_products_many_to_many.sql` appliquée sur `bankcore_demo` + testée dans `RM08Test`)** — **JPA `N-N` (p. 9)** : ajouter une relation `@ManyToMany` (ex. `Agency` ↔ `BankProduct` via table de jointure `agency_products` en migration `V8`) et son test de persistance.
+- [x] **Statut : Terminé — `BusinessEventsTopic` configuré sur WildFly (`entrypoint.sh`), publié par `JmsTransferEventPublisher`, abonné `BusinessEventTopicMDB` dans `notification-service` et testé dans `RM01Test`** — **JMS `Topic` (p. 9)** : ajouter un `Topic` JMS (`BusinessEventsTopic`) en plus de la `Queue` (`TransferQueue`) avec publication d’événements métier et consommateur.
+- [x] **Statut : Terminé — secret en dur retiré de `scripts/configure-keycloak-realm.ps1`, variable `BANKCORE_CORE_CLIENT_SECRET` ajoutée à `.env.example`** — **Secrets `S-16` (p. 11)** : supprimer tout secret en dur dans `scripts/configure-keycloak-realm.ps1` et lire `BANKCORE_CORE_CLIENT_SECRET` depuis `.env` / `.env.example`.
 
 ### Lot 2 — Module 5.4 Cartes (`card-service`) + `RM-04`
 - [ ] **Statut : À faire** — **F-15** : microservice `backend/card-service` (base dédiée), gestion des cartes, plafonds hebdomadaires et statuts (`ACTIVE`, `BLOCKED`, `OPPOSITION`).
