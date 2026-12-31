@@ -75,5 +75,31 @@ services:
       retries: 18
       start_period: 40s
 
+  card-service:
+    build:
+      context: .
+      dockerfile: backend/card-service/Dockerfile
+    image: bankcore-card-service:0.1.0-SNAPSHOT
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      CARD_DB: bankcore_cards
+      POSTGRES_USER: ${POSTGRES_USER:-bankcore}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me-local}
+    ports:
+      - "127.0.0.1:8084:8084"
+    networks:
+      - backend
+      - data
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8084/actuator/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 25s
+
 volumes:
   bankcore-documents:
