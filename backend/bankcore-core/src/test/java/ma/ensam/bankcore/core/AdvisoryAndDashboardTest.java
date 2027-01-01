@@ -27,7 +27,9 @@ import ma.ensam.bankcore.core.domain.entity.OperationDirection;
 import ma.ensam.bankcore.core.domain.value.MonetaryCurrency;
 import ma.ensam.bankcore.core.domain.value.Money;
 import ma.ensam.bankcore.core.support.TestMigrations;
+import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -36,16 +38,27 @@ class AdvisoryAndDashboardTest {
     private static final String JDBC_URL =
             "jdbc:h2:mem:advisory-dashboard-test;DB_CLOSE_DELAY=-1;MODE=PostgreSQL";
 
-    private EntityManagerFactory emf;
+    private static EntityManagerFactory emf;
     private EntityManager em;
 
-    @BeforeEach
-    void setUp() throws Exception {
+    @BeforeAll
+    static void initSchema() throws Exception {
         TestMigrations.apply(JDBC_URL);
         emf = Persistence.createEntityManagerFactory(
                 "bankcore-test",
                 Map.of("jakarta.persistence.jdbc.url", JDBC_URL)
         );
+    }
+
+    @AfterAll
+    static void closeFactory() {
+        if (emf != null && emf.isOpen()) {
+            emf.close();
+        }
+    }
+
+    @BeforeEach
+    void setUp() {
         em = emf.createEntityManager();
     }
 
@@ -53,9 +66,6 @@ class AdvisoryAndDashboardTest {
     void tearDown() {
         if (em != null && em.isOpen()) {
             em.close();
-        }
-        if (emf != null && emf.isOpen()) {
-            emf.close();
         }
     }
 
