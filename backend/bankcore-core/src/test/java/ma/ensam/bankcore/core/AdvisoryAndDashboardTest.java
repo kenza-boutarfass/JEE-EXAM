@@ -10,6 +10,7 @@ import java.io.ByteArrayInputStream;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.Map;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 import ma.ensam.bankcore.core.application.AdvisorQueueService;
@@ -32,14 +33,20 @@ import org.junit.jupiter.api.Test;
 
 class AdvisoryAndDashboardTest {
 
+    private static final String JDBC_URL =
+            "jdbc:h2:mem:advisory-dashboard-test;DB_CLOSE_DELAY=-1;MODE=PostgreSQL";
+
     private EntityManagerFactory emf;
     private EntityManager em;
 
     @BeforeEach
-    void setUp() {
-        emf = Persistence.createEntityManagerFactory("bankcoreTestPU");
+    void setUp() throws Exception {
+        TestMigrations.apply(JDBC_URL);
+        emf = Persistence.createEntityManagerFactory(
+                "bankcore-test",
+                Map.of("jakarta.persistence.jdbc.url", JDBC_URL)
+        );
         em = emf.createEntityManager();
-        TestMigrations.apply(em);
     }
 
     @AfterEach
