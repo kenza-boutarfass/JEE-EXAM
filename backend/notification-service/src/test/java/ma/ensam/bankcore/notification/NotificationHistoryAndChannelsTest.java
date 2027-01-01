@@ -24,12 +24,15 @@ class NotificationHistoryAndChannelsTest {
                 "evt-f27-1",
                 "corr-f27-1",
                 "TRANSFER_EXECUTED",
+                "1001",
                 "42",
-                1001L,
-                10L,
+                "10",
+                "20",
                 new BigDecimal("1500.00"),
                 "MAD",
-                "Virement execute"
+                "EXECUTED",
+                "Virement execute",
+                Instant.parse("2026-12-31T18:00:00Z")
         );
 
         assertTrue(processor.process(event, "corr-f27-1"));
