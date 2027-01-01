@@ -512,13 +512,13 @@ Pour la variante solo, F-01..F-14 et F-33..F-35 sont dans le périmètre; F-25 e
 - [x] **Statut : Terminé — client JAX-WS `JaxWsCentralBankClient` vers `central-bank-soap`, circuit breaker et réévaluation `@Scheduled` validés par `RM03Test`** — **F-23** Scoring crédit et liste noire par SOAP Banque centrale RM-03.
 - [x] **Statut : Terminé — `GET /api/v1/compliance/reports/regulatory.pdf` (`%PDF-1.4`) et suivi des dossiers KYC non conformes validés par `RM03Test`** — **F-24** États réglementaires PDF et suivi non-conformité.
 - [x] **Statut : Terminé — sous-ensemble solo : `TransferNotificationMDB` + `NotificationProcessor` déployé `Up (healthy)` et validé par `TransferNotificationMDBTest` (4/4)** — **F-25** Consommer via JMS les événements virement/crédit nécessaires au notification-service; fraude/cartes hors périmètre.
-- [ ] **Statut : À faire — hors périmètre solo sauf extension** — **F-26** Email MailHog, SMS simulé et notifications temps réel; garder uniquement les notifications simulées requises pour RM-01/RM-02.
-- [ ] **Statut : À faire — hors périmètre solo sauf historique nécessaire au service** — **F-27** Historique notifications par utilisateur, lu/non lu.
-- [ ] **Statut : À faire — hors périmètre solo** — **F-28** File d’attente virtuelle, position et attente estimée.
-- [ ] **Statut : À faire — hors périmètre solo** — **F-29** Chat texte temps réel authentifié avec historique dossier.
-- [ ] **Statut : À faire — hors périmètre solo** — **F-30** Indicateurs : encours, dépôts, opérations, fraude, produit net bancaire simulé, segments.
-- [ ] **Statut : À faire — hors périmètre solo** — **F-31** Filtres agence/conseiller/segment/période et graphiques.
-- [ ] **Statut : À faire — hors périmètre solo** — **F-32** Export Excel et PDF.
+- [x] **Statut : Terminé — `MailHogEmailSender` (SMTP vers MailHog `:8025`), SMS simulé et `NotificationWebSocketEndpoint` (`/ws/notifications/{clientId}`) dans `notification-service` + conteneur `mailhog`** — **F-26** Email MailHog, SMS simulé et notifications temps réel.
+- [x] **Statut : Terminé — `MongoNotificationStore` (MongoDB `bankcore_notifications`), `NotificationRestResource` (`GET /api/v1/notifications/client/{clientId}?unreadOnly=`, `PATCH /{eventId}/read`) et `NotificationHistoryAndChannelsTest` validés** — **F-27** Historique notifications par utilisateur, lu/non lu.
+- [x] **Statut : Terminé — `AdvisorQueueService` + `RemoteAdvisoryResource` (`POST/GET/DELETE /api/v1/advisory/queue/*`, position et temps d’attente estimé) validés par `AdvisoryAndDashboardTest`** — **F-28** File d’attente virtuelle, position et attente estimée.
+- [x] **Statut : Terminé — `AdvisoryChatWebSocketEndpoint` (`/ws/advisory/{clientId}` authentifié) + historique rattaché au dossier client (`/api/v1/advisory/chat/client/{clientId}`) validés par `AdvisoryAndDashboardTest`** — **F-29** Chat texte temps réel authentifié avec historique dossier.
+- [x] **Statut : Terminé — `DashboardAnalyticsServiceBean` + `GET /api/v1/dashboard/kpis` (encours crédit, dépôts, opérations, taux fraude, PNB simulé, répartition par segment) validés par `AdvisoryAndDashboardTest`** — **F-30** Indicateurs : encours, dépôts, opérations, fraude, produit net bancaire simulé, segments.
+- [x] **Statut : Terminé — filtres `agency`, `advisor`, `segment`, `from`, `to` dans `DashboardAnalyticsServiceBean` et `DashboardResource` validés par `AdvisoryAndDashboardTest`** — **F-31** Filtres agence/conseiller/segment/période et graphiques.
+- [x] **Statut : Terminé — exports natifs OpenXML `GET /api/v1/dashboard/export.xlsx` et PDF `GET /api/v1/dashboard/export.pdf` (`%PDF-1.4`) validés par `AdvisoryAndDashboardTest`** — **F-32** Export Excel et PDF.
 - [x] **Statut : Terminé — 7 rôles, agences/produits/utilisateurs (`V7` sur `bankcore_demo` + seed D-11), API `/api/v1/admin` et `RM08Test` validés** — **F-33** Gestion utilisateurs, rôles, agences et produits bancaires.
 - [x] **Statut : Terminé — `AuditLog`, `AuditServiceBean`, `RM08Test` et `GET /api/v1/audit/export.csv` live (`200 OK`) validés** — **F-34** Audit consultable/exportable : qui, quoi, quand, IP.
 - [x] **Statut : Terminé — `AdvisorDelegation` (1–30 j, anti auto-délégation, révocation, auditée), API `/api/v1/admin/delegations` et `RM08Test` validés** — **F-35** Délégation temporaire entre conseillers, 1 à 30 jours, auditée.
@@ -544,7 +544,7 @@ Pour la variante solo, F-01..F-14 et F-33..F-35 sont dans le périmètre; F-25 e
 - [x] **Statut : Terminé — contrat versionné `TransferEventDto` (v1.0), `DeliveryMode.PERSISTENT` + `JMSCorrelationID`, queue `TransferQueue` sur WildFly `standalone-full.xml`, `TransferNotificationMDB` idempotent + DLQ et `TransferNotificationMDBTest` (4/4) validés** — **JMS** : flux cœur → `notification-service` pour RM-01/RM-02; MDB/consommateur, messages persistants, idempotence et DLQ. Les événements fraude/cartes sont hors périmètre solo.
 - [x] **Statut : Terminé — API `/api/v1` complète (`docs/openapi.yaml` + Postman), DTO uniquement, `ApiExceptionMappers`, OIDC Bearer JWT `401`/`403`/`200` validé en live** — **JAX-RS** : OpenAPI pour les API réellement livrées; codes HTTP justes; DTO uniquement; `ExceptionMapper`; `/api/v1`.
 - [x] **Statut : Terminé — simulateur SOAP `backend/central-bank-soap` (conteneur séparé `:8086`), WSDL `docs/central-bank.wsdl` et client JAX-WS dans `compliance-service` validés par `RM03Test`** — **JAX-WS** : simulateur SOAP conteneur séparé; client compliance; WSDL livré.
-- [ ] **Statut : À faire — hors périmètre solo** — **WebSocket** : notifications et conseil à distance; connexions authentifiées.
+- [x] **Statut : Terminé — `NotificationWebSocketEndpoint` (`/ws/notifications/{clientId}`) et `AdvisoryChatWebSocketEndpoint` (`/ws/advisory/{clientId}`) authentifiés par jeton** — **WebSocket** : notifications et conseil à distance; connexions authentifiées.
 - [ ] **Statut : À faire — variante solo limitée** — **Microservices** : un seul `notification-service` requis pour JMS; pas d’exigence solo de 4 services, Gateway, découverte ou configuration centralisée.
 - [x] **Statut : Terminé — JUnit 5/Mockito/H2 (52/52 tests) + JaCoCo >= 60 % vérifié par `mvn verify` (rapport `backend/bankcore-core/target/site/jacoco/index.html`)** — **Tests** : JUnit 5/Mockito; Testcontainers ou Arquillian; tests RM; JaCoCo ≥60 % sur le cœur métier comme objectif de qualité.
 
@@ -677,12 +677,12 @@ Tous les éléments du cahier des charges (`Projet 4 : BankCore`, 15 pages) non 
 - [x] **Statut : Terminé — `GET /api/v1/compliance/reports/regulatory.pdf` (`%PDF-1.4`) et suivi dossiers non conformes validés par `RM03Test`** — **F-24** : états réglementaires PDF et suivi des dossiers non conformes.
 
 ### Lot 5 — Notifications complètes (5.7), Conseil à distance WebSocket (5.8) & Tableau de bord (5.9)
-- [ ] **Statut : À faire** — **F-26** : envoi email réel vers **MailHog** (Docker), SMS simulé et notification temps réel WebSocket.
-- [ ] **Statut : À faire** — **F-27** : historique des notifications par utilisateur (lu / non lu) persisté dans **MongoDB** (base dédiée `notification-service`).
-- [ ] **Statut : À faire** — **F-28** : file d’attente virtuelle pour joindre son conseiller (position et temps d’attente estimé).
-- [ ] **Statut : À faire** — **F-29** : chat texte client-conseiller temps réel **WebSocket** authentifié avec historique rattaché au dossier client.
-- [ ] **Statut : À faire** — **F-30 & F-31** : tableau de bord indicateurs (encours crédit, dépôts, nombre d’opérations, taux fraude, PNB simulé, répartition par segment) avec filtres agence/conseiller/segment/période et graphiques.
-- [ ] **Statut : À faire** — **F-32** : export du tableau de bord en **Excel** et **PDF**.
+- [x] **Statut : Terminé — `MailHogEmailSender`, SMS simulé, `NotificationWebSocketEndpoint` et service `mailhog` (`:8025`) dans `docker-compose.apps.yml`** — **F-26** : envoi email réel vers **MailHog** (Docker), SMS simulé et notification temps réel WebSocket.
+- [x] **Statut : Terminé — `MongoNotificationStore` (`mongodb-driver-sync`, DB `bankcore_notifications`), `NotificationRestResource` (`lu`/`non lu`), service `mongodb` (`mongo:7`) et `NotificationHistoryAndChannelsTest`** — **F-27** : historique des notifications par utilisateur (lu / non lu) persisté dans **MongoDB** (base dédiée `notification-service`).
+- [x] **Statut : Terminé — `AdvisorQueueService` + `RemoteAdvisoryResource` (`/api/v1/advisory/queue/*`) validés par `AdvisoryAndDashboardTest`** — **F-28** : file d’attente virtuelle pour joindre son conseiller (position et temps d’attente estimé).
+- [x] **Statut : Terminé — `AdvisoryChatWebSocketEndpoint` (`/ws/advisory/{clientId}` authentifié) + historique dossier client validés par `AdvisoryAndDashboardTest`** — **F-29** : chat texte client-conseiller temps réel **WebSocket** authentifié avec historique rattaché au dossier client.
+- [x] **Statut : Terminé — `DashboardAnalyticsServiceBean` + `GET /api/v1/dashboard/kpis` (filtres agence/conseiller/segment/période) validés par `AdvisoryAndDashboardTest`** — **F-30 & F-31** : tableau de bord indicateurs (encours crédit, dépôts, nombre d’opérations, taux fraude, PNB simulé, répartition par segment) avec filtres agence/conseiller/segment/période et graphiques.
+- [x] **Statut : Terminé — `GET /api/v1/dashboard/export.xlsx` (OpenXML) et `GET /api/v1/dashboard/export.pdf` (`%PDF-1.4`) validés par `AdvisoryAndDashboardTest`** — **F-32** : export du tableau de bord en **Excel** et **PDF**.
 
 ### Lot 6 — API Gateway, Sécurité avancée (`S-13`, `S-14`) & Cache Redis
 - [ ] **Statut : À faire** — **API Gateway (p. 3, 9)** : point d’entrée unique routant vers le cœur et les microservices, validation JWT Keycloak et propagation `X-Correlation-ID`.
