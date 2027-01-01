@@ -23,7 +23,7 @@ public class NotificationRestResource {
     @GET
     @Path("/client/{clientId}")
     public List<NotificationRecord> listClientNotifications(
-            @PathParam("clientId") Long clientId,
+            @PathParam("clientId") String clientId,
             @QueryParam("unreadOnly") @DefaultValue("false") boolean unreadOnly
     ) {
         return processor.findByClient(clientId, unreadOnly);

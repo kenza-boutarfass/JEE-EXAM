@@ -24,7 +24,7 @@ class NotificationHistoryAndChannelsTest {
                 "evt-f27-1",
                 "corr-f27-1",
                 "TRANSFER_EXECUTED",
-                42L,
+                "42",
                 1001L,
                 10L,
                 new BigDecimal("1500.00"),
@@ -34,7 +34,7 @@ class NotificationHistoryAndChannelsTest {
 
         assertTrue(processor.process(event, "corr-f27-1"));
 
-        List<NotificationRecord> unreadBefore = processor.findByClient(42L, true);
+        List<NotificationRecord> unreadBefore = processor.findByClient("42", true);
         assertEquals(1, unreadBefore.size());
         assertFalse(unreadBefore.get(0).read());
 
@@ -42,7 +42,7 @@ class NotificationHistoryAndChannelsTest {
         assertTrue(marked.read());
         assertNotNull(marked.readAt());
 
-        assertTrue(processor.findByClient(42L, true).isEmpty());
-        assertEquals(1, processor.findByClient(42L, false).size());
+        assertTrue(processor.findByClient("42", true).isEmpty());
+        assertEquals(1, processor.findByClient("42", false).size());
     }
 }

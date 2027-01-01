@@ -18,10 +18,10 @@ import java.util.logging.Logger;
 public class NotificationWebSocketEndpoint {
 
     private static final Logger LOGGER = Logger.getLogger(NotificationWebSocketEndpoint.class.getName());
-    private static final ConcurrentHashMap<Long, Set<Session>> SESSIONS = new ConcurrentHashMap<>();
+    private static final ConcurrentHashMap<String, Set<Session>> SESSIONS = new ConcurrentHashMap<>();
 
     @OnOpen
-    public void onOpen(Session session, @PathParam("clientId") Long clientId) throws IOException {
+    public void onOpen(Session session, @PathParam("clientId") String clientId) throws IOException {
         String query = session.getQueryString();
         if (query == null || !query.contains("token=")) {
             session.close(new CloseReason(CloseReason.CloseCodes.VIOLATED_POLICY, "Authentication token required"));
@@ -32,14 +32,14 @@ public class NotificationWebSocketEndpoint {
     }
 
     @OnClose
-    public void onClose(Session session, @PathParam("clientId") Long clientId) {
+    public void onClose(Session session, @PathParam("clientId") String clientId) {
         Set<Session> userSessions = SESSIONS.get(clientId);
         if (userSessions != null) {
             userSessions.remove(session);
         }
     }
 
-    public static void pushToClient(Long clientId, NotificationRecord record) {
+    public static void pushToClient(String clientId, NotificationRecord record) {
         if (clientId == null) {
             return;
         }

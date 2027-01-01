@@ -82,7 +82,7 @@ public class MongoNotificationStore {
         return Optional.ofNullable(updated);
     }
 
-    public List<NotificationRecord> findByClientId(Long clientId, boolean unreadOnly) {
+    public List<NotificationRecord> findByClientId(String clientId, boolean unreadOnly) {
         List<NotificationRecord> result = new ArrayList<>();
         for (NotificationRecord record : memoryStore.values()) {
             if (clientId != null && !clientId.equals(record.clientId())) {

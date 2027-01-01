@@ -90,7 +90,7 @@ public class NotificationProcessor {
         return store.markAsRead(eventId, Instant.now(clock));
     }
 
-    public List<NotificationRecord> findByClient(Long clientId, boolean unreadOnly) {
+    public List<NotificationRecord> findByClient(String clientId, boolean unreadOnly) {
         return store.findByClientId(clientId, unreadOnly);
     }
 

@@ -6,7 +6,7 @@ public record NotificationRecord(
         String eventId,
         String correlationId,
         String eventType,
-        Long clientId,
+        String clientId,
         Long transferId,
         String summary,
         Instant processedAt,
@@ -18,7 +18,7 @@ public record NotificationRecord(
             String eventId,
             String correlationId,
             String eventType,
-            Long clientId,
+            String clientId,
             Long transferId,
             String summary,
             Instant processedAt
