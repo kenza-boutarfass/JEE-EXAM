@@ -1,0 +1,43 @@
+server:
+  port: ${SERVER_PORT:8443}
+  ssl:
+    enabled: ${SSL_ENABLED:false}
+    key-store: ${SSL_KEYSTORE_PATH:/app/certs/gateway-keystore.p12}
+    key-store-password: ${SSL_KEYSTORE_PASSWORD:changeit}
+    key-store-type: PKCS12
+  servlet:
+    session:
+      cookie:
+        http-only: true
+        secure: ${SSL_ENABLED:false}
+        same-site: lax
+
+spring:
+  application:
+    name: api-gateway
+  data:
+    redis:
+      host: ${REDIS_HOST:redis}
+      port: ${REDIS_PORT:6379}
+      timeout: 1500ms
+
+bankcore:
+  gateway:
+    rate-limit:
+      requests-per-minute: ${RATE_LIMIT_PER_MINUTE:100}
+      use-redis: ${RATE_LIMIT_USE_REDIS:true}
+    routes:
+      core-url: ${CORE_SERVICE_URL:http://bankcore-core:8080}
+      card-url: ${CARD_SERVICE_URL:http://card-service:8084}
+      fraud-url: ${FRAUD_SERVICE_URL:http://fraud-service:8085}
+      compliance-url: ${COMPLIANCE_SERVICE_URL:http://compliance-service:8087}
+      notification-url: ${NOTIFICATION_SERVICE_URL:http://notification-service:8080}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: always

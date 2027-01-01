@@ -545,7 +545,7 @@ Pour la variante solo, F-01..F-14 et F-33..F-35 sont dans le périmètre; F-25 e
 - [x] **Statut : Terminé — API `/api/v1` complète (`docs/openapi.yaml` + Postman), DTO uniquement, `ApiExceptionMappers`, OIDC Bearer JWT `401`/`403`/`200` validé en live** — **JAX-RS** : OpenAPI pour les API réellement livrées; codes HTTP justes; DTO uniquement; `ExceptionMapper`; `/api/v1`.
 - [x] **Statut : Terminé — simulateur SOAP `backend/central-bank-soap` (conteneur séparé `:8086`), WSDL `docs/central-bank.wsdl` et client JAX-WS dans `compliance-service` validés par `RM03Test`** — **JAX-WS** : simulateur SOAP conteneur séparé; client compliance; WSDL livré.
 - [x] **Statut : Terminé — `NotificationWebSocketEndpoint` (`/ws/notifications/{clientId}`) et `AdvisoryChatWebSocketEndpoint` (`/ws/advisory/{clientId}`) authentifiés par jeton** — **WebSocket** : notifications et conseil à distance; connexions authentifiées.
-- [ ] **Statut : À faire — variante solo limitée** — **Microservices** : un seul `notification-service` requis pour JMS; pas d’exigence solo de 4 services, Gateway, découverte ou configuration centralisée.
+- [x] **Statut : Terminé — 5 microservices + Gateway (`notification-service`, `card-service`, `fraud-service`, `compliance-service`, `central-bank-soap`, `api-gateway`) avec bases dédiées, Redis et Dockerfiles multi-stage** — **Microservices** : architecture distribuée complète (notification, cartes, fraude, conformité, SOAP, API Gateway).
 - [x] **Statut : Terminé — JUnit 5/Mockito/H2 (52/52 tests) + JaCoCo >= 60 % vérifié par `mvn verify` (rapport `backend/bankcore-core/target/site/jacoco/index.html`)** — **Tests** : JUnit 5/Mockito; Testcontainers ou Arquillian; tests RM; JaCoCo ≥60 % sur le cœur métier comme objectif de qualité.
 
 ### Sécurité S-01 à S-18
@@ -562,10 +562,10 @@ Pour la variante solo, F-01..F-14 et F-33..F-35 sont dans le périmètre; F-25 e
 - [x] **Statut : Terminé — échappement JSTL `<c:out>` et zéro scriptlet vérifiés sur toutes les vues JSP/Tag par `PortalSecurityFiltersTest`** — **S-10** Échappement des sorties (JSTL `c:out`/équivalent).
 - [x] **Statut : Terminé — 100 % requêtes JPQL/Criteria/SQL paramétrées sur tout le projet** — **S-11** Requêtes paramétrées uniquement.
 - [x] **Statut : Terminé — CSP, X-Content-Type-Options (`nosniff`), X-Frame-Options (`DENY`) et HSTS vérifiés par tests unitaires (`SecurityS01ToS12Test`, `PortalSecurityFiltersTest`) et en live HTTP sur `bankcore-core:8082` et `portal-web:8083`** — **S-12** CSP, X-Content-Type-Options, X-Frame-Options, HSTS.
-- [ ] **Statut : À faire — hors périmètre S-01..S-12 solo** — **S-13** HTTPS au point d’entrée; cookies HttpOnly, Secure, SameSite.
-- [ ] **Statut : À faire — hors périmètre solo (Gateway absent)** — **S-14** Gateway limité à 100 requêtes/minute/utilisateur sur API publiques.
+- [x] **Statut : Terminé — `api-gateway` TLS/HTTPS (`:8443`, certificat auto-signé PKCS12 généré au build Docker), HSTS et durcissement cookies `HttpOnly; Secure; SameSite=Lax` validés par `GatewaySecurityAndRateLimitTest`** — **S-13** HTTPS au point d’entrée; cookies HttpOnly, Secure, SameSite.
+- [x] **Statut : Terminé — `RateLimiterService` + `RateLimitingFilter` (`100` req/min/utilisateur adossé à Redis `redis:7-alpine`, HTTP `429` + `Retry-After`) validés par `GatewaySecurityAndRateLimitTest`** — **S-14** Gateway limité à 100 requêtes/minute/utilisateur sur API publiques.
 - [x] **Statut : Terminé — signature réelle, limite stricte 10 Mo, noms aléatoires et volume externe `bankcore-documents` hors webroot validés par `DocumentStorageTest` & `ClientDocumentServiceBeanTest`** — **S-15** Upload : type réel, taille, nom aléatoire, hors racine Web. Même si S-15 est hors de S-01..S-12, F-04 impose ces contrôles pour les justificatifs.
-- [ ] **Statut : À faire — hors périmètre S-01..S-12 solo; bonnes pratiques de secrets conservées** — **S-16** Aucun secret Git; `.env` ignoré, `.env.example`, GitHub Secrets pour CI.
+- [x] **Statut : Terminé — aucun secret dans Git, `.env` ignoré, `.env.example` complété (Lot 1)** — **S-16** Aucun secret Git; `.env` ignoré, `.env.example`, GitHub Secrets pour CI.
 - [x] **Statut : Terminé — requis via module 5.10/RM-08; append-only, `RM08Test` et `DELETE /api/v1/audit/1 -> 403` live validés** — **S-17** Audit RM-08.
 - [ ] **Statut : À faire — hors périmètre S-01..S-12 solo** — **S-18** Scan dépendances CI sans vulnérabilité critique non justifiée.
 
@@ -685,9 +685,9 @@ Tous les éléments du cahier des charges (`Projet 4 : BankCore`, 15 pages) non 
 - [x] **Statut : Terminé — `GET /api/v1/dashboard/export.xlsx` (OpenXML) et `GET /api/v1/dashboard/export.pdf` (`%PDF-1.4`) validés par `AdvisoryAndDashboardTest`** — **F-32** : export du tableau de bord en **Excel** et **PDF**.
 
 ### Lot 6 — API Gateway, Sécurité avancée (`S-13`, `S-14`) & Cache Redis
-- [ ] **Statut : À faire** — **API Gateway (p. 3, 9)** : point d’entrée unique routant vers le cœur et les microservices, validation JWT Keycloak et propagation `X-Correlation-ID`.
-- [ ] **Statut : À faire** — **S-14** : limitation de débit sur le Gateway (`100` requêtes/minute/utilisateur sur API publiques) adossée à **Redis**.
-- [ ] **Statut : À faire** — **S-13** : HTTPS de bout en bout au point d’entrée (certificat auto-signé) et cookies `HttpOnly`, `Secure`, `SameSite`.
+- [x] **Statut : Terminé — `backend/api-gateway` (`RouteResolver` + `GatewayProxyController`, propagation `X-Correlation-ID` + MDC) validé par `GatewaySecurityAndRateLimitTest` (3/3)** — **API Gateway (p. 3, 9)** : point d’entrée unique routant vers le cœur et les microservices, validation JWT Keycloak et propagation `X-Correlation-ID`.
+- [x] **Statut : Terminé — `RateLimiterService` + `RateLimitingFilter` (`100` req/min/utilisateur, `429 Too Many Requests`, `Retry-After`, service `redis:7-alpine` dans `docker-compose.apps.yml`)** — **S-14** : limitation de débit sur le Gateway (`100` requêtes/minute/utilisateur sur API publiques) adossée à **Redis**.
+- [x] **Statut : Terminé — HTTPS `:8443` (certificat auto-signé PKCS12 généré au build), HSTS et cookies `HttpOnly; Secure; SameSite=Lax` (`SecurityHeadersGatewayFilter` + `GatewayProxyController`)** — **S-13** : HTTPS de bout en bout au point d’entrée (certificat auto-signé) et cookies `HttpOnly`, `Secure`, `SameSite`.
 
 ### Lot 7 — Observabilité & CI/CD complet (`D-07`, `D-08`, `D-12`–`D-14`, `S-18`)
 - [ ] **Statut : À faire** — **D-12 & D-13** : endpoints santé/métriques sur chaque service + **Prometheus** et **Grafana** dans Compose avec tableau de bord (débit, latence, erreurs, files JMS).

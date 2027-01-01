@@ -211,6 +211,53 @@ services:
       retries: 10
       start_period: 15s
 
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "127.0.0.1:6379:6379"
+    networks:
+      - backend
+      - data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  api-gateway:
+    build:
+      context: .
+      dockerfile: backend/api-gateway/Dockerfile
+    image: bankcore-api-gateway:0.1.0-SNAPSHOT
+    environment:
+      SERVER_PORT: 8443
+      SSL_ENABLED: "true"
+      SSL_KEYSTORE_PATH: /app/certs/gateway-keystore.p12
+      SSL_KEYSTORE_PASSWORD: ${GATEWAY_KEYSTORE_PASSWORD:-changeit}
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      RATE_LIMIT_PER_MINUTE: 100
+      RATE_LIMIT_USE_REDIS: "true"
+      CORE_SERVICE_URL: http://bankcore-core:8080
+      CARD_SERVICE_URL: http://card-service:8084
+      FRAUD_SERVICE_URL: http://fraud-service:8085
+      COMPLIANCE_SERVICE_URL: http://compliance-service:8087
+      NOTIFICATION_SERVICE_URL: http://notification-service:8080
+    ports:
+      - "127.0.0.1:8443:8443"
+    networks:
+      - frontend
+      - backend
+    depends_on:
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget --no-check-certificate -qO- https://127.0.0.1:8443/actuator/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 25s
+
 volumes:
   bankcore-documents:
   mongodb-data:

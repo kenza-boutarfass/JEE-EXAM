@@ -19,6 +19,7 @@
         <module>backend/fraud-service</module>
         <module>backend/central-bank-soap</module>
         <module>backend/compliance-service</module>
+        <module>backend/api-gateway</module>
     </modules>
 
     <properties>
