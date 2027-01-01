@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://schemas.xmlsoap.org/wsdl/"
+             xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+             xmlns:tns="http://centralbank.bankcore.ensam.ma/"
+             xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+             targetNamespace="http://centralbank.bankcore.ensam.ma/"
+             name="CentralBankScoringService">
+    <types>
+        <xsd:schema targetNamespace="http://centralbank.bankcore.ensam.ma/">
+            <xsd:element name="evaluateCreditScore" type="tns:evaluateCreditScore"/>
+            <xsd:element name="evaluateCreditScoreResponse" type="tns:evaluateCreditScoreResponse"/>
+            <xsd:complexType name="evaluateCreditScore">
+                <xsd:sequence>
+                    <xsd:element name="cin" type="xsd:string" minOccurs="0"/>
+                    <xsd:element name="requestedAmount" type="xsd:decimal" minOccurs="0"/>
+                </xsd:sequence>
+            </xsd:complexType>
+            <xsd:complexType name="evaluateCreditScoreResponse">
+                <xsd:sequence>
+                    <xsd:element name="scoreResult" type="tns:CentralBankScoreResult" minOccurs="0"/>
+                </xsd:sequence>
+            </xsd:complexType>
+            <xsd:complexType name="CentralBankScoreResult">
+                <xsd:sequence>
+                    <xsd:element name="cin" type="xsd:string" minOccurs="0"/>
+                    <xsd:element name="creditScore" type="xsd:int"/>
+                    <xsd:element name="blacklisted" type="xsd:boolean"/>
+                    <xsd:element name="maxAllowedExposure" type="xsd:decimal" minOccurs="0"/>
+                    <xsd:element name="evaluatedAt" type="xsd:string" minOccurs="0"/>
+                    <xsd:element name="referenceCode" type="xsd:string" minOccurs="0"/>
+                </xsd:sequence>
+            </xsd:complexType>
+        </xsd:schema>
+    </types>
+
+    <message name="evaluateCreditScore">
+        <part name="parameters" element="tns:evaluateCreditScore"/>
+    </message>
+    <message name="evaluateCreditScoreResponse">
+        <part name="parameters" element="tns:evaluateCreditScoreResponse"/>
+    </message>
+
+    <portType name="CentralBankScoringPortType">
+        <operation name="evaluateCreditScore">
+            <input message="tns:evaluateCreditScore"/>
+            <output message="tns:evaluateCreditScoreResponse"/>
+        </operation>
+    </portType>
+
+    <binding name="CentralBankScoringPortBinding" type="tns:CentralBankScoringPortType">
+        <soap:binding transport="http://schemas.xmlsoap.org/soap/http" style="document"/>
+        <operation name="evaluateCreditScore">
+            <soap:operation soapAction=""/>
+            <input><soap:body use="literal"/></input>
+            <output><soap:body use="literal"/></output>
+        </operation>
+    </binding>
+
+    <service name="CentralBankScoringService">
+        <port name="CentralBankScoringPort" binding="tns:CentralBankScoringPortBinding">
+            <soap:address location="http://central-bank-soap:8086/ws/central-bank"/>
+        </port>
+    </service>
+</definitions>
