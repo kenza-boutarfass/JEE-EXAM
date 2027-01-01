@@ -133,5 +133,52 @@ services:
       retries: 12
       start_period: 25s
 
+  central-bank-soap:
+    build:
+      context: .
+      dockerfile: backend/central-bank-soap/Dockerfile
+    image: bankcore-central-bank-soap:0.1.0-SNAPSHOT
+    environment:
+      SOAP_PORT: 8086
+    ports:
+      - "127.0.0.1:8086:8086"
+    networks:
+      - backend
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8086/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  compliance-service:
+    build:
+      context: .
+      dockerfile: backend/compliance-service/Dockerfile
+    image: bankcore-compliance-service:0.1.0-SNAPSHOT
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      COMPLIANCE_DB: bankcore_compliance
+      POSTGRES_USER: ${POSTGRES_USER:-bankcore}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me-local}
+      CENTRAL_BANK_WSDL_URL: http://central-bank-soap:8086/ws/central-bank?wsdl
+    ports:
+      - "127.0.0.1:8087:8087"
+    networks:
+      - backend
+      - data
+    depends_on:
+      postgres:
+        condition: service_healthy
+      central-bank-soap:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8087/actuator/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 25s
+
 volumes:
   bankcore-documents:

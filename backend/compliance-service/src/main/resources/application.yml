@@ -1,0 +1,32 @@
+server:
+  port: ${SERVER_PORT:8087}
+
+spring:
+  application:
+    name: compliance-service
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_HOST:postgres}:${POSTGRES_PORT:5432}/${COMPLIANCE_DB:bankcore_compliance}
+    username: ${POSTGRES_USER:bankcore}
+    password: ${POSTGRES_PASSWORD:change-me-local}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+
+bankcore:
+  compliance:
+    central-bank-wsdl-url: ${CENTRAL_BANK_WSDL_URL:http://central-bank-soap:8086/ws/central-bank?wsdl}
+    min-credit-score: 550
+    circuit-breaker:
+      failure-threshold: 3
+      open-duration-seconds: 30
+    reevaluation-fixed-delay-ms: 60000
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: always

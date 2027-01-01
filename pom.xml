@@ -17,6 +17,8 @@
         <module>backend/notification-service</module>
         <module>backend/card-service</module>
         <module>backend/fraud-service</module>
+        <module>backend/central-bank-soap</module>
+        <module>backend/compliance-service</module>
     </modules>
 
     <properties>

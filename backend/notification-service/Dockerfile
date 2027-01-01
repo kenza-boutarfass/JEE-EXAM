@@ -7,6 +7,8 @@ COPY backend/bankcore-core/pom.xml backend/bankcore-core/pom.xml
 COPY backend/notification-service/pom.xml backend/notification-service/pom.xml
 COPY backend/card-service/pom.xml backend/card-service/pom.xml
 COPY backend/fraud-service/pom.xml backend/fraud-service/pom.xml
+COPY backend/central-bank-soap/pom.xml backend/central-bank-soap/pom.xml
+COPY backend/compliance-service/pom.xml backend/compliance-service/pom.xml
 COPY backend/bankcore-core/src backend/bankcore-core/src
 COPY backend/notification-service/src backend/notification-service/src
 RUN --mount=type=cache,id=bankcore-m2,target=/root/.m2 \
