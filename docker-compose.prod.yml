@@ -1,0 +1,215 @@
+# D-08 : Production Compose using published GHCR images (no build blocks).
+# Usage: IMAGE_TAG=v1.0.0 GHCR_OWNER=kenza-boutarfass docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d
+services:
+  bankcore-core:
+    image: ghcr.io/${GHCR_OWNER:-kenza-boutarfass}/bankcore-bankcore-core:${IMAGE_TAG:-v1.0.0}
+    restart: unless-stopped
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      POSTGRES_DB: ${BANKCORE_DEMO_DB:-bankcore_demo}
+      POSTGRES_USER: ${POSTGRES_USER:-bankcore}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+      BANKCORE_DOCUMENT_STORAGE: /opt/jboss/bankcore-documents
+      BANKCORE_OIDC_ENABLED: "true"
+      BANKCORE_OIDC_JWKS_URL: http://keycloak:8080/realms/bankcore/protocol/openid-connect/certs
+      BANKCORE_OIDC_ISSUERS: http://localhost:8081/realms/bankcore,http://keycloak:8080/realms/bankcore
+      BANKCORE_OIDC_AUDIENCE: account
+    volumes:
+      - bankcore-documents:/opt/jboss/bankcore-documents
+    networks:
+      - backend
+      - data
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  notification-service:
+    image: ghcr.io/${GHCR_OWNER:-kenza-boutarfass}/bankcore-notification-service:${IMAGE_TAG:-v1.0.0}
+    restart: unless-stopped
+    environment:
+      MAILHOG_HOST: mailhog
+      MAILHOG_PORT: 1025
+      MAILHOG_ENABLED: "true"
+      MONGODB_URI: mongodb://mongodb:27017
+      MONGODB_DATABASE: bankcore_notifications
+    networks:
+      - backend
+      - data
+    depends_on:
+      artemis:
+        condition: service_healthy
+      mongodb:
+        condition: service_healthy
+
+  portal-web:
+    image: ghcr.io/${GHCR_OWNER:-kenza-boutarfass}/bankcore-portal-web:${IMAGE_TAG:-v1.0.0}
+    restart: unless-stopped
+    environment:
+      BANKCORE_CORE_API_URL: http://bankcore-core:8080/api/v1
+      BANKCORE_KEYCLOAK_TOKEN_URL: http://keycloak:8080/realms/bankcore/protocol/openid-connect/token
+      BANKCORE_KEYCLOAK_CLIENT_ID: portal-web
+    ports:
+      - "127.0.0.1:8083:8080"
+    networks:
+      - frontend
+      - backend
+    depends_on:
+      - bankcore-core
+
+  card-service:
+    image: ghcr.io/${GHCR_OWNER:-kenza-boutarfass}/bankcore-card-service:${IMAGE_TAG:-v1.0.0}
+    restart: unless-stopped
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      CARD_DB: bankcore_cards
+      POSTGRES_USER: ${POSTGRES_USER:-bankcore}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+    networks:
+      - backend
+      - data
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  fraud-service:
+    image: ghcr.io/${GHCR_OWNER:-kenza-boutarfass}/bankcore-fraud-service:${IMAGE_TAG:-v1.0.0}
+    restart: unless-stopped
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      FRAUD_DB: bankcore_fraud
+      POSTGRES_USER: ${POSTGRES_USER:-bankcore}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+      ARTEMIS_BROKER_URL: tcp://artemis:61616
+      ARTEMIS_USER: ${ARTEMIS_USER:-bankcore}
+      ARTEMIS_PASSWORD: ${ARTEMIS_PASSWORD:?ARTEMIS_PASSWORD is required}
+      CARD_SERVICE_URL: http://card-service:8084
+    networks:
+      - backend
+      - data
+    depends_on:
+      postgres:
+        condition: service_healthy
+      artemis:
+        condition: service_healthy
+
+  central-bank-soap:
+    image: ghcr.io/${GHCR_OWNER:-kenza-boutarfass}/bankcore-central-bank-soap:${IMAGE_TAG:-v1.0.0}
+    restart: unless-stopped
+    environment:
+      SOAP_PORT: 8086
+    networks:
+      - backend
+
+  compliance-service:
+    image: ghcr.io/${GHCR_OWNER:-kenza-boutarfass}/bankcore-compliance-service:${IMAGE_TAG:-v1.0.0}
+    restart: unless-stopped
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      COMPLIANCE_DB: bankcore_compliance
+      POSTGRES_USER: ${POSTGRES_USER:-bankcore}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+      CENTRAL_BANK_WSDL_URL: http://central-bank-soap:8086/ws/central-bank?wsdl
+    networks:
+      - backend
+      - data
+    depends_on:
+      postgres:
+        condition: service_healthy
+      central-bank-soap:
+        condition: service_started
+
+  api-gateway:
+    image: ghcr.io/${GHCR_OWNER:-kenza-boutarfass}/bankcore-api-gateway:${IMAGE_TAG:-v1.0.0}
+    restart: unless-stopped
+    environment:
+      SERVER_PORT: 8443
+      SSL_ENABLED: "true"
+      SSL_KEYSTORE_PATH: /app/certs/gateway-keystore.p12
+      SSL_KEYSTORE_PASSWORD: ${GATEWAY_KEYSTORE_PASSWORD:-changeit}
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      RATE_LIMIT_PER_MINUTE: 100
+      RATE_LIMIT_USE_REDIS: "true"
+      CORE_SERVICE_URL: http://bankcore-core:8080
+      CARD_SERVICE_URL: http://card-service:8084
+      FRAUD_SERVICE_URL: http://fraud-service:8085
+      COMPLIANCE_SERVICE_URL: http://compliance-service:8087
+      NOTIFICATION_SERVICE_URL: http://notification-service:8080
+    ports:
+      - "127.0.0.1:8443:8443"
+    networks:
+      - frontend
+      - backend
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    networks:
+      - backend
+      - data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  mongodb:
+    image: mongo:7
+    restart: unless-stopped
+    volumes:
+      - mongodb-data:/data/db
+    networks:
+      - data
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  mailhog:
+    image: mailhog/mailhog:v1.0.1
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8025:8025"
+    networks:
+      - backend
+
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    restart: unless-stopped
+    volumes:
+      - ./infra/observability/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports:
+      - "127.0.0.1:9090:9090"
+    networks:
+      - backend
+
+  grafana:
+    image: grafana/grafana:11.3.0
+    restart: unless-stopped
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?GRAFANA_ADMIN_PASSWORD is required}
+    volumes:
+      - ./infra/observability/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./infra/observability/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    ports:
+      - "127.0.0.1:3000:3000"
+    networks:
+      - frontend
+      - backend
+    depends_on:
+      - prometheus
+
+volumes:
+  bankcore-documents:
+  mongodb-data:
+  grafana-data:

@@ -533,7 +533,7 @@ Pour la variante solo, F-01..F-14 et F-33..F-35 sont dans le périmètre; F-25 e
 - [x] **Statut : Terminé** — **RM-06** Maximum 20 000 MAD/jour vers bénéficiaires externes; >50 000 MAD double validation; après plus de 3 codes erronés, blocage des virements en ligne pendant 24 h.
 - [x] **Statut : Terminé** — **RM-07** Two concurrent debits: at most one succeeds if balance does not cover both; clear message; overdraft never exceeded.
 - [x] **Statut : Terminé — journal append-only (`@PreUpdate`/`@PreRemove`, `DELETE /api/v1/audit/1` -> `403` vérifié en live même pour ADMIN), `@AroundInvoke`, `REQUIRES_NEW` et `RM08Test` (3/3) validés** — **RM-08** Toute lecture/modification de compte/opération auditée; journal insert-only, non modifiable même par ADMIN.
-- [x] **Statut : Terminé — 52/52 tests verts (`mvn verify`), dont les 5 classes `RM01Test`, `RM02Test`, `RM06Test`, `RM07Test`, `RM08Test`, `SecurityS01ToS12Test`, `PortalSecurityFiltersTest`, `TransferNotificationMDBTest`, et seuil JaCoCo >= 60 % vérifié automatiquement sur le cœur métier** — Tests nommés `RM01Test`, `RM02Test`, `RM06Test`, `RM07Test`, `RM08Test` pour chaque règle applicable à la variante solo. RM-03 à RM-05 sont hors périmètre.
+- [x] **Statut : Terminé — 68/68 tests verts sur les 9 modules Maven (`mvn verify`), dont les 8 classes `RM01Test` à `RM08Test`, `SecurityS01ToS12Test`, `PortalSecurityFiltersTest`, `TransferNotificationMDBTest`, `NotificationHistoryAndChannelsTest`, `AdvisoryAndDashboardTest`, `GatewaySecurityAndRateLimitTest`, et seuil JaCoCo >= 60 % vérifié automatiquement sur le cœur métier** — Tests nommés `RM01Test` à `RM08Test` pour chaque règle métier.
 
 ### Exigences techniques
 
@@ -567,7 +567,7 @@ Pour la variante solo, F-01..F-14 et F-33..F-35 sont dans le périmètre; F-25 e
 - [x] **Statut : Terminé — signature réelle, limite stricte 10 Mo, noms aléatoires et volume externe `bankcore-documents` hors webroot validés par `DocumentStorageTest` & `ClientDocumentServiceBeanTest`** — **S-15** Upload : type réel, taille, nom aléatoire, hors racine Web. Même si S-15 est hors de S-01..S-12, F-04 impose ces contrôles pour les justificatifs.
 - [x] **Statut : Terminé — aucun secret dans Git, `.env` ignoré, `.env.example` complété (Lot 1)** — **S-16** Aucun secret Git; `.env` ignoré, `.env.example`, GitHub Secrets pour CI.
 - [x] **Statut : Terminé — requis via module 5.10/RM-08; append-only, `RM08Test` et `DELETE /api/v1/audit/1 -> 403` live validés** — **S-17** Audit RM-08.
-- [ ] **Statut : À faire — hors périmètre S-01..S-12 solo** — **S-18** Scan dépendances CI sans vulnérabilité critique non justifiée.
+- [x] **Statut : Terminé — scans Trivy (`vuln,secret,misconfig`) et OWASP Dependency-Check configurés dans `.github/workflows/ci.yml`** — **S-18** Scan dépendances CI sans vulnérabilité critique non justifiée.
 
 ### DevOps D-01 à D-14 et bonus
 
@@ -577,15 +577,15 @@ Pour la variante solo, F-01..F-14 et F-33..F-35 sont dans le périmètre; F-25 e
 - [ ] **Statut : À faire** — **D-04** Commits conventionnels petits et vérifiés sur l’unique `main` (référence d’issue si un backlog GitHub est utilisé).
 - [ ] **Statut : À faire — conseillé en solo** — **D-05** Issues par fonctionnalité et Kanban; l’assignation est à toi seule.
 - [ ] **Statut : À faire — groupes de 2+** — **D-06** Tags `v0.1.0` S4, `v0.2.0` S6, `v1.0.0` rendu, notes de version. En solo, taguer les releases utiles est facultatif sauf consigne de remise.
-- [ ] **Statut : À faire** — **CI** (complète obligatoire pour groupes 2+; conseillée en solo) : compilation, tests, JaCoCo seuil 60 %, quality gate, Dependency-Check, Trivy. Pour le workflow solo, déclencher au minimum sur push `main`, sans exiger PR ni `develop`.
-- [ ] **Statut : À faire — bonus/ groupes concernés** — **D-07** Release sur `v*`, images version + SHA publiées GHCR.
-- [ ] **Statut : À faire — bonus/ groupes concernés** — **D-08** `docker-compose.prod.yml` utilise les images publiées, sans reconstruction.
+- [x] **Statut : Terminé — `.github/workflows/ci.yml` exécute `mvn verify` (68 tests + JaCoCo ≥ 60 %), upload du rapport JaCoCo, Trivy (`vuln,secret,misconfig`) et OWASP Dependency-Check** — **CI** : compilation, tests, JaCoCo seuil 60 %, Dependency-Check, Trivy.
+- [x] **Statut : Terminé — `.github/workflows/release.yml` construit et publie les 8 images Docker sur GHCR (version + SHA + `latest`) sur tag `v*` avec GitHub Release auto-générée** — **D-07** Release sur `v*`, images version + SHA publiées GHCR.
+- [x] **Statut : Terminé — `docker-compose.prod.yml` utilise uniquement les images GHCR publiées sans directive `build:`** — **D-08** `docker-compose.prod.yml` utilise les images publiées, sans reconstruction.
 - [x] **Statut : Terminé — requis en solo — Dockerfiles multi-stage non-root (UID 1000, cache BuildKit IPv4) construits et démarrés avec succès pour `bankcore-core` (WAR), `notification-service` et `portal-web`** — **D-09** Dockerfile pour chaque composant applicatif; multi-stage, JRE légère et utilisateur non-root selon compatibilité du runtime retenu.
 - [x] **Statut : Terminé — requis en solo — overlay `docker-compose.apps.yml` déployé sans interruption de `docker-compose.yml`; les 6 services (`postgres`, `artemis`, `keycloak`, `bankcore-core`, `notification-service`, `portal-web`) sont tous `Up (healthy)` et testés en live** — **D-10** Docker Compose de démarrage; conserver les services/ports/volumes/réseaux déjà utilisés et ajouter les healthchecks nécessaires sans interruption de l’infrastructure.
 - [x] **Statut : Terminé — `scripts/seed-demo-data.sql` et `scripts/seed-demo-data.ps1` exécutés et vérifiés sur `bankcore_demo` (3 agences, 10 conseillers + 7 rôles, 302 clients, 304 comptes, 1 000 opérations)** — **D-11** Données synthétiques au démarrage : 3 agences, 10 conseillers, 300 clients, 1 000 opérations et comptes de démo requis; utiliser une base de démonstration isolée.
-- [ ] **Statut : À faire — groupes de 3+** — **D-12** Santé et métriques de chaque service.
-- [ ] **Statut : À faire — groupes de 3+** — **D-13** Prometheus/Grafana : débit, latence, erreurs, taille de files JMS.
-- [ ] **Statut : À faire — extension solo facultative** — **D-14** Logs JSON et correlation ID propagé par le Gateway (pas de Gateway autonome dans la variante solo).
+- [x] **Statut : Terminé — endpoints `/actuator/health`, `/actuator/metrics`, `/actuator/prometheus` (Micrometer) et `/health` sur chaque service** — **D-12** Santé et métriques de chaque service.
+- [x] **Statut : Terminé — `prometheus` (`:9090`, `infra/observability/prometheus.yml`) et `grafana` (`:3000`, dashboard pré-provisionné `bankcore-overview.json` : débit, latence, 5xx, JVM, Artemis JMS) dans `docker-compose.apps.yml`** — **D-13** Prometheus/Grafana : débit, latence, erreurs, taille de files JMS.
+- [x] **Statut : Terminé — logs structurés JSON (`logback-spring.xml`) avec `correlationId` MDC généré/propagé par `api-gateway` (`CorrelationIdFilter`)** — **D-14** Logs JSON et correlation ID propagé par le Gateway.
 - [ ] **Statut : À faire — obligation groupes de 2+; solo : démarrage applicatif avec l’infrastructure préservée** — Livraison démarrable après configuration locale; ne pas relancer/recréer les services déjà actifs ni changer leurs ports.
 - [ ] **Statut : À faire** — **Bonus facultatifs** : Kubernetes Minikube/Kind + manifests/Helm; OpenTelemetry + Jaeger/Zipkin; Loki/ELK; déploiement VM cloud. À faire seulement après les exigences du périmètre; un cloud peut entraîner un coût et n’est pas nécessaire à l’objectif gratuit.
 
@@ -690,8 +690,8 @@ Tous les éléments du cahier des charges (`Projet 4 : BankCore`, 15 pages) non 
 - [x] **Statut : Terminé — HTTPS `:8443` (certificat auto-signé PKCS12 généré au build), HSTS et cookies `HttpOnly; Secure; SameSite=Lax` (`SecurityHeadersGatewayFilter` + `GatewayProxyController`)** — **S-13** : HTTPS de bout en bout au point d’entrée (certificat auto-signé) et cookies `HttpOnly`, `Secure`, `SameSite`.
 
 ### Lot 7 — Observabilité & CI/CD complet (`D-07`, `D-08`, `D-12`–`D-14`, `S-18`)
-- [ ] **Statut : À faire** — **D-12 & D-13** : endpoints santé/métriques sur chaque service + **Prometheus** et **Grafana** dans Compose avec tableau de bord (débit, latence, erreurs, files JMS).
-- [ ] **Statut : À faire** — **D-14** : logs structurés JSON avec identifiant de corrélation propagé par le Gateway.
-- [ ] **Statut : À faire** — **S-18 & CI complète** : scan OWASP Dependency-Check et Trivy dans `.github/workflows/ci.yml`.
-- [ ] **Statut : À faire** — **D-07 & D-08** : workflow `.github/workflows/release.yml` (tag `v*`, push GHCR) et `docker-compose.prod.yml` utilisant les images publiées.
+- [x] **Statut : Terminé — `micrometer-registry-prometheus` (`/actuator/prometheus`), `infra/observability/prometheus.yml`, dashboard Grafana pré-provisionné `bankcore-overview.json` et services `prometheus` (`:9090`) + `grafana` (`:3000`) dans `docker-compose.apps.yml`** — **D-12 & D-13** : endpoints santé/métriques sur chaque service + **Prometheus** et **Grafana** dans Compose avec tableau de bord (débit, latence, erreurs, files JMS).
+- [x] **Statut : Terminé — `logback-spring.xml` JSON structuré (`timestamp`, `level`, `service`, `correlationId`, `logger`, `message`) sur les 4 microservices Spring Boot + `CorrelationIdFilter` Gateway** — **D-14** : logs structurés JSON avec identifiant de corrélation propagé par le Gateway.
+- [x] **Statut : Terminé — `.github/workflows/ci.yml` complété avec `aquasecurity/trivy-action` (`vuln,secret,misconfig`) et `dependency-check-maven` + upload rapport JaCoCo** — **S-18 & CI complète** : scan OWASP Dependency-Check et Trivy dans `.github/workflows/ci.yml`.
+- [x] **Statut : Terminé — `.github/workflows/release.yml` (tag `v*`, push 8 images GHCR version+SHA) et `docker-compose.prod.yml` sans `build:`** — **D-07 & D-08** : workflow `.github/workflows/release.yml` (tag `v*`, push GHCR) et `docker-compose.prod.yml` utilisant les images publiées.
 
