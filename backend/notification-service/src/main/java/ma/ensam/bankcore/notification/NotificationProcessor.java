@@ -9,38 +9,40 @@ import java.time.Clock;
 import java.time.Instant;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.List;
 import java.util.Objects;
-import java.util.concurrent.ConcurrentHashMap;
+import java.util.Optional;
 import java.util.logging.Logger;
 
 /**
  * Traitement idempotent des événements JMS dans notification-service.
- * Déduplique strictement sur {@code eventId} pour résister aux redélivrances
- * et aux redémarrages sans double notification client.
+ * Déduplique strictement sur {@code eventId}, persiste l'historique (lu/non lu)
+ * dans MongoDB (F-27), envoie l'email vers MailHog, le SMS simulé et la notification
+ * temps réel WebSocket (F-26).
  */
 @Singleton
 @ConcurrencyManagement(ConcurrencyManagementType.BEAN)
 public class NotificationProcessor {
     private static final Logger LOGGER = Logger.getLogger(NotificationProcessor.class.getName());
 
-    private final ConcurrentHashMap<String, NotificationRecord> processedEvents = new ConcurrentHashMap<>();
+    private final MongoNotificationStore store;
+    private final MailHogEmailSender emailSender;
     private final Clock clock;
 
     public NotificationProcessor() {
-        this(Clock.systemUTC());
+        this(Clock.systemUTC(), new MongoNotificationStore(), new MailHogEmailSender());
     }
 
     NotificationProcessor(Clock clock) {
-        this.clock = Objects.requireNonNull(clock, "clock is required");
+        this(clock, new MongoNotificationStore("", "bankcore_notifications"), new MailHogEmailSender("localhost", 1025, "noreply@bankcore.ensam.ma", false));
     }
 
-    /**
-     * Traite un événement métier de façon idempotente.
-     *
-     * @return {@code true} si la notification a été produite,
-     *         {@code false} si l'événement était déjà traité (doublon ignoré).
-     * @throws IllegalArgumentException si le contrat d'événement est invalide (permet le routage vers DLQ)
-     */
+    NotificationProcessor(Clock clock, MongoNotificationStore store, MailHogEmailSender emailSender) {
+        this.clock = Objects.requireNonNull(clock, "clock is required");
+        this.store = Objects.requireNonNull(store, "store is required");
+        this.emailSender = Objects.requireNonNull(emailSender, "emailSender is required");
+    }
+
     public boolean process(TransferEventDto event, String jmsCorrelationId) {
         if (event == null) {
             throw new IllegalArgumentException("TransferEventDto payload must not be null");
@@ -70,23 +72,34 @@ public class NotificationProcessor {
                 Instant.now(clock)
         );
 
-        NotificationRecord existing = processedEvents.putIfAbsent(event.getEventId(), candidate);
-        if (existing != null) {
+        if (!store.saveIfAbsent(candidate)) {
             LOGGER.info("[corr=" + correlationId + "] Doublon JMS ignoré (idempotence) : eventId="
                     + event.getEventId());
             return false;
         }
 
-        LOGGER.info("[corr=" + correlationId + "] Notification simulée envoyée : " + summary);
+        // F-26: Email (MailHog), SMS simulé, WebSocket temps réel
+        String recipientEmail = "client-" + (event.getClientId() == null ? "0" : event.getClientId()) + "@bankcore.ensam.ma";
+        emailSender.sendEmail(recipientEmail, "[BankCore] " + event.getEventType(), summary);
+        LOGGER.info("[corr=" + correlationId + "] SMS simulé envoyé : " + summary);
+        NotificationWebSocketEndpoint.pushToClient(event.getClientId(), candidate);
         return true;
     }
 
+    public Optional<NotificationRecord> markAsRead(String eventId) {
+        return store.markAsRead(eventId, Instant.now(clock));
+    }
+
+    public List<NotificationRecord> findByClient(Long clientId, boolean unreadOnly) {
+        return store.findByClientId(clientId, unreadOnly);
+    }
+
     public Collection<NotificationRecord> processedNotifications() {
-        return Collections.unmodifiableCollection(processedEvents.values());
+        return Collections.unmodifiableCollection(store.findAll());
     }
 
     public boolean hasProcessed(String eventId) {
-        return processedEvents.containsKey(eventId);
+        return store.exists(eventId);
     }
 
     private static String formatNotification(TransferEventDto event) {
