@@ -346,7 +346,7 @@ Les étapes et le contenu du planning ci-dessous sont conservés intégralement 
 - **Prompt Copilot :**
   > Prompt de référence pour les groupes concernés; ne pas exécuter pour la variante solo (cartes/RM-04 hors périmètre).
 
-#### Étape 16 — F-19 à F-21 et RM-05 : anti-fraude | **Statut : À faire — hors périmètre solo**
+#### Étape 16 — F-19 à F-21 et RM-05 : anti-fraude | **Statut : Terminé — microservice `backend/fraud-service` (Spring Boot 3.3.6 + Artemis JMS `operations.analyse`, base dédiée `bankcore_fraud`, blocage préventif vers `card-service`, Dockerfile + Compose `:8085`) et `RM05Test` (3/3) validés**
 
 - **Référence groupes concernés uniquement :** `fraud-service` avec sa propre base; réception asynchrone de chaque opération; scoring selon critères de l’enseignant; alertes et cycle `DETECTEE → EN_ANALYSE → CONFIRMEE ou REJETEE → CLOTUREE`; alerte analyste en moins d’une minute en temps réel et par email; blocage préventif de la carte. Ne pas réaliser cette étape pour la variante solo retenue.
 - **Commit proposé :** `feat(F-19-F-21): analyser les opérations et gérer les alertes fraude (#<issue>)`
@@ -505,9 +505,9 @@ Pour la variante solo, F-01..F-14 et F-33..F-35 sont dans le périmètre; F-25 e
 - [x] **Statut : Terminé — endpoint `POST /api/v1/cards/{cardId}/authorize` simulé et validé par `RM04Test`** — **F-16** Autorisation de paiement simulée.
 - [x] **Statut : Terminé — refus au-dessus du plafond hebdomadaire avec proposition temporaire, refus carte expirée/opposition et alertes expiration/plafond validés par `RM04Test` (3/3)** — **F-17** Alertes plafond et expiration RM-04.
 - [x] **Statut : Terminé — `GET /api/v1/cards/{cardId}/transactions`, Dockerfile multi-stage et service Compose `:8084` validés** — **F-18** Historique des transactions par carte.
-- [ ] **Statut : À faire — hors périmètre solo** — **F-19** Réception asynchrone des opérations à analyser pour la fraude.
-- [ ] **Statut : À faire — hors périmètre solo** — **F-20** Cycle de vie complet des alertes de fraude.
-- [ ] **Statut : À faire — hors périmètre solo** — **F-21** Scoring et signalement suspect RM-05.
+- [x] **Statut : Terminé — `OperationAnalysisJmsListener` sur la file `operations.analyse` + `POST /api/v1/fraud/operations/analyze` idempotent dans `backend/fraud-service`** — **F-19** Réception asynchrone des opérations à analyser pour la fraude.
+- [x] **Statut : Terminé — machine à états stricte `DETECTEE -> EN_ANALYSE -> CONFIRMEE / REJETEE -> CLOTUREE` (`PATCH /api/v1/fraud/alerts/{id}/transition`) validée par `RM05Test`** — **F-20** Cycle de vie complet des alertes de fraude.
+- [x] **Statut : Terminé — règles RM-05 (`> 10x` moyenne client ou `3` pays en `1 h`), alerte `< 1 min` et blocage préventif carte validés par `RM05Test` (3/3)** — **F-21** Scoring et signalement suspect RM-05.
 - [ ] **Statut : À faire — hors périmètre solo** — **F-22** Vérification KYC à l’ouverture de compte.
 - [ ] **Statut : À faire — hors périmètre solo** — **F-23** Scoring crédit et liste noire par SOAP Banque centrale RM-03.
 - [ ] **Statut : À faire — hors périmètre solo** — **F-24** États réglementaires PDF et suivi non-conformité.
@@ -529,7 +529,7 @@ Pour la variante solo, F-01..F-14 et F-33..F-35 sont dans le périmètre; F-25 e
 - [x] **Statut : Terminé — seuils 40 %/45 %, dérogation justifiée, refus >45 %, alerte JMS analyste et contrat PDF validés par `RM02Test` (4/4) et en live sur `bankcore-core:8082`** — **RM-02** Endettement >40 % bloqué; directeur peut forcer jusqu’à 45 % avec justification obligatoire; analyste alerté.
 - [ ] **Statut : À faire — hors périmètre solo** — **RM-03** Décision selon score SOAP, liste noire et encours maximal; indisponibilité → `EN_ATTENTE_BANQUE_CENTRALE` puis réévaluation.
 - [x] **Statut : Terminé — `RM04Test` (3/3) valide refus > plafond hebdomadaire + proposition temporaire + acceptation, et refus systématique carte expirée / en opposition** — **RM-04** Carte au-dessus du plafond hebdomadaire refusée avec proposition temporaire; carte expirée/opposition jamais autorisée.
-- [ ] **Statut : À faire — hors périmètre solo** — **RM-05** Suspicion selon critères fournis; alerte temps réel et email en moins d’une minute; carte bloquée préventivement.
+- [x] **Statut : Terminé — `RM05Test` (3/3) vérifie détection `> 10x` moyenne client et `3` pays en `1 h`, notification `< 1 min`, blocage préventif carte (`card-service`) et cycle de vie F-20** — **RM-05** Suspicion selon critères fournis; alerte temps réel et email en moins d’une minute; carte bloquée préventivement.
 - [x] **Statut : Terminé** — **RM-06** Maximum 20 000 MAD/jour vers bénéficiaires externes; >50 000 MAD double validation; après plus de 3 codes erronés, blocage des virements en ligne pendant 24 h.
 - [x] **Statut : Terminé** — **RM-07** Two concurrent debits: at most one succeeds if balance does not cover both; clear message; overdraft never exceeded.
 - [x] **Statut : Terminé — journal append-only (`@PreUpdate`/`@PreRemove`, `DELETE /api/v1/audit/1` -> `403` vérifié en live même pour ADMIN), `@AroundInvoke`, `REQUIRES_NEW` et `RM08Test` (3/3) validés** — **RM-08** Toute lecture/modification de compte/opération auditée; journal insert-only, non modifiable même par ADMIN.
@@ -666,9 +666,9 @@ Tous les éléments du cahier des charges (`Projet 4 : BankCore`, 15 pages) non 
 - [x] **Statut : Terminé — `GET /api/v1/cards/{cardId}/transactions`, Dockerfile multi-stage non-root et service `card-service` (`:8084`) dans `docker-compose.apps.yml`** — **F-18** : historique des transactions par carte + Dockerfile multi-stage + service Compose.
 
 ### Lot 3 — Module 5.5 Anti-fraude (`fraud-service`) + `RM-05`
-- [ ] **Statut : À faire** — **F-19** : microservice `backend/fraud-service` (base dédiée), réception asynchrone JMS de chaque opération à analyser (`operations.analyse`).
-- [ ] **Statut : À faire** — **F-20** : cycle de vie complet des alertes (`DETECTEE → EN_ANALYSE → CONFIRMEE / REJETEE → CLOTUREE`).
-- [ ] **Statut : À faire** — **F-21 & RM-05** : détection suspecte (`> 10x` moyenne client ou `3` pays en `1 h`), notification temps réel + email < 1 min, blocage préventif de la carte + **`RM05Test`** + Dockerfile + Compose.
+- [x] **Statut : Terminé — `backend/fraud-service` (Spring Boot 3.3.6, base dédiée `bankcore_fraud`, listener Artemis JMS `operations.analyse` + endpoint REST idempotent)** — **F-19** : microservice `backend/fraud-service` (base dédiée), réception asynchrone JMS de chaque opération à analyser (`operations.analyse`).
+- [x] **Statut : Terminé — cycle strict `DETECTEE -> EN_ANALYSE -> CONFIRMEE / REJETEE -> CLOTUREE` (`FraudAlertStatus`, `PATCH /api/v1/fraud/alerts/{id}/transition`) validé par `RM05Test`** — **F-20** : cycle de vie complet des alertes (`DETECTEE → EN_ANALYSE → CONFIRMEE / REJETEE → CLOTUREE`).
+- [x] **Statut : Terminé — `RM05Test` (3/3) valide `> 10x` moyenne, `3` pays en `1 h`, alerte `< 1 min`, blocage préventif `card-service`, Dockerfile non-root et service Compose `:8085`** — **F-21 & RM-05** : détection suspecte (`> 10x` moyenne client ou `3` pays en `1 h`), notification temps réel + email < 1 min, blocage préventif de la carte + **`RM05Test`** + Dockerfile + Compose.
 
 ### Lot 4 — Module 5.6 Conformité & Scoring (`compliance-service` + SOAP Banque centrale) + `RM-03`
 - [ ] **Statut : À faire** — **JAX-WS / SOAP (p. 9)** : simulateur SOAP `central-bank-soap` (conteneur séparé, WSDL livré) exposant scoring crédit & liste noire.
