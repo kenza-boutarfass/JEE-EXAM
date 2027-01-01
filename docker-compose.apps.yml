@@ -39,10 +39,19 @@ services:
       context: .
       dockerfile: backend/notification-service/Dockerfile
     image: bankcore-notification-service:0.1.0-SNAPSHOT
+    environment:
+      MAILHOG_HOST: mailhog
+      MAILHOG_PORT: 1025
+      MAILHOG_ENABLED: "true"
+      MONGODB_URI: mongodb://mongodb:27017
+      MONGODB_DATABASE: bankcore_notifications
     networks:
       - backend
+      - data
     depends_on:
       artemis:
+        condition: service_healthy
+      mongodb:
         condition: service_healthy
     healthcheck:
       test: ["CMD-SHELL", "exec 3<>/dev/tcp/127.0.0.1/8080"]
@@ -180,5 +189,28 @@ services:
       retries: 12
       start_period: 25s
 
+  mailhog:
+    image: mailhog/mailhog:v1.0.1
+    ports:
+      - "127.0.0.1:8025:8025"
+    networks:
+      - backend
+
+  mongodb:
+    image: mongo:7
+    ports:
+      - "127.0.0.1:27017:27017"
+    volumes:
+      - mongodb-data:/data/db
+    networks:
+      - data
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+
 volumes:
   bankcore-documents:
+  mongodb-data:
