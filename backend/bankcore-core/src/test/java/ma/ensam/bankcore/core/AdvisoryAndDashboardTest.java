@@ -25,6 +25,7 @@ import ma.ensam.bankcore.core.domain.entity.FamilyStatus;
 import ma.ensam.bankcore.core.domain.entity.OperationDirection;
 import ma.ensam.bankcore.core.domain.value.MonetaryCurrency;
 import ma.ensam.bankcore.core.domain.value.Money;
+import ma.ensam.bankcore.core.support.TestMigrations;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -81,17 +82,17 @@ class AdvisoryAndDashboardTest {
     @Test
     void dashboardComputesKpisWithFiltersAndExportsValidXlsxAndPdf() throws Exception {
         em.getTransaction().begin();
-        Client vip = new Client("Amina", "Tazi", "VIP00123", Money.mad("25000.00"), FamilyStatus.MARRIED, "VIP");
-        Client std = new Client("Karim", "Idrissi", "STD00456", Money.mad("8000.00"), FamilyStatus.SINGLE, "STANDARD");
+        Client vip = new Client("Amina", "Tazi", "VIP00123", mad("25000.00"), FamilyStatus.MARRIED, "VIP");
+        Client std = new Client("Karim", "Idrissi", "STD00456", mad("8000.00"), FamilyStatus.SINGLE, "STANDARD");
         em.persist(vip);
         em.persist(std);
 
-        CurrentAccount accVip = new CurrentAccount(vip, "ACC-DASH-1", "RIB-DASH-1", Money.mad("120000.00"), Money.mad("5000.00"));
-        CurrentAccount accStd = new CurrentAccount(std, "ACC-DASH-2", "RIB-DASH-2", Money.mad("15000.00"), Money.mad("1000.00"));
+        CurrentAccount accVip = new CurrentAccount(vip, "ACC-DASH-1", "RIB-DASH-1", mad("120000.00"), mad("5000.00"));
+        CurrentAccount accStd = new CurrentAccount(std, "ACC-DASH-2", "RIB-DASH-2", mad("15000.00"), mad("1000.00"));
         em.persist(accVip);
         em.persist(accStd);
 
-        AccountOperation op1 = new AccountOperation(accVip, OperationDirection.CREDIT, new Money(new BigDecimal("10000.00"), MonetaryCurrency.MAD), "Virement salaire");
+        AccountOperation op1 = new AccountOperation(accVip, OperationDirection.CREDIT, mad("10000.00"), "Virement salaire");
         em.persist(op1);
         em.getTransaction().commit();
 
@@ -125,5 +126,9 @@ class AdvisoryAndDashboardTest {
         byte[] pdf = service.exportPdf(allKpis);
         String header = new String(pdf, 0, Math.min(8, pdf.length), StandardCharsets.ISO_8859_1);
         assertTrue(header.startsWith("%PDF-1.4"));
+    }
+
+    private static Money mad(String amount) {
+        return new Money(new BigDecimal(amount), MonetaryCurrency.MAD);
     }
 }
