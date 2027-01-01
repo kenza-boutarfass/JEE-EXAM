@@ -16,6 +16,7 @@
         <module>backend/bankcore-core</module>
         <module>backend/notification-service</module>
         <module>backend/card-service</module>
+        <module>backend/fraud-service</module>
     </modules>
 
     <properties>

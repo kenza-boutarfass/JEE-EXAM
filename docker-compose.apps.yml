@@ -101,5 +101,37 @@ services:
       retries: 12
       start_period: 25s
 
+  fraud-service:
+    build:
+      context: .
+      dockerfile: backend/fraud-service/Dockerfile
+    image: bankcore-fraud-service:0.1.0-SNAPSHOT
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      FRAUD_DB: bankcore_fraud
+      POSTGRES_USER: ${POSTGRES_USER:-bankcore}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me-local}
+      ARTEMIS_BROKER_URL: tcp://artemis:61616
+      ARTEMIS_USER: ${ARTEMIS_USER:-bankcore}
+      ARTEMIS_PASSWORD: ${ARTEMIS_PASSWORD:-change-me-local}
+      CARD_SERVICE_URL: http://card-service:8084
+    ports:
+      - "127.0.0.1:8085:8085"
+    networks:
+      - backend
+      - data
+    depends_on:
+      postgres:
+        condition: service_healthy
+      artemis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8085/actuator/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 25s
+
 volumes:
   bankcore-documents:

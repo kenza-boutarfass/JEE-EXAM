@@ -1,0 +1,35 @@
+server:
+  port: ${SERVER_PORT:8085}
+
+spring:
+  application:
+    name: fraud-service
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_HOST:postgres}:${POSTGRES_PORT:5432}/${FRAUD_DB:bankcore_fraud}
+    username: ${POSTGRES_USER:bankcore}
+    password: ${POSTGRES_PASSWORD:change-me-local}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+  artemis:
+    mode: native
+    broker-url: ${ARTEMIS_BROKER_URL:tcp://artemis:61616}
+    user: ${ARTEMIS_USER:bankcore}
+    password: ${ARTEMIS_PASSWORD:change-me-local}
+
+bankcore:
+  fraud:
+    jms:
+      enabled: ${FRAUD_JMS_ENABLED:true}
+      queue: operations.analyse
+    card-service-url: ${CARD_SERVICE_URL:http://card-service:8084}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: always
