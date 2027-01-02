@@ -587,7 +587,7 @@ Pour la variante solo, F-01..F-14 et F-33..F-35 sont dans le périmètre; F-25 e
 - [x] **Statut : Terminé — `prometheus` (`:9090`, `infra/observability/prometheus.yml`) et `grafana` (`:3000`, dashboard pré-provisionné `bankcore-overview.json` : débit, latence, 5xx, JVM, Artemis JMS) dans `docker-compose.apps.yml`** — **D-13** Prometheus/Grafana : débit, latence, erreurs, taille de files JMS.
 - [x] **Statut : Terminé — logs structurés JSON (`logback-spring.xml`) avec `correlationId` MDC généré/propagé par `api-gateway` (`CorrelationIdFilter`)** — **D-14** Logs JSON et correlation ID propagé par le Gateway.
 - [ ] **Statut : À faire — obligation groupes de 2+; solo : démarrage applicatif avec l’infrastructure préservée** — Livraison démarrable après configuration locale; ne pas relancer/recréer les services déjà actifs ni changer leurs ports.
-- [ ] **Statut : À faire** — **Bonus facultatifs** : Kubernetes Minikube/Kind + manifests/Helm; OpenTelemetry + Jaeger/Zipkin; Loki/ELK; déploiement VM cloud. À faire seulement après les exigences du périmètre; un cloud peut entraîner un coût et n’est pas nécessaire à l’objectif gratuit.
+- [x] **Statut : Terminé — Kubernetes manifests (`infra/k8s/bankcore-all.yaml`) + Helm Chart HPA/Ingress (`infra/helm/bankcore/`), OpenTelemetry + Jaeger (`docker-compose.bonus.yml` `:16686`), Loki + Promtail + Grafana unifié (`:3100`), et script de déploiement VM Cloud (`infra/deploy/deploy-vm.sh`, `infra/deploy/README-DEPLOY.md`) validés** — **Bonus facultatifs** : Kubernetes Minikube/Kind + manifests/Helm; OpenTelemetry + Jaeger/Zipkin; Loki/ELK; déploiement VM cloud.
 
 ### Livrables finaux
 

@@ -1,0 +1,19 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: bankcore-config
+  namespace: {{ .Values.namespace }}
+data:
+  POSTGRES_HOST: postgres
+  POSTGRES_PORT: "5432"
+  ARTEMIS_BROKER_URL: tcp://artemis:61616
+  REDIS_HOST: redis
+  REDIS_PORT: "6379"
+  MONGODB_URI: mongodb://mongodb:27017
+  CENTRAL_BANK_WSDL_URL: http://central-bank-soap:8086/ws/central-bank?wsdl
+  CORE_SERVICE_URL: http://bankcore-core:8080
+  CARD_SERVICE_URL: http://card-service:8084
+  FRAUD_SERVICE_URL: http://fraud-service:8085
+  COMPLIANCE_SERVICE_URL: http://compliance-service:8087
+  NOTIFICATION_SERVICE_URL: http://notification-service:8080
+  OTEL_EXPORTER_OTLP_ENDPOINT: http://jaeger:4318

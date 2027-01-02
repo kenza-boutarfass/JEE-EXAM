@@ -1,0 +1,47 @@
+namespace: bankcore
+
+registry:
+  owner: kenza-boutarfass
+  tag: v1.0.0
+  pullPolicy: IfNotPresent
+
+services:
+  apiGateway:
+    name: api-gateway
+    replicas: 2
+    port: 8443
+    minReplicas: 2
+    maxReplicas: 5
+    targetCPUUtilizationPercentage: 70
+  bankcoreCore:
+    name: bankcore-core
+    replicas: 1
+    port: 8080
+  portalWeb:
+    name: portal-web
+    replicas: 1
+    port: 8080
+  notificationService:
+    name: notification-service
+    replicas: 1
+    port: 8080
+  cardService:
+    name: card-service
+    replicas: 1
+    port: 8084
+  fraudService:
+    name: fraud-service
+    replicas: 1
+    port: 8085
+  centralBankSoap:
+    name: central-bank-soap
+    replicas: 1
+    port: 8086
+  complianceService:
+    name: compliance-service
+    replicas: 1
+    port: 8087
+
+ingress:
+  enabled: true
+  host: bankcore.local
