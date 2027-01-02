@@ -73,7 +73,7 @@
                         </a>
                     </c:if>
 
-                    <c:if test="${sessionScope.AUTH_ROLE == 'CONSEILLER' or sessionScope.AUTH_ROLE == 'DIRECTEUR_AGENCE' or sessionScope.AUTH_ROLE == 'ANALYSTE_RISQUE'}">
+                    <c:if test="${sessionScope.AUTH_ROLE == 'CLIENT' or sessionScope.AUTH_ROLE == 'CONSEILLER' or sessionScope.AUTH_ROLE == 'DIRECTEUR_AGENCE' or sessionScope.AUTH_ROLE == 'ANALYSTE_RISQUE'}">
                         <a class="nav-link ${currentPath == '/credits' ? 'is-active' : ''}" href="<c:url value='/credits'/>">
                             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/></svg>
                             <span>
@@ -165,7 +165,7 @@
                     <span><fmt:message key="nav.transfers" /></span>
                 </a>
             </c:if>
-            <c:if test="${sessionScope.AUTH_ROLE == 'CONSEILLER' or sessionScope.AUTH_ROLE == 'DIRECTEUR_AGENCE' or sessionScope.AUTH_ROLE == 'ANALYSTE_RISQUE' or sessionScope.AUTH_ROLE == 'ADMIN'}">
+            <c:if test="${sessionScope.AUTH_ROLE == 'CLIENT' or sessionScope.AUTH_ROLE == 'CONSEILLER' or sessionScope.AUTH_ROLE == 'DIRECTEUR_AGENCE' or sessionScope.AUTH_ROLE == 'ANALYSTE_RISQUE'}">
                 <a class="${currentPath == '/credits' ? 'is-active' : ''}" href="<c:url value='/credits'/>">
                     <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/></svg>
                     <span><fmt:message key="nav.credits" /></span>

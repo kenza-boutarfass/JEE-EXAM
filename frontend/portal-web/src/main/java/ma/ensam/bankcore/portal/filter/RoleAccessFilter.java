@@ -25,7 +25,7 @@ public class RoleAccessFilter implements Filter {
     private static final Set<String> PUBLIC_PATHS = Set.of("/", "/dashboard", "/login", "/lang", "/health");
     private static final Set<String> ADMIN_ROLES = Set.of("ADMIN", "DIRECTEUR_AGENCE");
     private static final Set<String> AUDIT_ROLES = Set.of("ADMIN", "ANALYSTE_RISQUE", "DIRECTEUR_AGENCE");
-    private static final Set<String> CREDIT_ROLES = Set.of("CONSEILLER", "DIRECTEUR_AGENCE", "ANALYSTE_RISQUE", "ADMIN");
+    private static final Set<String> CREDIT_ROLES = Set.of("CLIENT", "CONSEILLER", "DIRECTEUR_AGENCE", "ANALYSTE_RISQUE", "ADMIN");
     private static final Set<String> TRANSFER_ROLES = Set.of("CLIENT", "CONSEILLER", "CAISSIER", "DIRECTEUR_AGENCE", "ADMIN");
 
     @Override

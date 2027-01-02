@@ -78,6 +78,23 @@
                     <p class="text-14 text-muted">Initier un virement avec récapitulatif et confirmation.</p>
                     <div><a class="btn btn-ghost btn-sm" href="<c:url value='/transfers'/>">Ouvrir &rarr;</a></div>
                 </article>
+                <article class="card stack-1">
+                    <h3>Crédits &amp; simulation</h3>
+                    <p class="text-14 text-muted">Simuler une mensualité et soumettre une demande de financement.</p>
+                    <div><a class="btn btn-ghost btn-sm" href="<c:url value='/credits'/>">Simuler un crédit &rarr;</a></div>
+                </article>
+            </c:if>
+
+            <c:if test="${sessionScope.AUTH_ROLE == 'CLIENT'}">
+                <article class="card stack-1">
+                    <h3>Justificatifs</h3>
+                    <p class="text-14 text-muted">Déposer une pièce PDF, JPG ou PNG (10 Mo max) dans votre dossier.</p>
+                    <form method="post" action="<c:url value='/documents'/>" enctype="multipart/form-data" class="stack-1">
+                        <input type="hidden" name="_csrf" value="<c:out value='${sessionScope.CSRF_TOKEN}'/>" />
+                        <input type="file" name="document" accept=".pdf,.jpg,.jpeg,.png" required="required" class="text-12" />
+                        <div><button type="submit" class="btn btn-ghost btn-sm">Envoyer le document</button></div>
+                    </form>
+                </article>
             </c:if>
 
             <c:if test="${sessionScope.AUTH_ROLE == 'CAISSIER'}">
@@ -85,14 +102,6 @@
                     <h3>Guichet espèces</h3>
                     <p class="text-14 text-muted">Dépôts et retraits en agence sécurisés.</p>
                     <div><a class="btn btn-ghost btn-sm" href="<c:url value='/transfers'/>">Ouvrir le guichet &rarr;</a></div>
-                </article>
-            </c:if>
-
-            <c:if test="${sessionScope.AUTH_ROLE == 'CONSEILLER'}">
-                <article class="card stack-1">
-                    <h3>Financements</h3>
-                    <p class="text-14 text-muted">Simuler une mensualité et préparer un dossier crédit client.</p>
-                    <div><a class="btn btn-ghost btn-sm" href="<c:url value='/credits'/>">Simuler un crédit &rarr;</a></div>
                 </article>
             </c:if>
 
