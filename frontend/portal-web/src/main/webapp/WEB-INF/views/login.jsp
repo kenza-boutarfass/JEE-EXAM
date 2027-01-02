@@ -55,8 +55,8 @@
 
                 <div class="auth-bar-controls">
                     <div class="auth-lang" role="group" aria-label="<fmt:message key='nav.language' />">
-                        <a class="${currentLang == 'fr' ? 'is-active' : ''}" href="<c:url value='/lang?code=fr'/>">FR</a>
-                        <a class="${currentLang == 'en' ? 'is-active' : ''}" href="<c:url value='/lang?code=en'/>">EN</a>
+                        <a class="${currentLang == 'fr' ? 'is-active' : ''}" href="<c:url value='/lang?code=fr&next=/login'/>">FR</a>
+                        <a class="${currentLang == 'en' ? 'is-active' : ''}" href="<c:url value='/lang?code=en&next=/login'/>">EN</a>
                     </div>
                     <button type="button"
                             data-theme-toggle="true"

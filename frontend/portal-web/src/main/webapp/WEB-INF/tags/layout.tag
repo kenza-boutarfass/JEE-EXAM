@@ -110,8 +110,8 @@
                         </button>
 
                         <div class="segmented" role="group" aria-label="<fmt:message key='nav.language' />">
-                            <a class="${currentLang == 'fr' ? 'is-active' : ''}" href="<c:url value='/lang?code=fr'/>">FR</a>
-                            <a class="${currentLang == 'en' ? 'is-active' : ''}" href="<c:url value='/lang?code=en'/>">EN</a>
+                            <a class="${currentLang == 'fr' ? 'is-active' : ''}" href="<c:url value='/lang?code=fr&next=${currentPath}'/>">FR</a>
+                            <a class="${currentLang == 'en' ? 'is-active' : ''}" href="<c:url value='/lang?code=en&next=${currentPath}'/>">EN</a>
                         </div>
 
                         <button type="button" data-theme-toggle="true" class="icon-ghost" aria-pressed="false" aria-label="<fmt:message key='nav.toggleTheme' />" title="<fmt:message key='nav.toggleTheme' />">
