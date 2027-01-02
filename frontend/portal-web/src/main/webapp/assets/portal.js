@@ -199,15 +199,42 @@
         document.querySelectorAll("form[data-loading-form]").forEach(function (form) {
             form.addEventListener("submit", function () {
                 var btn = form.querySelector("button[type='submit']");
-                if (btn) btn.classList.add("is-loading");
+                if (btn) {
+                    btn.classList.add("is-loading");
+                    btn.setAttribute("aria-busy", "true");
+                    btn.setAttribute("disabled", "disabled");
+                }
             });
         });
+    }
+
+    function initPasswordHelper() {
+        var pwd = document.getElementById("login-password");
+        var helper = document.getElementById("bc-pwd-helper");
+        if (!pwd || !helper) return;
+
+        function update(showErrorIfShort) {
+            var len = pwd.value.length;
+            if (len === 0) {
+                helper.classList.remove("is-valid", "is-invalid");
+                pwd.classList.remove("has-error");
+                return;
+            }
+            var ok = len >= 12;
+            helper.classList.toggle("is-valid", ok);
+            helper.classList.toggle("is-invalid", !ok && showErrorIfShort);
+            pwd.classList.toggle("has-error", !ok && showErrorIfShort);
+        }
+
+        pwd.addEventListener("input", function () { update(false); });
+        pwd.addEventListener("blur", function () { update(true); });
     }
 
     document.addEventListener("DOMContentLoaded", function () {
         initTheme();
         initPrivacy();
         initPasswordToggle();
+        initPasswordHelper();
         initModals();
         initTableFilters();
         initTransferStepper();

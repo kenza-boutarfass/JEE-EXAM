@@ -6,7 +6,8 @@
 :root {
     /* Surfaces institutionnelles (mode clair) */
     --color-navy: #0B1522;
-    --color-navy-hover: #15253A;
+    --color-navy-cta: #132234;
+    --color-navy-hover: #1D3149;
     --color-navy-surface: #0F1D2F;
     --color-gold: #A98E5C;
     --color-gold-subtle: rgba(169, 142, 92, 0.16);
@@ -18,12 +19,12 @@
     --bg-sidebar-hover: rgba(255, 255, 255, 0.06);
     --bg-sidebar-active: rgba(169, 142, 92, 0.15);
 
-    /* Textes */
+    /* Textes (contraste >= WCAG AA sur #FFFFFF) */
     --text-primary: #0B1522;
-    --text-secondary: #475569;
-    --text-muted: #64748B;
+    --text-secondary: #435266;
+    --text-muted: #5B6B7F;
     --text-on-navy: #F8FAFC;
-    --text-on-navy-muted: #94A3B8;
+    --text-on-navy-muted: #A3B3C6;
 
     /* Bordures architecturales 1px */
     --border-hairline: #E5E9F0;
@@ -97,8 +98,8 @@
     --bg-sidebar-active: rgba(198, 170, 118, 0.16);
 
     --text-primary: #F1F4F8;
-    --text-secondary: #A6B4C6;
-    --text-muted: #7F91A8;
+    --text-secondary: #B2C0D1;
+    --text-muted: #94A6BC;
 
     --color-gold: #C6AA76;
     --color-gold-subtle: rgba(198, 170, 118, 0.18);
