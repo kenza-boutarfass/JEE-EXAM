@@ -18,6 +18,9 @@
     <title><c:out value="${title}" /> &mdash; <fmt:message key="app.title" /></title>
     <link rel="stylesheet" href="<c:url value='/assets/tokens.css'/>" />
     <link rel="stylesheet" href="<c:url value='/assets/components.css'/>" />
+    <c:if test="${useGuestLayout}">
+        <link rel="stylesheet" href="<c:url value='/assets/auth.css'/>" />
+    </c:if>
     <script src="<c:url value='/assets/portal.js'/>" defer="defer"></script>
 </head>
 <body>
@@ -28,7 +31,7 @@
          INSTITUTIONAL AUTH LAYOUT : 100dvh, zéro sidebar, zéro élément privé
          ================================================================ --%>
     <c:when test="${useGuestLayout}">
-        <main id="main-content" class="auth-viewport">
+        <main id="main-content">
             <jsp:doBody />
         </main>
     </c:when>
