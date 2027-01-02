@@ -4,124 +4,148 @@
 <%@ taglib prefix="t" tagdir="/WEB-INF/tags" %>
 <t:layout title="Tableau de bord">
     <div class="stack-3">
-        <!-- Carte Patrimoine & Actions rapides -->
-        <section class="card card-private" aria-label="Synthèse patrimoniale">
+        <!-- En-tête adapté au rôle réel connecté (1 info principale + 1 action principale) -->
+        <section class="card">
             <div class="card-header">
                 <div>
-                    <div class="balance-label"><fmt:message key="dashboard.balanceLabel" /></div>
-                    <div class="balance-value" data-maskable="true">485 250,00 MAD</div>
-                    <p class="text-muted"><fmt:message key="dashboard.welcome" /> &mdash; <fmt:message key="dashboard.subtitle" /></p>
+                    <c:choose>
+                        <c:when test="${sessionScope.AUTH_ROLE == 'DIRECTEUR_AGENCE'}">
+                            <h3>Direction d'Agence</h3>
+                            <h1>Pilotage &amp; validations</h1>
+                            <p class="text-14 text-muted">Supervisez les dossiers crédit, les doubles validations et la conformité de votre agence.</p>
+                        </c:when>
+                        <c:when test="${sessionScope.AUTH_ROLE == 'ADMIN'}">
+                            <h3>Administration Plateforme</h3>
+                            <h1>Gouvernance &amp; référentiels</h1>
+                            <p class="text-14 text-muted">Gérez les agences, produits bancaires, habilitations et journaux d'audit.</p>
+                        </c:when>
+                        <c:when test="${sessionScope.AUTH_ROLE == 'ANALYSTE_RISQUE'}">
+                            <h3>Direction des Risques</h3>
+                            <h1>Contrôle crédit &amp; audit</h1>
+                            <p class="text-14 text-muted">Suivez les dossiers crédit escaladés et la traçabilité des opérations sensibles.</p>
+                        </c:when>
+                        <c:when test="${sessionScope.AUTH_ROLE == 'CONSEILLER'}">
+                            <h3>Gestion de Portefeuille</h3>
+                            <h1>Espace Conseiller</h1>
+                            <p class="text-14 text-muted">Accompagnez vos clients sur leurs virements, financements et pièces justificatives.</p>
+                        </c:when>
+                        <c:when test="${sessionScope.AUTH_ROLE == 'CAISSIER'}">
+                            <h3>Opérations Agence</h3>
+                            <h1>Espace Guichet</h1>
+                            <p class="text-14 text-muted">Exécutez les dépôts et retraits espèces clients avec contrôle de solde en temps réel.</p>
+                        </c:when>
+                        <c:when test="${sessionScope.AUTH_ROLE == 'COMPTABLE'}">
+                            <h3>Comptabilité &amp; Reporting</h3>
+                            <h1>Synthèse comptable</h1>
+                            <p class="text-14 text-muted">Consultation des soldes et agrégats anonymisés dans le respect de la confidentialité.</p>
+                        </c:when>
+                        <c:otherwise>
+                            <h3>Espace Personnel</h3>
+                            <h1><fmt:message key="dashboard.welcome" /></h1>
+                            <p class="text-14 text-muted">Consultez votre espace privé et initiez vos opérations en toute confidentialité.</p>
+                        </c:otherwise>
+                    </c:choose>
                 </div>
-                <c:if test="${not empty sessionScope.AUTH_USER}">
-                    <span class="badge badge-gold">
-                        <c:out value="${sessionScope.AUTH_USER}" /> &middot; <c:out value="${sessionScope.AUTH_ROLE}" />
-                    </span>
-                </c:if>
-            </div>
 
-            <div class="topbar-actions">
-                <c:if test="${sessionScope.AUTH_ROLE != 'COMPTABLE'}">
-                    <a class="btn btn-gold" href="<c:url value='/transfers'/>">
-                        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 3l4 4-4 4"/><path d="M3 7h18"/></svg>
-                        <span><fmt:message key="dashboard.actionTransfer" /></span>
-                    </a>
-                </c:if>
-                <c:if test="${sessionScope.AUTH_ROLE == 'CONSEILLER' or sessionScope.AUTH_ROLE == 'DIRECTEUR_AGENCE' or sessionScope.AUTH_ROLE == 'ANALYSTE_RISQUE' or sessionScope.AUTH_ROLE == 'ADMIN'}">
-                    <a class="btn btn-ghost" href="<c:url value='/credits'/>">
-                        <span><fmt:message key="dashboard.actionCredit" /></span>
-                    </a>
-                </c:if>
-                <c:if test="${sessionScope.AUTH_ROLE == 'ADMIN' or sessionScope.AUTH_ROLE == 'ANALYSTE_RISQUE' or sessionScope.AUTH_ROLE == 'DIRECTEUR_AGENCE'}">
-                    <a class="btn btn-ghost" href="<c:url value='/audit'/>">
-                        <span><fmt:message key="dashboard.actionStatement" /></span>
-                    </a>
-                </c:if>
+                <c:choose>
+                    <c:when test="${sessionScope.AUTH_ROLE == 'DIRECTEUR_AGENCE'}">
+                        <a class="btn btn-primary" href="<c:url value='/credits'/>">Décisions crédit</a>
+                    </c:when>
+                    <c:when test="${sessionScope.AUTH_ROLE == 'ADMIN'}">
+                        <a class="btn btn-primary" href="<c:url value='/admin'/>">Consulter les agences</a>
+                    </c:when>
+                    <c:when test="${sessionScope.AUTH_ROLE == 'ANALYSTE_RISQUE'}">
+                        <a class="btn btn-primary" href="<c:url value='/audit'/>">Consulter le journal d'audit</a>
+                    </c:when>
+                    <c:when test="${sessionScope.AUTH_ROLE == 'CAISSIER'}">
+                        <a class="btn btn-primary" href="<c:url value='/transfers'/>">Nouvelle opération guichet</a>
+                    </c:when>
+                    <c:when test="${sessionScope.AUTH_ROLE == 'COMPTABLE'}">
+                        <span class="badge badge-neutral">Accès lecture anonymisée</span>
+                    </c:when>
+                    <c:otherwise>
+                        <a class="btn btn-primary" href="<c:url value='/transfers'/>"><fmt:message key="dashboard.actionTransfer" /></a>
+                    </c:otherwise>
+                </c:choose>
             </div>
         </section>
 
-        <!-- Indicateurs clés -->
-        <section class="grid-3" aria-label="Indicateurs de synthèse">
-            <article class="card">
-                <h3><fmt:message key="dashboard.kpiLimit" /></h3>
-                <div class="amount" data-maskable="true">20 000,00 MAD / jour</div>
-                <p class="field-hint">Double validation &gt; 50 000 MAD (RM-06)</p>
-            </article>
-            <article class="card">
-                <h3><fmt:message key="dashboard.kpiCredit" /></h3>
-                <div class="amount" data-maskable="true">40 % / 45 %</div>
-                <p class="field-hint">Scoring SOAP Banque centrale (RM-02 / RM-03)</p>
-            </article>
-            <article class="card">
-                <h3><fmt:message key="dashboard.kpiSecurity" /></h3>
-                <div class="amount">Keycloak OIDC &middot; RM-08</div>
-                <p class="field-hint">Journal append-only &amp; verrou pessimiste (RM-07)</p>
-            </article>
-        </section>
+        <!-- Accès rapides pertinents selon le rôle (aucune fausse statistique, aucun lien mort) -->
+        <section class="grid-3" aria-label="Modules autorisés">
+            <c:if test="${sessionScope.AUTH_ROLE == 'CLIENT' or sessionScope.AUTH_ROLE == 'CONSEILLER'}">
+                <article class="card stack-1">
+                    <h3>Virements</h3>
+                    <p class="text-14 text-muted">Initier un virement avec récapitulatif et confirmation.</p>
+                    <div><a class="btn btn-ghost btn-sm" href="<c:url value='/transfers'/>">Ouvrir &rarr;</a></div>
+                </article>
+            </c:if>
 
-        <!-- Dernières transactions filtrables -->
-        <section class="card" aria-label="Dernières transactions">
-            <div class="card-header">
-                <div>
-                    <h2><fmt:message key="dashboard.recentTransactions" /></h2>
-                    <p class="field-hint"><fmt:message key="dashboard.recentSubtitle" /></p>
-                </div>
-            </div>
+            <c:if test="${sessionScope.AUTH_ROLE == 'CAISSIER'}">
+                <article class="card stack-1">
+                    <h3>Guichet espèces</h3>
+                    <p class="text-14 text-muted">Dépôts et retraits en agence sécurisés.</p>
+                    <div><a class="btn btn-ghost btn-sm" href="<c:url value='/transfers'/>">Ouvrir le guichet &rarr;</a></div>
+                </article>
+            </c:if>
 
-            <div class="table-toolbar">
-                <div class="search-box">
-                    <label class="skip-link" for="bc-tx-search">Rechercher une transaction</label>
-                    <input type="text" id="bc-tx-search" class="input" placeholder="Rechercher un libellé, bénéficiaire ou référence..." />
-                </div>
-                <div class="filter-pills" role="group" aria-label="Filtrer par type d'opération">
-                    <button type="button" class="filter-pill is-active" data-tx-filter="ALL"><fmt:message key="dashboard.filterAll" /></button>
-                    <button type="button" class="filter-pill" data-tx-filter="CREDIT"><fmt:message key="dashboard.filterCredit" /></button>
-                    <button type="button" class="filter-pill" data-tx-filter="DEBIT"><fmt:message key="dashboard.filterDebit" /></button>
-                </div>
-            </div>
+            <c:if test="${sessionScope.AUTH_ROLE == 'CONSEILLER'}">
+                <article class="card stack-1">
+                    <h3>Financements</h3>
+                    <p class="text-14 text-muted">Simuler une mensualité et préparer un dossier crédit client.</p>
+                    <div><a class="btn btn-ghost btn-sm" href="<c:url value='/credits'/>">Simuler un crédit &rarr;</a></div>
+                </article>
+            </c:if>
 
-            <div class="table-wrap">
-                <table class="table">
-                    <thead>
-                        <tr>
-                            <th>Date</th>
-                            <th>Libellé</th>
-                            <th>Type</th>
-                            <th class="col-right">Montant</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr data-tx-row="true" data-tx-type="CREDIT">
-                            <td class="text-muted">02/01/2027</td>
-                            <td><strong>Virement entrant &mdash; Salaire</strong><div class="field-hint">REF-2027-0102-A</div></td>
-                            <td><span class="badge badge-credit">Crédit</span></td>
-                            <td class="col-right amount amount-credit" data-maskable="true">+ 28 500,00 MAD</td>
-                        </tr>
-                        <tr data-tx-row="true" data-tx-type="DEBIT">
-                            <td class="text-muted">01/01/2027</td>
-                            <td><strong>Virement externe &mdash; Gestion Patrimoine</strong><div class="field-hint">RM-06 · Bénéficiaire vérifié</div></td>
-                            <td><span class="badge badge-debit">Débit</span></td>
-                            <td class="col-right amount amount-debit" data-maskable="true">&minus; 8 400,00 MAD</td>
-                        </tr>
-                        <tr data-tx-row="true" data-tx-type="DEBIT">
-                            <td class="text-muted">29/12/2026</td>
-                            <td><strong>Échéance crédit immobilier</strong><div class="field-hint">RM-02 · Prélèvement mensuel</div></td>
-                            <td><span class="badge badge-debit">Débit</span></td>
-                            <td class="col-right amount amount-debit" data-maskable="true">&minus; 6 120,00 MAD</td>
-                        </tr>
-                        <tr data-tx-row="true" data-tx-type="CREDIT">
-                            <td class="text-muted">24/12/2026</td>
-                            <td><strong>Coupons obligations d'État</strong><div class="field-hint">Portefeuille Épargne Privée</div></td>
-                            <td><span class="badge badge-credit">Crédit</span></td>
-                            <td class="col-right amount amount-credit" data-maskable="true">+ 4 250,00 MAD</td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
+            <c:if test="${sessionScope.AUTH_ROLE == 'DIRECTEUR_AGENCE'}">
+                <article class="card stack-1">
+                    <h3>Double validation</h3>
+                    <p class="text-14 text-muted">Co-signer les virements supérieurs à 50 000 MAD.</p>
+                    <div><a class="btn btn-ghost btn-sm" href="<c:url value='/transfers'/>">Voir la file &rarr;</a></div>
+                </article>
+                <article class="card stack-1">
+                    <h3>Administration agence</h3>
+                    <p class="text-14 text-muted">Consulter le référentiel des agences et délégations.</p>
+                    <div><a class="btn btn-ghost btn-sm" href="<c:url value='/admin'/>">Ouvrir &rarr;</a></div>
+                </article>
+                <article class="card stack-1">
+                    <h3>Journal d'audit</h3>
+                    <p class="text-14 text-muted">Consulter l'historique immuable des opérations.</p>
+                    <div><a class="btn btn-ghost btn-sm" href="<c:url value='/audit'/>">Consulter &rarr;</a></div>
+                </article>
+            </c:if>
 
-            <div id="bc-tx-empty" class="empty-state is-hidden" role="status">
-                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-                <p><fmt:message key="dashboard.emptyTransactions" /></p>
-            </div>
+            <c:if test="${sessionScope.AUTH_ROLE == 'ANALYSTE_RISQUE'}">
+                <article class="card stack-1">
+                    <h3>Analyse risque crédit</h3>
+                    <p class="text-14 text-muted">Examiner les dossiers escaladés et alertes d'exception.</p>
+                    <div><a class="btn btn-ghost btn-sm" href="<c:url value='/credits'/>">Voir les dossiers &rarr;</a></div>
+                </article>
+                <article class="card stack-1">
+                    <h3>Journal d'audit</h3>
+                    <p class="text-14 text-muted">Traçabilité complète des lectures et modifications.</p>
+                    <div><a class="btn btn-ghost btn-sm" href="<c:url value='/audit'/>">Consulter &rarr;</a></div>
+                </article>
+            </c:if>
+
+            <c:if test="${sessionScope.AUTH_ROLE == 'ADMIN'}">
+                <article class="card stack-1">
+                    <h3>Référentiel agences</h3>
+                    <p class="text-14 text-muted">Consulter les agences, produits et utilisateurs.</p>
+                    <div><a class="btn btn-ghost btn-sm" href="<c:url value='/admin'/>">Charger les agences &rarr;</a></div>
+                </article>
+                <article class="card stack-1">
+                    <h3>Journal d'audit</h3>
+                    <p class="text-14 text-muted">Consultation seule du journal append-only.</p>
+                    <div><a class="btn btn-ghost btn-sm" href="<c:url value='/audit'/>">Charger l'audit &rarr;</a></div>
+                </article>
+            </c:if>
+
+            <c:if test="${sessionScope.AUTH_ROLE == 'COMPTABLE'}">
+                <article class="card stack-1">
+                    <h3>Conformité comptable</h3>
+                    <p class="text-14 text-muted">Votre profil dispose d'un accès strictement anonymisé sans opérations nominatives clients.</p>
+                </article>
+            </c:if>
         </section>
     </div>
 </t:layout>

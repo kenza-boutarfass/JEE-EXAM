@@ -60,17 +60,29 @@
                         <span><fmt:message key="nav.dashboard" /></span>
                     </a>
 
-                    <c:if test="${sessionScope.AUTH_ROLE != 'COMPTABLE' and sessionScope.AUTH_ROLE != 'ANALYSTE_RISQUE'}">
+                    <c:if test="${sessionScope.AUTH_ROLE == 'CLIENT' or sessionScope.AUTH_ROLE == 'CONSEILLER' or sessionScope.AUTH_ROLE == 'CAISSIER' or sessionScope.AUTH_ROLE == 'DIRECTEUR_AGENCE'}">
                         <a class="nav-link ${currentPath == '/transfers' ? 'is-active' : ''}" href="<c:url value='/transfers'/>">
                             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 3l4 4-4 4"/><path d="M3 7h18"/><path d="M7 21l-4-4 4-4"/><path d="M21 17H3"/></svg>
-                            <span><fmt:message key="nav.transfers" /></span>
+                            <span>
+                                <c:choose>
+                                    <c:when test="${sessionScope.AUTH_ROLE == 'CAISSIER'}">Guichet espèces</c:when>
+                                    <c:when test="${sessionScope.AUTH_ROLE == 'DIRECTEUR_AGENCE'}">Double validation</c:when>
+                                    <c:otherwise><fmt:message key="nav.transfers" /></c:otherwise>
+                                </c:choose>
+                            </span>
                         </a>
                     </c:if>
 
-                    <c:if test="${sessionScope.AUTH_ROLE == 'CONSEILLER' or sessionScope.AUTH_ROLE == 'DIRECTEUR_AGENCE' or sessionScope.AUTH_ROLE == 'ANALYSTE_RISQUE' or sessionScope.AUTH_ROLE == 'ADMIN'}">
+                    <c:if test="${sessionScope.AUTH_ROLE == 'CONSEILLER' or sessionScope.AUTH_ROLE == 'DIRECTEUR_AGENCE' or sessionScope.AUTH_ROLE == 'ANALYSTE_RISQUE'}">
                         <a class="nav-link ${currentPath == '/credits' ? 'is-active' : ''}" href="<c:url value='/credits'/>">
                             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/></svg>
-                            <span><fmt:message key="nav.credits" /></span>
+                            <span>
+                                <c:choose>
+                                    <c:when test="${sessionScope.AUTH_ROLE == 'DIRECTEUR_AGENCE'}">Décisions crédit</c:when>
+                                    <c:when test="${sessionScope.AUTH_ROLE == 'ANALYSTE_RISQUE'}">Analyse risque</c:when>
+                                    <c:otherwise><fmt:message key="nav.credits" /></c:otherwise>
+                                </c:choose>
+                            </span>
                         </a>
                     </c:if>
 
