@@ -73,8 +73,14 @@ public class RoleAccessFilter implements Filter {
 
     private static String normalizePath(HttpServletRequest req) {
         String uri = req.getRequestURI();
+        if (uri != null) {
+            int semi = uri.indexOf(';');
+            if (semi >= 0) {
+                uri = uri.substring(0, semi);
+            }
+        }
         String ctx = req.getContextPath();
-        if (ctx != null && !ctx.isEmpty() && uri.startsWith(ctx)) {
+        if (ctx != null && !ctx.isEmpty() && uri != null && uri.startsWith(ctx)) {
             uri = uri.substring(ctx.length());
         }
         return uri == null || uri.isEmpty() ? "/" : uri;
