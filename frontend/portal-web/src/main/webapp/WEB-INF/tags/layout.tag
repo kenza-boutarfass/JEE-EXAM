@@ -25,34 +25,12 @@
 
 <c:choose>
     <%-- ================================================================
-         GUEST / AUTH LAYOUT : aucun élément privé, header minimaliste
+         INSTITUTIONAL AUTH LAYOUT : 100dvh, zéro sidebar, zéro élément privé
          ================================================================ --%>
     <c:when test="${useGuestLayout}">
-        <div class="guest-shell">
-            <header class="guest-header">
-                <a class="brand-inline" href="<c:url value='/login'/>">
-                    <span class="brand-mark" aria-hidden="true">B</span>
-                    <span>
-                        <span class="brand-title">BankCore</span>
-                        <span class="brand-sub"><fmt:message key="app.privateBanking" /></span>
-                    </span>
-                </a>
-
-                <div class="topbar-actions">
-                    <div class="lang-switch" role="group" aria-label="<fmt:message key='nav.language' />">
-                        <a class="${currentLang == 'fr' ? 'is-active' : ''}" href="<c:url value='/lang?code=fr'/>">FR</a>
-                        <a class="${currentLang == 'en' ? 'is-active' : ''}" href="<c:url value='/lang?code=en'/>">EN</a>
-                    </div>
-                    <button type="button" data-theme-toggle="true" class="btn btn-ghost btn-icon" aria-pressed="false" aria-label="<fmt:message key='nav.toggleTheme' />" title="<fmt:message key='nav.toggleTheme' />">
-                        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-                    </button>
-                </div>
-            </header>
-
-            <main id="main-content" class="guest-main">
-                <jsp:doBody />
-            </main>
-        </div>
+        <main id="main-content" class="auth-viewport">
+            <jsp:doBody />
+        </main>
     </c:when>
 
     <%-- ================================================================
@@ -64,8 +42,8 @@
                 <a class="sidebar-brand" href="<c:url value='/dashboard'/>">
                     <span class="brand-mark" aria-hidden="true">B</span>
                     <span>
-                        <span class="brand-title">BankCore</span>
-                        <span class="brand-sub"><fmt:message key="app.privateBanking" /></span>
+                        <span class="brand-wordmark">BankCore</span>
+                        <span class="brand-division"><fmt:message key="app.privateBanking" /></span>
                     </span>
                 </a>
 
@@ -128,14 +106,14 @@
                             <span><fmt:message key="nav.hideAmounts" /></span>
                         </button>
 
-                        <button type="button" data-theme-toggle="true" class="btn btn-ghost btn-icon" aria-pressed="false" aria-label="<fmt:message key='nav.toggleTheme' />" title="<fmt:message key='nav.toggleTheme' />">
-                            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-                        </button>
-
-                        <div class="lang-switch" role="group" aria-label="<fmt:message key='nav.language' />">
+                        <div class="segmented" role="group" aria-label="<fmt:message key='nav.language' />">
                             <a class="${currentLang == 'fr' ? 'is-active' : ''}" href="<c:url value='/lang?code=fr'/>">FR</a>
                             <a class="${currentLang == 'en' ? 'is-active' : ''}" href="<c:url value='/lang?code=en'/>">EN</a>
                         </div>
+
+                        <button type="button" data-theme-toggle="true" class="icon-ghost" aria-pressed="false" aria-label="<fmt:message key='nav.toggleTheme' />" title="<fmt:message key='nav.toggleTheme' />">
+                            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                        </button>
                     </div>
                 </header>
 

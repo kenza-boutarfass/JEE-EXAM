@@ -2,47 +2,60 @@
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
 <%@ taglib prefix="t" tagdir="/WEB-INF/tags" %>
+<c:set var="currentLang" value="${empty sessionScope.lang ? 'fr' : sessionScope.lang}" />
 <t:layout title="Connexion" mode="guest">
-    <div class="auth-split">
-        <!-- Colonne éditoriale rassurante -->
-        <section class="auth-editorial" aria-label="<fmt:message key='login.editorialAria' />">
-            <div class="auth-editorial-inner">
-                <div class="auth-kicker"><fmt:message key="app.privateBanking" /></div>
-                <h1><fmt:message key="login.heroTitle" /></h1>
-                <p class="auth-lead"><fmt:message key="login.heroSubtitle" /></p>
-
-                <ul class="auth-pillars">
-                    <li class="auth-pillar">
-                        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
-                        <div>
-                            <strong><fmt:message key="login.pillar1Title" /></strong>
-                            <span><fmt:message key="login.pillar1Desc" /></span>
-                        </div>
-                    </li>
-                    <li class="auth-pillar">
-                        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-                        <div>
-                            <strong><fmt:message key="login.pillar2Title" /></strong>
-                            <span><fmt:message key="login.pillar2Desc" /></span>
-                        </div>
-                    </li>
-                    <li class="auth-pillar">
-                        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-                        <div>
-                            <strong><fmt:message key="login.pillar3Title" /></strong>
-                            <span><fmt:message key="login.pillar3Desc" /></span>
-                        </div>
-                    </li>
-                </ul>
+    <!-- Panneau gauche 44% : architecture sombre sobre, 1 phrase courte, état canal -->
+    <section class="auth-brand-pane" aria-label="<fmt:message key='login.editorialAria' />">
+        <div class="auth-brand-top">
+            <span class="brand-mark" aria-hidden="true">B</span>
+            <div>
+                <span class="brand-wordmark">BankCore</span>
+                <span class="brand-division"><fmt:message key="app.privateBanking" /></span>
             </div>
-        </section>
+        </div>
 
-        <!-- Colonne formulaire de connexion -->
-        <section class="auth-panel" aria-label="<fmt:message key='login.formTitle' />">
-            <div class="auth-card">
-                <div class="auth-card-header">
+        <div class="auth-statement">
+            <h1><fmt:message key="login.heroTitle" /></h1>
+        </div>
+
+        <div class="auth-status" role="status">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span><fmt:message key="login.channelStatus" /></span>
+        </div>
+    </section>
+
+    <!-- Panneau droit 56% : fond neutre institutionnel, header 56px, axe 400px sans carte flottante -->
+    <section class="auth-form-pane" aria-label="<fmt:message key='login.formTitle' />">
+        <header class="auth-topbar">
+            <a class="auth-mobile-brand" href="<c:url value='/login'/>">
+                <span class="brand-mark" aria-hidden="true">B</span>
+                <span>
+                    <span class="brand-wordmark">BankCore</span>
+                    <span class="brand-division"><fmt:message key="app.privateBanking" /></span>
+                </span>
+            </a>
+
+            <div class="auth-controls">
+                <div class="segmented" role="group" aria-label="<fmt:message key='nav.language' />">
+                    <a class="${currentLang == 'fr' ? 'is-active' : ''}" href="<c:url value='/lang?code=fr'/>">FR</a>
+                    <a class="${currentLang == 'en' ? 'is-active' : ''}" href="<c:url value='/lang?code=en'/>">EN</a>
+                </div>
+                <button type="button"
+                        data-theme-toggle="true"
+                        class="icon-ghost"
+                        aria-pressed="false"
+                        aria-label="<fmt:message key='nav.toggleTheme' />"
+                        title="<fmt:message key='nav.toggleTheme' />">
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                </button>
+            </div>
+        </header>
+
+        <div class="auth-form-stage">
+            <div class="auth-form-col">
+                <div class="auth-form-head">
                     <h2><fmt:message key="login.formTitle" /></h2>
-                    <p class="text-14 text-muted"><fmt:message key="login.formSubtitle" /></p>
+                    <p><fmt:message key="login.formSubtitle" /></p>
                 </div>
 
                 <c:if test="${not empty requestScope.flashMessage}">
@@ -52,7 +65,7 @@
                     </div>
                 </c:if>
 
-                <form method="post" action="<c:url value='/login'/>" data-loading-form="true" class="stack-2">
+                <form method="post" action="<c:url value='/login'/>" data-loading-form="true">
                     <input type="hidden" name="_csrf" value="<c:out value='${sessionScope.CSRF_TOKEN}'/>" />
 
                     <div class="field">
@@ -70,7 +83,7 @@
                     <div class="field">
                         <div class="field-row">
                             <label class="field-label" for="login-password"><fmt:message key="login.passwordLabel" /></label>
-                            <button type="button" class="link-subtle text-12" data-modal-open="bc-help-modal">
+                            <button type="button" class="link-discreet" data-modal-open="bc-help-modal">
                                 <fmt:message key="login.helpLink" />
                             </button>
                         </div>
@@ -100,13 +113,13 @@
                     </button>
                 </form>
 
-                <div class="auth-card-footer">
-                    <span><fmt:message key="login.secureSession" /></span>
+                <footer class="auth-meta-footer">
+                    <span><fmt:message key="login.securityLine" /></span>
                     <span>BankCore</span>
-                </div>
+                </footer>
             </div>
-        </section>
-    </div>
+        </div>
+    </section>
 
     <!-- Modale Assistance / Accès oublié -->
     <div id="bc-help-modal" class="modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-labelledby="bc-help-title">
