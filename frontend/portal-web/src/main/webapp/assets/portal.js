@@ -1,5 +1,5 @@
 /* ==========================================================================
-   BankCore Private Banking — Interactions UI (100% CSP 'self', Vanilla JS)
+   BankCore Banque Privée — Interactions UI (100% CSP 'self', Vanilla JS)
    ========================================================================== */
 (function () {
     "use strict";
@@ -9,10 +9,9 @@
 
     function applyTheme(theme) {
         document.documentElement.setAttribute("data-theme", theme);
-        var btn = document.getElementById("bc-theme-toggle");
-        if (btn) {
+        document.querySelectorAll("[data-theme-toggle]").forEach(function (btn) {
             btn.setAttribute("aria-pressed", theme === "dark" ? "true" : "false");
-        }
+        });
     }
 
     function initTheme() {
@@ -22,14 +21,13 @@
         }
         applyTheme(saved === "dark" ? "dark" : "light");
 
-        var btn = document.getElementById("bc-theme-toggle");
-        if (btn) {
+        document.querySelectorAll("[data-theme-toggle]").forEach(function (btn) {
             btn.addEventListener("click", function () {
                 var next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
                 localStorage.setItem(THEME_KEY, next);
                 applyTheme(next);
             });
-        }
+        });
     }
 
     function applyPrivacy(hidden) {
@@ -41,17 +39,67 @@
     }
 
     function initPrivacy() {
+        var btn = document.getElementById("bc-privacy-toggle");
+        if (!btn) {
+            return;
+        }
         var hidden = localStorage.getItem(PRIVACY_KEY) === "1";
         applyPrivacy(hidden);
 
-        var btn = document.getElementById("bc-privacy-toggle");
-        if (btn) {
+        btn.addEventListener("click", function () {
+            var next = !document.body.classList.contains("amounts-hidden");
+            localStorage.setItem(PRIVACY_KEY, next ? "1" : "0");
+            applyPrivacy(next);
+        });
+    }
+
+    function initPasswordToggle() {
+        document.querySelectorAll("[data-password-toggle]").forEach(function (btn) {
             btn.addEventListener("click", function () {
-                var next = !document.body.classList.contains("amounts-hidden");
-                localStorage.setItem(PRIVACY_KEY, next ? "1" : "0");
-                applyPrivacy(next);
+                var targetId = btn.getAttribute("data-password-toggle");
+                var input = document.getElementById(targetId);
+                if (!input) {
+                    return;
+                }
+                var isPassword = input.type === "password";
+                input.type = isPassword ? "text" : "password";
+                btn.setAttribute("aria-pressed", isPassword ? "true" : "false");
+                var eyeOpen = btn.querySelector("[data-eye-open]");
+                var eyeClosed = btn.querySelector("[data-eye-closed]");
+                if (eyeOpen && eyeClosed) {
+                    eyeOpen.classList.toggle("is-hidden", isPassword);
+                    eyeClosed.classList.toggle("is-hidden", !isPassword);
+                }
             });
-        }
+        });
+    }
+
+    function initModals() {
+        document.querySelectorAll("[data-modal-open]").forEach(function (trigger) {
+            trigger.addEventListener("click", function () {
+                var modal = document.getElementById(trigger.getAttribute("data-modal-open"));
+                if (modal) {
+                    modal.classList.remove("is-hidden");
+                    var closeBtn = modal.querySelector("[data-modal-close]");
+                    if (closeBtn) closeBtn.focus();
+                }
+            });
+        });
+
+        document.querySelectorAll("[data-modal-close]").forEach(function (closer) {
+            closer.addEventListener("click", function () {
+                var backdrop = closer.closest(".modal-backdrop");
+                if (backdrop) backdrop.classList.add("is-hidden");
+            });
+        });
+
+        document.addEventListener("keydown", function (e) {
+            if (e.key === "Escape") {
+                document.querySelectorAll(".modal-backdrop:not(.is-hidden)").forEach(function (m) {
+                    m.classList.add("is-hidden");
+                });
+            }
+        });
     }
 
     function initTableFilters() {
@@ -64,35 +112,24 @@
         }
 
         var activeType = "ALL";
-
         function refresh() {
             var q = searchInput ? searchInput.value.trim().toLowerCase() : "";
             var visible = 0;
             rows.forEach(function (row) {
                 var type = row.getAttribute("data-tx-type") || "";
                 var text = (row.textContent || "").toLowerCase();
-                var matchesType = activeType === "ALL" || type === activeType;
-                var matchesQuery = !q || text.indexOf(q) !== -1;
-                var show = matchesType && matchesQuery;
+                var show = (activeType === "ALL" || type === activeType) && (!q || text.indexOf(q) !== -1);
                 row.classList.toggle("is-hidden", !show);
-                if (show) {
-                    visible++;
-                }
+                if (show) visible++;
             });
-            if (emptyState) {
-                emptyState.classList.toggle("is-hidden", visible > 0);
-            }
+            if (emptyState) emptyState.classList.toggle("is-hidden", visible > 0);
         }
 
-        if (searchInput) {
-            searchInput.addEventListener("input", refresh);
-        }
+        if (searchInput) searchInput.addEventListener("input", refresh);
         filterButtons.forEach(function (btn) {
             btn.addEventListener("click", function () {
                 activeType = btn.getAttribute("data-tx-filter") || "ALL";
-                filterButtons.forEach(function (b) {
-                    b.classList.toggle("is-active", b === btn);
-                });
+                filterButtons.forEach(function (b) { b.classList.toggle("is-active", b === btn); });
                 refresh();
             });
         });
@@ -100,9 +137,8 @@
 
     function initTransferStepper() {
         var form = document.getElementById("bc-transfer-form");
-        if (!form) {
-            return;
-        }
+        if (!form) return;
+
         var step1 = document.getElementById("bc-transfer-step-1");
         var step2 = document.getElementById("bc-transfer-step-2");
         var nextBtn = document.getElementById("bc-transfer-next");
@@ -111,7 +147,6 @@
         var modal = document.getElementById("bc-transfer-modal");
         var cancelModalBtn = document.getElementById("bc-modal-cancel");
         var confirmSubmitBtn = document.getElementById("bc-modal-confirm");
-
         var ind1 = document.getElementById("bc-step-ind-1");
         var ind2 = document.getElementById("bc-step-ind-2");
 
@@ -128,63 +163,43 @@
 
         if (nextBtn) {
             nextBtn.addEventListener("click", function () {
-                if (!form.reportValidity()) {
-                    return;
-                }
+                if (!form.reportValidity()) return;
                 var beneficiary = form.querySelector("[name='beneficiary']").value;
                 var amount = form.querySelector("[name='amount']").value;
-                var sumBen = document.getElementById("bc-summary-beneficiary");
-                var sumAmt = document.getElementById("bc-summary-amount");
-                var modBen = document.getElementById("bc-modal-beneficiary");
-                var modAmt = document.getElementById("bc-modal-amount");
-                if (sumBen) sumBen.textContent = beneficiary;
-                if (sumAmt) sumAmt.textContent = amount + " MAD";
-                if (modBen) modBen.textContent = beneficiary;
-                if (modAmt) modAmt.textContent = amount + " MAD";
+                ["bc-summary-beneficiary", "bc-modal-beneficiary"].forEach(function (id) {
+                    var el = document.getElementById(id);
+                    if (el) el.textContent = beneficiary;
+                });
+                ["bc-summary-amount", "bc-modal-amount"].forEach(function (id) {
+                    var el = document.getElementById(id);
+                    if (el) el.textContent = amount + " MAD";
+                });
                 showStep(2);
             });
         }
-
-        if (backBtn) {
-            backBtn.addEventListener("click", function () {
-                showStep(1);
-            });
-        }
-
+        if (backBtn) backBtn.addEventListener("click", function () { showStep(1); });
         if (openModalBtn && modal) {
             openModalBtn.addEventListener("click", function () {
                 modal.classList.remove("is-hidden");
                 if (confirmSubmitBtn) confirmSubmitBtn.focus();
             });
         }
-
         if (cancelModalBtn && modal) {
-            cancelModalBtn.addEventListener("click", function () {
-                modal.classList.add("is-hidden");
-            });
+            cancelModalBtn.addEventListener("click", function () { modal.classList.add("is-hidden"); });
         }
-
         if (confirmSubmitBtn) {
             confirmSubmitBtn.addEventListener("click", function () {
                 confirmSubmitBtn.classList.add("is-loading");
                 form.submit();
             });
         }
-
-        document.addEventListener("keydown", function (e) {
-            if (e.key === "Escape" && modal && !modal.classList.contains("is-hidden")) {
-                modal.classList.add("is-hidden");
-            }
-        });
     }
 
     function initLoadingButtons() {
         document.querySelectorAll("form[data-loading-form]").forEach(function (form) {
             form.addEventListener("submit", function () {
                 var btn = form.querySelector("button[type='submit']");
-                if (btn) {
-                    btn.classList.add("is-loading");
-                }
+                if (btn) btn.classList.add("is-loading");
             });
         });
     }
@@ -192,6 +207,8 @@
     document.addEventListener("DOMContentLoaded", function () {
         initTheme();
         initPrivacy();
+        initPasswordToggle();
+        initModals();
         initTableFilters();
         initTransferStepper();
         initLoadingButtons();
