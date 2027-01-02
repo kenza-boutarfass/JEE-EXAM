@@ -168,12 +168,17 @@ p { margin: 0; }
 
 .brand-division {
     font-family: var(--font-sans);
-    font-size: 11px;
+    font-size: 10px;
     font-weight: var(--weight-medium);
     text-transform: uppercase;
-    letter-spacing: 0.14em;
-    color: var(--color-gold);
+    letter-spacing: 0.18em;
+    color: #A89066;
     display: block;
+    margin-top: 2px;
+}
+
+.sidebar-brand .brand-wordmark {
+    color: #C5A870;
 }
 
 .auth-statement {

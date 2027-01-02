@@ -24,7 +24,11 @@
 
             <div class="auth-visual-top">
                 <a class="auth-brand" href="<c:url value='/login'/>">
-                    <span class="auth-monogram" aria-hidden="true">B</span>
+                    <svg class="auth-monogram-svg" viewBox="0 0 48 48" aria-hidden="true">
+                        <rect x="8" y="8" width="32" height="32" fill="none" stroke="#C5A870" stroke-width="1.35" />
+                        <rect x="8" y="8" width="32" height="32" fill="none" stroke="#C5A870" stroke-width="1.35" transform="rotate(45 24 24)" />
+                        <text x="24" y="30" text-anchor="middle" fill="#C5A870" font-family="Cormorant Garamond, Playfair Display, Georgia, serif" font-size="20" font-weight="600">B</text>
+                    </svg>
                     <span>
                         <span class="auth-brand-name">BankCore</span>
                         <span class="auth-brand-sub"><fmt:message key="app.privateBanking" /></span>
@@ -51,7 +55,11 @@
         <section class="auth-workspace" aria-label="<fmt:message key='login.formTitle' />">
             <header class="auth-bar">
                 <a class="auth-bar-mobile-brand" href="<c:url value='/login'/>">
-                    <span class="auth-monogram" aria-hidden="true">B</span>
+                    <svg class="auth-monogram-svg" viewBox="0 0 48 48" aria-hidden="true">
+                        <rect x="8" y="8" width="32" height="32" fill="none" stroke="#B2955E" stroke-width="1.35" />
+                        <rect x="8" y="8" width="32" height="32" fill="none" stroke="#B2955E" stroke-width="1.35" transform="rotate(45 24 24)" />
+                        <text x="24" y="30" text-anchor="middle" fill="#B2955E" font-family="Cormorant Garamond, Playfair Display, Georgia, serif" font-size="20" font-weight="600">B</text>
+                    </svg>
                     <span>
                         <span class="auth-brand-name">BankCore</span>
                         <span class="auth-brand-sub"><fmt:message key="app.privateBanking" /></span>

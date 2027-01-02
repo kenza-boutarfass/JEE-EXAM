@@ -71,30 +71,21 @@
     color: #F4EFE6;
 }
 
-.auth-monogram {
-    width: 36px;
-    height: 36px;
-    border-radius: 5px;
-    border: 1px solid var(--bc-gold-warm);
-    background: rgba(197, 168, 112, 0.08);
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    font-family: var(--bc-serif-luxury);
-    font-size: 21px;
-    font-weight: 600;
-    color: var(--bc-gold-warm);
+.auth-monogram-svg {
+    width: 44px;
+    height: 44px;
     flex-shrink: 0;
+    display: block;
 }
 
 .auth-brand-name {
     display: block;
     font-family: var(--bc-serif-luxury);
-    font-size: 22px;
+    font-size: 25px;
     font-weight: 600;
-    letter-spacing: 0.04em;
-    line-height: 1.05;
-    color: #F8F5EE;
+    letter-spacing: 0.02em;
+    line-height: 1.02;
+    color: var(--bc-gold-warm);
 }
 
 .auth-brand-sub {
@@ -103,9 +94,9 @@
     font-size: 10px;
     font-weight: 500;
     text-transform: uppercase;
-    letter-spacing: 0.22em;
-    color: var(--bc-gold-warm);
-    margin-top: 3px;
+    letter-spacing: 0.2em;
+    color: #A89066;
+    margin-top: 4px;
 }
 
 .auth-visual-center {

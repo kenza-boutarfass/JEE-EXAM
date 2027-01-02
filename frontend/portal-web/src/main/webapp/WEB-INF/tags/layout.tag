@@ -43,7 +43,11 @@
         <div class="app-shell">
             <aside class="sidebar" aria-label="<fmt:message key='nav.primaryAria' />">
                 <a class="sidebar-brand" href="<c:url value='/dashboard'/>">
-                    <span class="brand-mark" aria-hidden="true">B</span>
+                    <svg width="36" height="36" viewBox="0 0 48 48" aria-hidden="true">
+                        <rect x="8" y="8" width="32" height="32" fill="none" stroke="#C5A870" stroke-width="1.35" />
+                        <rect x="8" y="8" width="32" height="32" fill="none" stroke="#C5A870" stroke-width="1.35" transform="rotate(45 24 24)" />
+                        <text x="24" y="30" text-anchor="middle" fill="#C5A870" font-family="Cormorant Garamond, Playfair Display, Georgia, serif" font-size="20" font-weight="600">B</text>
+                    </svg>
                     <span>
                         <span class="brand-wordmark">BankCore</span>
                         <span class="brand-division"><fmt:message key="app.privateBanking" /></span>
