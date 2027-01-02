@@ -230,11 +230,124 @@
         pwd.addEventListener("blur", function () { update(true); });
     }
 
+    function initApiJsonRenderer() {
+        var notice = document.querySelector(".notice-info");
+        if (!notice) return;
+        var span = notice.querySelector("span");
+        if (!span) return;
+        var text = span.textContent || "";
+        var match = text.match(/^API\s+([^\s]+)\s+\(HTTP\s+(\d+)\)\s*:\s*([\s\S]+)$/);
+        if (!match) return;
+
+        var endpoint = match[1];
+        var statusCode = match[2];
+        var rawJson = match[3].trim();
+        var data;
+        try {
+            data = JSON.parse(rawJson);
+        } catch (e) {
+            return;
+        }
+
+        var items = Array.isArray(data) ? data : [data];
+        var title = endpoint.indexOf("audit") !== -1
+                ? "Journal d'audit immuable"
+                : (endpoint.indexOf("agencies") !== -1 ? "Référentiel des agences" : "Résultat " + endpoint);
+
+        var card = document.createElement("section");
+        card.className = "card stack-2";
+
+        var header = document.createElement("div");
+        header.className = "card-header";
+        var h2 = document.createElement("h2");
+        h2.textContent = title;
+        var badge = document.createElement("span");
+        badge.className = statusCode === "200" || statusCode === "201" ? "badge badge-credit" : "badge badge-debit";
+        badge.textContent = items.length + (items.length > 1 ? " entrées" : " entrée");
+        header.appendChild(h2);
+        header.appendChild(badge);
+        card.appendChild(header);
+
+        if (!items.length || typeof items[0] !== "object" || items[0] === null) {
+            var empty = document.createElement("div");
+            empty.className = "empty-state";
+            var p = document.createElement("p");
+            p.textContent = "Aucune donnée retournée.";
+            empty.appendChild(p);
+            card.appendChild(empty);
+        } else {
+            var labels = {
+                id: "ID", action: "Action", actor: "Utilisateur", actorRole: "Rôle",
+                entityType: "Entité", entityId: "Réf.", ipAddress: "Adresse IP",
+                occurredAt: "Date & heure", details: "Détails",
+                code: "Code", name: "Nom", city: "Ville",
+                monthlyInstallment: "Mensualité (MAD)", totalInterest: "Intérêts (MAD)",
+                totalRepayment: "Coût total (MAD)", annualRatePercent: "Taux (%)"
+            };
+            var preferred = endpoint.indexOf("audit") !== -1
+                    ? ["occurredAt", "actor", "actorRole", "action", "entityType", "ipAddress", "details"]
+                    : Object.keys(items[0]);
+            var cols = preferred.filter(function (k) { return Object.prototype.hasOwnProperty.call(items[0], k); });
+            if (!cols.length) cols = Object.keys(items[0]);
+
+            var wrap = document.createElement("div");
+            wrap.className = "table-wrap";
+            var table = document.createElement("table");
+            table.className = "table";
+
+            var thead = document.createElement("thead");
+            var headRow = document.createElement("tr");
+            cols.forEach(function (col) {
+                var th = document.createElement("th");
+                th.textContent = labels[col] || col;
+                headRow.appendChild(th);
+            });
+            thead.appendChild(headRow);
+            table.appendChild(thead);
+
+            var tbody = document.createElement("tbody");
+            items.forEach(function (row) {
+                var tr = document.createElement("tr");
+                cols.forEach(function (col) {
+                    var td = document.createElement("td");
+                    var val = row[col];
+                    if (val === null || val === undefined) {
+                        td.textContent = "—";
+                    } else if (col === "occurredAt" && typeof val === "string") {
+                        var d = new Date(val);
+                        td.className = "text-muted";
+                        td.textContent = isNaN(d.getTime()) ? val : d.toLocaleString("fr-FR");
+                    } else if (col === "action" || col === "actorRole") {
+                        var b = document.createElement("span");
+                        var str = String(val);
+                        b.className = str.indexOf("BLOCKED") !== -1 || str.indexOf("DENIED") !== -1
+                                ? "badge badge-debit"
+                                : "badge badge-neutral";
+                        b.textContent = str;
+                        td.appendChild(b);
+                    } else if (typeof val === "object") {
+                        td.textContent = JSON.stringify(val);
+                    } else {
+                        td.textContent = String(val);
+                    }
+                    tr.appendChild(td);
+                });
+                tbody.appendChild(tr);
+            });
+            table.appendChild(tbody);
+            wrap.appendChild(table);
+            card.appendChild(wrap);
+        }
+
+        notice.replaceWith(card);
+    }
+
     document.addEventListener("DOMContentLoaded", function () {
         initTheme();
         initPrivacy();
         initPasswordToggle();
         initPasswordHelper();
+        initApiJsonRenderer();
         initModals();
         initTableFilters();
         initTransferStepper();
