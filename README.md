@@ -6,13 +6,18 @@ Java 21, Docker, PostgreSQL, ActiveMQ Artemis and Keycloak.
 
 ## Repository layout
 
-- `frontend/portal-web`: Servlet/JSP/JSTL portal
-- `backend/bankcore-core`: Jakarta EE core
-- `backend/notification-service`: JMS notification microservice
-- `infra/`: Docker and platform configuration
-- `docs/`: architecture decisions and technical documentation
-- `scripts/`: local data and operations scripts
-- `.github/workflows/`: CI and release workflows
+- `frontend/portal-web`: Servlet/JSP/JSTL portal (`:8083`)
+- `backend/bankcore-core`: Jakarta EE 10 core — Clients/Comptes, Virements, Crédits, Conseil à distance WebSocket, Dashboard/Exports, Admin & Audit (`:8082`)
+- `backend/notification-service`: JMS Queue/Topic MDB, MailHog SMTP, MongoDB history & WebSocket notifications
+- `backend/card-service`: Spring Boot 3.3.6 — Module 5.4 Cartes & `RM-04` (`:8084`, DB `bankcore_cards`)
+- `backend/fraud-service`: Spring Boot 3.3.6 — Module 5.5 Anti-fraude JMS & `RM-05` (`:8085`, DB `bankcore_fraud`)
+- `backend/central-bank-soap`: JAX-WS SOAP simulator (`:8086`, WSDL `docs/central-bank.wsdl`)
+- `backend/compliance-service`: Spring Boot 3.3.6 — Module 5.6 KYC, Scoring SOAP `RM-03` & PDF (`:8087`, DB `bankcore_compliance`)
+- `backend/api-gateway`: Spring Boot 3.3.6 — API Gateway HTTPS (`:8443`), `X-Correlation-ID`, Redis Rate Limiting `100 req/min` (`S-13`, `S-14`)
+- `infra/`: Docker, WildFly & Prometheus/Grafana observability configuration
+- `docs/`: architecture decisions, OpenAPI 3.0, Postman collection & Central Bank WSDL
+- `scripts/`: local migrations, D-11 seed data, Keycloak provisioning & operations scripts
+- `.github/workflows/`: CI (`mvn verify`, JaCoCo ≥ 60%, Trivy, OWASP) & GHCR Release (`v*`)
 
 ## Local prerequisites
 
@@ -394,17 +399,26 @@ Ce dépôt est réalisé en mode **solo** sur une **branche unique `main`** avec
 des commits conventionnels vérifiés avant push (sans branche `develop` ni Pull
 Request, conformément au périmètre solo du cahier des charges).
 
-### URLs locales des services
+### URLs locales des services (plateforme complète)
 | Composant | URL locale | Rôle |
 |---|---|---|
-| Cœur Jakarta EE (`bankcore-core`) | `http://127.0.0.1:8082/api/v1` | API REST (modules 5.1, 5.2, 5.3, 5.10) |
+| API Gateway HTTPS (`api-gateway`) | `https://127.0.0.1:8443/api/v1` | Point d'entrée unique TLS (`S-13`), Rate Limit Redis `100 req/min` (`S-14`), `X-Correlation-ID` |
+| Cœur Jakarta EE (`bankcore-core`) | `http://127.0.0.1:8082/api/v1` | API REST & WebSocket (modules 5.1, 5.2, 5.3, 5.8, 5.9, 5.10) |
 | Portail Web (`portal-web`) | `http://127.0.0.1:8083/portal-web/dashboard` | Interface Servlet/JSP/JSTL (CSRF, XSS, RBAC, FR/EN) |
-| Keycloak (`bankcore` realm) | `http://localhost:8081` | Authentification OIDC / gestion des rôles |
-| ActiveMQ Artemis (console) | `http://localhost:8161/console/` | Supervision `TransferQueue` et `DLQ` (broker `61616`) |
-| PostgreSQL (`bankcore_demo`) | `localhost:5432` | Base de démonstration isolée (`V1` à `V7`) |
+| Cartes (`card-service`) | `http://127.0.0.1:8084/api/v1/cards` | Module 5.4 Cartes & `RM-04` (DB `bankcore_cards`) |
+| Anti-fraude (`fraud-service`) | `http://127.0.0.1:8085/api/v1/fraud` | Module 5.5 Anti-fraude JMS `operations.analyse` & `RM-05` (DB `bankcore_fraud`) |
+| Banque centrale SOAP (`central-bank-soap`) | `http://127.0.0.1:8086/ws/central-bank?wsdl` | Simulateur JAX-WS SOAP (scoring & liste noire) |
+| Conformité (`compliance-service`) | `http://127.0.0.1:8087/api/v1/compliance` | Module 5.6 KYC, client JAX-WS `RM-03` & PDF (DB `bankcore_compliance`) |
+| Keycloak (`bankcore` realm) | `http://localhost:8081` | Authentification OIDC / 7 rôles métiers (`S-01`–`S-06`) |
+| ActiveMQ Artemis (console) | `http://localhost:8161/console/` | Supervision `TransferQueue`, `BusinessEventsTopic`, `operations.analyse`, `DLQ` (`61616`) |
+| MailHog (Web UI) | `http://127.0.0.1:8025` | Boîte mail de test SMTP (`F-26`) |
+| Prometheus | `http://127.0.0.1:9090/targets` | Collecte métriques `/actuator/prometheus` & Artemis (`D-12`/`D-13`) |
+| Grafana | `http://127.0.0.1:3001` | Dashboard pré-provisionné BankCore (`admin` / `BankCore#2026!`) |
+| PostgreSQL | `localhost:5432` | Bases isolées `bankcore_demo` (`V1`–`V8`), `bankcore_cards`, `bankcore_fraud`, `bankcore_compliance` |
+| MongoDB / Redis | `127.0.0.1:27017` / `127.0.0.1:6379` | Historique notifications (`F-27`) & Rate Limiting Gateway (`S-14`) |
 
 ### Données synthétiques `D-11` et comptes de démonstration
-Après application des migrations `V1`–`V7` (`.\scripts\apply-migrations.ps1`),
+Après application des migrations `V1`–`V8` (`.\scripts\apply-migrations.ps1`),
 charger le jeu de données synthétiques idempotent dans `bankcore_demo` :
 
 ```powershell
@@ -421,8 +435,12 @@ ainsi que les 7 rôles factices dans `bank_users` : `admin-demo` (`ADMIN`),
 
 ### Documentation API & tests automatisés
 - Spécification OpenAPI 3.0 : `docs/openapi.yaml`
+- Contrat WSDL Banque centrale : `docs/central-bank.wsdl`
 - Collection Postman : `docs/bankcore.postman_collection.json`
-- Suite de tests (`mvn test`) : **50 tests verts** (`portal-web`: 4,
-  `bankcore-core`: 42 dont `RM01Test`, `RM02Test`, `RM06Test`, `RM07Test`,
-  `RM08Test`, `SecurityS01ToS12Test`; `notification-service`: 4).
+- Suite de tests complète (`mvn verify`) : **68/68 tests verts** sur les **9 modules** (`portal-web`: 4,
+  `bankcore-core`: 47 dont `RM01Test`, `RM02Test`, `RM06Test`, `RM07Test`,
+  `RM08Test`, `SecurityS01ToS12Test`, `AdvisoryAndDashboardTest`; `notification-service`: 5;
+  `card-service`: 3 `RM04Test`; `fraud-service`: 3 `RM05Test`;
+  `compliance-service`: 3 `RM03Test`; `api-gateway`: 3 `GatewaySecurityAndRateLimitTest`)
+  + seuil **JaCoCo ≥ 60 %** validé automatiquement.
 

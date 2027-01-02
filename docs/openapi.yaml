@@ -1,14 +1,18 @@
 openapi: 3.0.3
 info:
-  title: BankCore API (Variante Solo - Opérations critiques, concurrence & conformité/audit)
+  title: BankCore API (Plateforme Bancaire Distribuée Complète — Modules 5.1 à 5.10)
   version: 0.1.0-SNAPSHOT
   description: >
-    API REST Jakarta EE 10 du cœur bancaire BankCore couvrant le périmètre solo :
-    Clients & Comptes (5.1), Virements externes/programmés RM-01/RM-06/RM-07 (5.2),
-    Crédits RM-02 & PDF (5.3), Administration, délégations & Audit append-only RM-08 (5.10).
+    Spécification OpenAPI 3.0.3 complète de BankCore via l'API Gateway HTTPS (S-13, S-14) :
+    Clients & Comptes (5.1), Virements RM-01/RM-06/RM-07 (5.2), Crédits RM-02 (5.3),
+    Cartes RM-04 (5.4), Anti-fraude RM-05 (5.5), Conformité & Scoring SOAP RM-03 (5.6),
+    Notifications MongoDB/MailHog (5.7), Conseil WebSocket (5.8), Dashboard & Exports Excel/PDF (5.9),
+    Administration & Audit append-only RM-08 (5.10).
 servers:
+  - url: https://127.0.0.1:8443/api/v1
+    description: API Gateway HTTPS (TLS + Rate Limiting Redis 100 req/min)
   - url: http://127.0.0.1:8082/api/v1
-    description: Instance locale WildFly 33 (Docker Compose overlay)
+    description: Cœur Jakarta EE WildFly 33 (accès direct)
 components:
   securitySchemes:
     bearerAuth:
@@ -222,3 +226,102 @@ paths:
           schema: { type: integer }
       responses:
         '403': { description: Audit immuable (RM-08) }
+  /accounts/{accountId}/operations/deposit:
+    post:
+      summary: Dépôt en agence (rôle CAISSIER / DIRECTEUR_AGENCE)
+      parameters:
+        - name: accountId
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '201': { description: Dépôt enregistré }
+  /accounts/{accountId}/operations/withdraw:
+    post:
+      summary: Retrait en agence sous verrou pessimiste (rôle CAISSIER / DIRECTEUR_AGENCE)
+      parameters:
+        - name: accountId
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '201': { description: Retrait enregistré }
+  /cards:
+    post: { summary: Émettre une carte bancaire simulée (F-15), responses: { '201': { description: Carte créée } } }
+  /cards/{cardId}/authorize:
+    post:
+      summary: Autoriser un paiement par carte simulé (F-16, F-17, RM-04)
+      parameters:
+        - name: cardId
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '200': { description: Décision autorisation (proposition plafond temporaire si dépassé) }
+  /cards/{cardId}/transactions:
+    get:
+      summary: Historique des transactions par carte (F-18)
+      parameters:
+        - name: cardId
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '200': { description: Liste des transactions }
+  /fraud/operations/analyze:
+    post: { summary: Analyser une opération anti-fraude RM-05 (F-19, F-21), responses: { '201': { description: Résultat analyse et alerte éventuelle } } }
+  /fraud/alerts:
+    get: { summary: Lister les alertes de fraude (F-20), responses: { '200': { description: Liste alertes } } }
+  /fraud/alerts/{alertId}/transition:
+    patch:
+      summary: Faire évoluer le statut d'une alerte DETECTEE -> EN_ANALYSE -> CONFIRMEE/REJETEE -> CLOTUREE (F-20)
+      parameters:
+        - name: alertId
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '200': { description: Alerte mise à jour }
+  /compliance/kyc/verify:
+    post: { summary: Vérification KYC à l'ouverture de compte (F-22), responses: { '201': { description: Résultat KYC } } }
+  /compliance/scoring/evaluate:
+    post: { summary: Scoring crédit via SOAP Banque centrale avec circuit breaker (F-23, RM-03), responses: { '201': { description: Décision scoring ou EN_ATTENTE_BANQUE_CENTRALE } } }
+  /compliance/reports/regulatory.pdf:
+    get:
+      summary: État réglementaire PDF des dossiers non conformes et scorings (F-24)
+      responses:
+        '200': { description: Document PDF 1.4, content: { application/pdf: {} } }
+  /notifications/client/{clientId}:
+    get:
+      summary: Historique des notifications utilisateur lu/non lu depuis MongoDB (F-27)
+      parameters:
+        - name: clientId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: Liste des notifications }
+  /advisory/queue/join:
+    post: { summary: Rejoindre la file d'attente virtuelle conseiller (F-28), responses: { '201': { description: Position et attente estimée } } }
+  /advisory/chat/client/{clientId}:
+    get:
+      summary: Historique du chat WebSocket rattaché au dossier client (F-29)
+      parameters:
+        - name: clientId
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '200': { description: Messages du dossier }
+  /dashboard/kpis:
+    get: { summary: Indicateurs décisionnels filtrables par agence/conseiller/segment/période (F-30, F-31), responses: { '200': { description: KPIs JSON } } }
+  /dashboard/export.xlsx:
+    get:
+      summary: Export Excel OpenXML (.xlsx) du tableau de bord (F-32)
+      responses:
+        '200': { description: Classeur Excel, content: { application/vnd.openxmlformats-officedocument.spreadsheetml.sheet: {} } }
+  /dashboard/export.pdf:
+    get:
+      summary: Export PDF du tableau de bord (F-32)
+      responses:
+        '200': { description: Rapport PDF 1.4, content: { application/pdf: {} } }
